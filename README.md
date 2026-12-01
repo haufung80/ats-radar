@@ -67,5 +67,8 @@ python3 -m unittest discover -v    # no network, no secrets
 python3 poller.py --check          # validate targets.json against the live boards
 ```
 
+`fixtures/` holds trimmed real API responses; the per-board tests use them to prove that a changed API shape is
+reported as a failure, never mistaken for "no new jobs".
+
 `state.json` records the ids already seen per board and is committed by the workflow. Delete a board's entry to
 re-seed it, or the whole file to start over. Workday employers (most big banks) can't be polled this way.
