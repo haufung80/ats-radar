@@ -97,6 +97,74 @@ class Web:
         return value
 
 
+def fixture(name):
+    """A trimmed copy of a real API response, captured 2026-12-01 (see fixtures/)."""
+    return json.loads((ROOT / "fixtures" / name).read_text(encoding="utf-8"))
+
+
+# How each ATS lays out a board, so the same tests run against all three.
+BOARDS = {
+    "greenhouse": dict(company=ACME, url=GH_LIST, fixture="greenhouse_jobs.json", container="jobs", title="title",
+                       location=["location"], links=[]),
+    "lever": dict(company=GLOBEX, url=LEVER_LIST, fixture="lever_postings.json", container=None, title="text",
+                  location=["categories", "workplaceType", "country"], links=["hostedUrl", "applyUrl"]),
+    "ashby": dict(company=INITECH, url=ASHBY_LIST, fixture="ashby_jobs.json", container="jobs", title="title",
+                  location=["location", "secondaryLocations", "isRemote", "address"], links=["jobUrl", "applyUrl"]),
+}
+NEW_POSTING = {  # a fresh Toronto posting that matches the test config, shaped like each ATS's real postings
+    "greenhouse": lambda p: {**p, "id": 9001, "title": "Senior Software Engineer, Backend", "location": {"name": "Toronto, ON"}},
+    "lever": lambda p: {**p, "id": "new-1", "text": "Senior Software Engineer, Backend", "categories": {"location": "Toronto"}},
+    "ashby": lambda p: {**p, "id": "new-1", "title": "Senior Software Engineer, Backend", "location": "Toronto"},
+}
+
+
+def postings_of(spec, payload):
+    return payload[spec["container"]] if spec["container"] else payload
+
+
+def board_payload(spec, postings=None):
+    """The real sample for this ATS, optionally with its postings replaced."""
+    payload = fixture(spec["fixture"])
+    if postings is None:
+        return payload
+    if spec["container"]:
+        payload[spec["container"]] = postings
+        return payload
+    return postings
+
+
+def clone_postings(postings, count):
+    first = postings[0]
+    return [{**first, "id": first["id"] + 1000 * i if isinstance(first["id"], int) else f"{first['id']}-{i}"}
+            for i in range(count)]
+
+
+def without(postings, *keys):
+    return [{k: v for k, v in p.items() if k not in keys} for p in postings]
+
+
+def renamed(postings, old, new):
+    return [{(new if k == old else k): v for k, v in p.items()} for p in postings]
+
+
+def drifted_payloads(spec):
+    """Real-looking payloads from an API that changed shape, by what changed."""
+    many = clone_postings(postings_of(spec, board_payload(spec)), 6)
+    cases = {
+        "title field renamed": board_payload(spec, renamed(many, spec["title"], "headline")),
+        "id field renamed": board_payload(spec, renamed(many, "id", "uid")),
+        "location fields gone": board_payload(spec, without(many, *spec["location"])),
+    }
+    if spec["links"]:
+        cases["links gone"] = board_payload(spec, without(many, *spec["links"]))
+    if spec["container"]:
+        cases["list container renamed"] = {("postings" if k == spec["container"] else k): v
+                                           for k, v in board_payload(spec, many).items()}
+    else:
+        cases["no longer a list"] = {"ok": False}
+    return cases
+
+
 class Telegram:
     """Stands in for poller.telegram_post: records payloads, replays scripted (status, body) answers."""
 
@@ -724,6 +792,113 @@ class CheckTests(PollerTestCase):
         self.assertIn("1 matches", out.getvalue())
         self.assertEqual(self.tg.sent, [])
         self.assertFalse(self.state_path.exists())
+
+
+class BoardContractTests(PollerTestCase):
+    """For each job board: real API samples parse completely, and a board that stops answering properly is
+    reported instead of being read as 'no jobs, no news'."""
+
+    def fresh(self, ats):
+        """A new state file, a config with just this board, and the board seeded with its real sample."""
+        spec = BOARDS[ats]
+        self.state_path = self.dir / f"state-{ats}.json"
+        self.write_config(companies=[spec["company"]])
+        self.web.routes[spec["url"]] = board_payload(spec)
+        self.seed()
+        return spec
+
+    def test_real_samples_parse_into_complete_postings(self):
+        for ats, spec in BOARDS.items():
+            with self.subTest(ats=ats):
+                payload = board_payload(spec)
+                self.web.routes[spec["url"]] = payload
+                jobs = poller.fetch_board(spec["company"])
+                listed = [p for p in postings_of(spec, payload) if p.get("isListed") is not False]
+                self.assertGreater(len(jobs), 0)
+                self.assertEqual(len(jobs), len(listed))
+                for job in jobs:
+                    self.assertTrue(job.id and job.title and job.location, job)
+                    self.assertTrue(poller.is_http_url(job.apply_url) and poller.is_http_url(job.details_url), job)
+                    self.assertIsNotNone(job.posted_at, job)
+                    if ats != "greenhouse":  # Greenhouse descriptions come from a separate request
+                        self.assertTrue(job.description, job)
+
+    def test_a_changed_api_shape_is_an_error_not_an_empty_board(self):
+        for ats, spec in BOARDS.items():
+            for change, payload in drifted_payloads(spec).items():
+                with self.subTest(ats=ats, change=change):
+                    self.web.routes[spec["url"]] = payload
+                    with self.assertRaisesRegex(poller.FetchError, "unexpected payload"):
+                        poller.fetch_board(spec["company"])
+
+    def test_a_genuinely_empty_board_is_not_an_error(self):
+        for ats, spec in BOARDS.items():
+            with self.subTest(ats=ats):
+                self.web.routes[spec["url"]] = board_payload(spec, [])
+                self.assertEqual(poller.fetch_board(spec["company"]), [])
+
+    def test_a_new_posting_is_noticed(self):
+        for ats, spec in BOARDS.items():
+            with self.subTest(ats=ats):
+                self.fresh(ats)
+                postings = postings_of(spec, board_payload(spec))
+                self.web.routes[spec["url"]] = board_payload(spec, [*postings, NEW_POSTING[ats](postings[0])])
+                self.poll()
+                self.assertEqual(len(self.tg.sent), 1)
+                self.assertIn("Senior Software Engineer, Backend", self.tg.sent[0]["text"])
+                self.assertEqual(self.tg.sent[0]["reply_markup"]["inline_keyboard"][0][0]["text"], "Apply ↗")
+
+    def test_a_board_that_goes_empty_warns_once(self):
+        for ats, spec in BOARDS.items():
+            with self.subTest(ats=ats):
+                self.fresh(ats)
+                self.web.routes[spec["url"]] = board_payload(spec, [])
+                self.poll()
+                self.poll()
+                self.assertEqual(len(self.tg.sent), 1)
+                self.assertIn("returned 0 jobs", self.tg.sent[0]["text"])
+
+    def test_a_changed_api_shape_alerts_after_three_runs(self):
+        for ats, spec in BOARDS.items():
+            for change, payload in drifted_payloads(spec).items():
+                with self.subTest(ats=ats, change=change):
+                    self.fresh(ats)
+                    seen = self.state()["boards"][f"{ats}/{spec['company']['slug']}"]["jobs"]
+                    self.web.routes[spec["url"]] = payload
+                    self.poll()
+                    self.poll()
+                    self.assertEqual(self.tg.sent, [])
+                    self.poll()
+                    self.assertEqual(len(self.tg.sent), 1)
+                    self.assertIn("failed 3 runs in a row: unexpected payload", self.tg.sent[0]["text"])
+                    self.assertEqual(self.state()["boards"][f"{ats}/{spec['company']['slug']}"]["jobs"], seen)
+
+    def test_http_errors_alert_after_three_runs(self):
+        for ats in BOARDS:
+            for status in (404, 500):
+                with self.subTest(ats=ats, status=status):
+                    spec = self.fresh(ats)
+                    self.web.routes[spec["url"]] = poller.FetchError(f"HTTP {status}", status)
+                    for _ in range(3):
+                        self.poll()
+                    self.assertEqual(len(self.tg.sent), 1)
+                    self.assertIn(f"HTTP {status}", self.tg.sent[0]["text"])
+
+    def test_greenhouse_office_and_description_samples(self):
+        self.web.routes[GH_OFFICES] = fixture("greenhouse_offices.json")
+        offices = poller.greenhouse_offices("acme")
+        self.assertTrue(offices)
+        self.assertTrue(all(names and all(names) for names in offices.values()))
+        self.web.routes[GH_OFFICES] = {"locations": []}  # the API changed: undecided, not "no offices"
+        self.assertIsNone(poller.greenhouse_offices("acme"))
+        self.web.routes[GH_OFFICES] = []
+        self.assertIsNone(poller.greenhouse_offices("acme"))
+
+        detail = fixture("greenhouse_job_detail.json")
+        self.web.routes[gh_detail(7)] = detail
+        text = poller.greenhouse_description("acme", 7)
+        self.assertTrue(text)
+        self.assertNotIn("<", text)  # the escaped HTML was unescaped and stripped
 
 
 class HttpTests(unittest.TestCase):

@@ -257,7 +257,7 @@ def _parse_greenhouse(company, payload):
              location=clean((j.get("location") or {}).get("name")),
              apply_url=GREENHOUSE_APPLY.format(slug=company["slug"], id=j["id"]),
              details_url=j.get("absolute_url") or "", posted_at=parse_dt(j.get("first_published")))
-        for j in payload.get("jobs", [])
+        for j in payload["jobs"]
     ]
 
 
@@ -281,7 +281,7 @@ def _parse_lever(company, payload):
 
 def _parse_ashby(company, payload):
     jobs = []
-    for j in payload.get("jobs", []):
+    for j in payload["jobs"]:
         if j.get("isListed") is False:
             continue
         country = ((j.get("address") or {}).get("postalAddress") or {}).get("addressCountry")
@@ -345,12 +345,28 @@ def get_json(url):
     return http_get_json(url)
 
 
+def check_parsed(jobs):
+    """Raise FetchError when postings come out without ids, titles, apply links or locations.
+
+    That means the API changed shape. Reporting it as a failure is the point: otherwise every posting would
+    quietly stop matching and the board would look like it simply has no news.
+    """
+    broken = sum(1 for job in jobs if not (job.id and job.title and is_http_url(job.apply_url)))
+    if broken * 2 > len(jobs):
+        raise FetchError(f"unexpected payload: {broken} of {len(jobs)} postings lack an id, title or apply link")
+    unplaced = sum(1 for job in jobs if not job.location)
+    if len(jobs) >= 5 and unplaced * 10 > len(jobs) * 9:
+        raise FetchError(f"unexpected payload: {unplaced} of {len(jobs)} postings have no location")
+
+
 def fetch_board(company):
     payload = get_json(ENDPOINTS[company["ats"]].format(slug=company["slug"]))
     try:
-        return parse_jobs(company["ats"], company, payload)
+        jobs = parse_jobs(company["ats"], company, payload)
     except (KeyError, TypeError, AttributeError, ValueError) as e:
         raise FetchError(f"unexpected payload ({type(e).__name__}: {e})") from None
+    check_parsed(jobs)
+    return jobs
 
 
 def fetch_boards(companies):
@@ -389,7 +405,7 @@ def greenhouse_offices(slug):
     try:
         payload = get_json(GREENHOUSE_API.format(slug=slug) + "/offices")
         names = {}
-        for office in payload.get("offices", []):
+        for office in payload["offices"]:
             for department in office.get("departments", []):
                 for job in department.get("jobs", []):
                     names.setdefault(str(job["id"]), []).append(clean(office.get("name")))

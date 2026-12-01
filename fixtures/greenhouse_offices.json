@@ -1,0 +1,288 @@
+{
+ "offices": [
+  {
+   "id": 4002593003,
+   "name": "New York City",
+   "location": "New York, New York, United States",
+   "parent_id": 4025301003,
+   "child_ids": [],
+   "departments": [
+    {
+     "id": 4005059003,
+     "name": "Capital",
+     "parent_id": 4090002003,
+     "child_ids": [],
+     "jobs": [
+      {
+       "absolute_url": "https://job-boards.greenhouse.io/affirm/jobs/8205833003",
+       "data_compliance": [
+        {
+         "type": "gdpr",
+         "requires_consent": false,
+         "requires_processing_consent": false,
+         "requires_retention_consent": false,
+         "retention_period": null,
+         "demographic_data_consent_applies": false
+        }
+       ],
+       "internal_job_id": 6057359003,
+       "location": {
+        "name": "New York, New York, United States"
+       },
+       "metadata": [
+        {
+         "id": 4128552003,
+         "name": "External Department",
+         "value": "Early Career",
+         "value_type": "single_select"
+        },
+        {
+         "id": 28890347003,
+         "name": "PERM Job?",
+         "value": false,
+         "value_type": "yes_no"
+        }
+       ],
+       "id": 8205833003,
+       "updated_at": "2026-12-01T14:26:48-05:00",
+       "requisition_id": "JR104597",
+       "title": "Capital Markets Specialist I (2027 Early Career Program)",
+       "company_name": "Affirm",
+       "first_published": "2026-11-19T14:47:37-05:00",
+       "language": "en",
+       "application_deadline": null
+      }
+     ]
+    },
+    {
+     "id": 4080023003,
+     "name": "Consumer Analytics",
+     "parent_id": 4005052003,
+     "child_ids": [],
+     "jobs": [
+      {
+       "absolute_url": "https://job-boards.greenhouse.io/affirm/jobs/8039471003",
+       "data_compliance": [
+        {
+         "type": "gdpr",
+         "requires_consent": false,
+         "requires_processing_consent": false,
+         "requires_retention_consent": false,
+         "retention_period": null,
+         "demographic_data_consent_applies": false
+        }
+       ],
+       "internal_job_id": 5905530003,
+       "location": {
+        "name": "New York, New York, United States; San Francisco, California, United States"
+       },
+       "metadata": [
+        {
+         "id": 4128552003,
+         "name": "External Department",
+         "value": "Early Career",
+         "value_type": "single_select"
+        },
+        {
+         "id": 28890347003,
+         "name": "PERM Job?",
+         "value": false,
+         "value_type": "yes_no"
+        }
+       ],
+       "id": 8039471003,
+       "updated_at": "2026-12-01T14:26:48-05:00",
+       "requisition_id": "JR104501",
+       "title": "Analyst, Early Career (Full Stack)",
+       "company_name": "Affirm",
+       "first_published": "2026-10-21T17:16:19-04:00",
+       "language": "en",
+       "application_deadline": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": 4022513003,
+   "name": "Remote Canada",
+   "location": null,
+   "parent_id": 4025301003,
+   "child_ids": [],
+   "departments": [
+    {
+     "id": 4084209003,
+     "name": "Brand & Communications",
+     "parent_id": 4084181003,
+     "child_ids": [],
+     "jobs": [
+      {
+       "absolute_url": "https://job-boards.greenhouse.io/affirm/jobs/8043259003",
+       "data_compliance": [
+        {
+         "type": "gdpr",
+         "requires_consent": false,
+         "requires_processing_consent": false,
+         "requires_retention_consent": false,
+         "retention_period": null,
+         "demographic_data_consent_applies": false
+        }
+       ],
+       "internal_job_id": 5907177003,
+       "location": {
+        "name": "Remote US"
+       },
+       "metadata": [
+        {
+         "id": 4128552003,
+         "name": "External Department",
+         "value": "Brand & Comms",
+         "value_type": "single_select"
+        },
+        {
+         "id": 28890347003,
+         "name": "PERM Job?",
+         "value": false,
+         "value_type": "yes_no"
+        }
+       ],
+       "id": 8043259003,
+       "updated_at": "2026-12-01T14:26:48-05:00",
+       "requisition_id": "JR104391",
+       "title": "Senior Manager, Narrative Intelligence",
+       "company_name": "Affirm",
+       "first_published": "2026-11-05T16:09:39-05:00",
+       "language": "en",
+       "application_deadline": null
+      },
+      {
+       "absolute_url": "https://job-boards.greenhouse.io/affirm/jobs/8043261003",
+       "data_compliance": [
+        {
+         "type": "gdpr",
+         "requires_consent": false,
+         "requires_processing_consent": false,
+         "requires_retention_consent": false,
+         "retention_period": null,
+         "demographic_data_consent_applies": false
+        }
+       ],
+       "internal_job_id": 5907177003,
+       "location": {
+        "name": "Remote Canada"
+       },
+       "metadata": [
+        {
+         "id": 4128552003,
+         "name": "External Department",
+         "value": "Brand & Comms",
+         "value_type": "single_select"
+        },
+        {
+         "id": 28890347003,
+         "name": "PERM Job?",
+         "value": false,
+         "value_type": "yes_no"
+        }
+       ],
+       "id": 8043261003,
+       "updated_at": "2026-12-01T14:26:48-05:00",
+       "requisition_id": "JR104391",
+       "title": "Senior Manager, Narrative Intelligence",
+       "company_name": "Affirm",
+       "first_published": "2026-11-05T16:09:40-05:00",
+       "language": "en",
+       "application_deadline": null
+      }
+     ]
+    },
+    {
+     "id": 4005059003,
+     "name": "Capital",
+     "parent_id": 4090002003,
+     "child_ids": [],
+     "jobs": [
+      {
+       "absolute_url": "https://job-boards.greenhouse.io/affirm/jobs/7815952003",
+       "data_compliance": [
+        {
+         "type": "gdpr",
+         "requires_consent": false,
+         "requires_processing_consent": false,
+         "requires_retention_consent": false,
+         "retention_period": null,
+         "demographic_data_consent_applies": false
+        }
+       ],
+       "internal_job_id": 5800501003,
+       "location": {
+        "name": "Remote US"
+       },
+       "metadata": [
+        {
+         "id": 4128552003,
+         "name": "External Department",
+         "value": "Capital",
+         "value_type": "single_select"
+        },
+        {
+         "id": 28890347003,
+         "name": "PERM Job?",
+         "value": false,
+         "value_type": "yes_no"
+        }
+       ],
+       "id": 7815952003,
+       "updated_at": "2026-12-01T14:26:48-05:00",
+       "requisition_id": "JR104188",
+       "title": "Quantitative Analyst II (Capital Structuring & Analytics)",
+       "company_name": "Affirm",
+       "first_published": "2026-08-28T14:24:35-04:00",
+       "language": "en",
+       "application_deadline": null
+      },
+      {
+       "absolute_url": "https://job-boards.greenhouse.io/affirm/jobs/7815954003",
+       "data_compliance": [
+        {
+         "type": "gdpr",
+         "requires_consent": false,
+         "requires_processing_consent": false,
+         "requires_retention_consent": false,
+         "retention_period": null,
+         "demographic_data_consent_applies": false
+        }
+       ],
+       "internal_job_id": 5800501003,
+       "location": {
+        "name": "Remote Canada"
+       },
+       "metadata": [
+        {
+         "id": 4128552003,
+         "name": "External Department",
+         "value": "Capital",
+         "value_type": "single_select"
+        },
+        {
+         "id": 28890347003,
+         "name": "PERM Job?",
+         "value": false,
+         "value_type": "yes_no"
+        }
+       ],
+       "id": 7815954003,
+       "updated_at": "2026-12-01T14:26:48-05:00",
+       "requisition_id": "JR104188",
+       "title": "Quantitative Analyst II (Capital Structuring & Analytics)",
+       "company_name": "Affirm",
+       "first_published": "2026-08-28T14:24:37-04:00",
+       "language": "en",
+       "application_deadline": null
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

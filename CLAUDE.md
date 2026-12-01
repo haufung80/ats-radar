@@ -22,6 +22,9 @@ The repo is public: no personal data in any file or commit (commit as the GitHub
 - **`targets.json` is edited from a phone:** whole-word lists, not regexes. Keep it valid JSON and confirm a new
   board with `--check` (Lever and Ashby return 200 plus an empty list for unknown slugs).
 - Tests patch `poller.http_get_json` and `poller.telegram_post`; they never touch the network or a real token.
+- **No silent failures:** each ATS has contract tests (`BoardContractTests`) on trimmed real API responses in
+  `fixtures/`. A changed API shape must raise `FetchError` (reported after 3 runs), never parse as "no jobs".
+  When an API really changes, re-capture the fixture and update the parser together.
 - Secrets live only in Actions secrets: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
 
 ## Workflow
