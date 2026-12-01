@@ -47,7 +47,6 @@
       "demo",
       "gtm",
       "workplace",
-      "corporate",
       "implementation",
       "qa",
       "test",
@@ -68,7 +67,11 @@
       "threat",
       "grc",
       "appsec",
-      "infosec"
+      "infosec",
+      "corporate it",
+      "corporate systems",
+      "corporate enterprise",
+      "corporate engineering"
     ],
     "junior": [
       "intern",
@@ -127,7 +130,19 @@
       "kubernetes": 1,
       "aws": 1,
       "grpc": 1,
-      "fintech": 1
+      "fintech": 1,
+      "settlement": 2,
+      "clearing": 2,
+      "securities": 2,
+      "custody": 1,
+      "reconciliation": 1,
+      "treasury": 1,
+      "trading": 1,
+      "brokerage": 1,
+      "swift messaging": 2,
+      "swift payments": 2,
+      "swift network": 2,
+      "iso 20022": 2
     },
     "priority_bonus": 2,
     "hot_score": 6

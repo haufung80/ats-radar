@@ -281,6 +281,8 @@ class RuleTests(unittest.TestCase):
                   "Sr. Software Engineer - Full Stack", "Principal Software Engineer, Money Movement",
                   "Backend / API Engineer, Radar", "Software Engineer, Data Infrastructure",
                   "Senior Software Engineering, Backend (All Teams)",  # "Engineering", not "Engineer"
+                  "Senior Software Engineer, Securities Settlement", "Staff Engineer, Clearing and Settlement Platform",
+                  "Lead Developer, Corporate Treasury Systems", "Senior Developer, SWIFT Payments",  # finance "security"
                   "Senior Java Engineer - Security - Elasticsearch",  # backend work on a security product
                   "Senior Software Engineer, Security Engineering - Platform (Auth0)", "Security Software Engineer"]
         reject = ["Software Engineer II, Backend", "Staff Product Manager, Infrastructure",
@@ -290,6 +292,7 @@ class RuleTests(unittest.TestCase):
                   "Senior Solutions Engineer", "Forward Deployed Engineer", "Software Engineer I, Backend",
                   "Senior Security Engineer - Insider Threat", "Staff Product Security Engineer, Reviews",
                   "Senior Security GRC Engineer", "Security Incident Response Developer",
+                  "Senior Corporate Enterprise Platform Engineer, Windows", "Lead Corporate IT Engineer",
                   "Manager, Software Engineering (Resilience Engineering)", "Software Engineering Intern 2027 (Toronto)"]
         for title in accept:
             self.assertTrue(poller.title_ok(self.cfg, title), title)
@@ -321,6 +324,15 @@ class RuleTests(unittest.TestCase):
         job.description = "Java and Kafka services"
         poller.score_job(self.cfg, job)
         self.assertEqual(job.skills[:2], ["java", "kafka"])
+
+    def test_finance_vocabulary_counts_towards_fit(self):
+        job = make_job(title="Senior Software Engineer", description="Securities settlement, clearing and SWIFT messaging")
+        poller.score_job(self.cfg, job)
+        self.assertTrue({"settlement", "clearing", "swift messaging", "securities"} <= set(job.skills))
+        self.assertTrue(poller.is_hot(self.cfg, job))  # 4 x 2 points
+        ios = make_job(title="Senior Software Engineer", description="Build iOS apps in Swift and SwiftUI")
+        poller.score_job(self.cfg, ios)
+        self.assertEqual(ios.skills, [])  # the Swift language is not the SWIFT network
 
     def test_priority_bonus_and_hot_threshold(self):
         job = make_job(title="Staff Engineer", priority=True, description="Java Kafka payments")
