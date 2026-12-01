@@ -1,0 +1,786 @@
+"""Tests for poller.py.  No network: HTTP and Telegram are replaced by in-memory fakes."""
+import copy
+import io
+import json
+import os
+import tempfile
+import unittest
+import urllib.error
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest import mock
+
+import poller
+
+ROOT = Path(__file__).parent
+REAL_HTTP_GET_JSON = poller.http_get_json
+REAL_TELEGRAM_POST = poller.telegram_post
+
+NOW = datetime(2026, 12, 1, 15, 0, tzinfo=timezone.utc)  # 10:00 in Toronto
+
+
+def iso(days=0):
+    return (NOW - timedelta(days=days)).isoformat()
+
+
+ACME = {"name": "Acme", "ats": "greenhouse", "slug": "acme", "priority": True}
+GLOBEX = {"name": "Globex", "ats": "lever", "slug": "globex"}
+INITECH = {"name": "Initech", "ats": "ashby", "slug": "initech"}
+
+BASE_CONFIG = {
+    "filters": {"role": ["engineer", "developer"], "exclude": ["sales", "manager"],
+                "junior": ["intern", "junior", "i", "ii"], "senior": ["senior", "staff", "principal", "lead"],
+                "places": ["toronto"], "remote_regions": ["canada"]},
+    "scoring": {"skills": {"java": 2, "kafka": 2, "payments": 2}, "priority_bonus": 2, "hot_score": 6},
+    "alerts": {"quiet_below_hot": True, "max_per_run": 15, "digest_days": 14},
+    "companies": [ACME, GLOBEX, INITECH],
+}
+
+GH_LIST = "https://boards-api.greenhouse.io/v1/boards/acme/jobs"
+GH_OFFICES = "https://boards-api.greenhouse.io/v1/boards/acme/offices"
+LEVER_LIST = "https://api.lever.co/v0/postings/globex?mode=json"
+ASHBY_LIST = "https://api.ashbyhq.com/posting-api/job-board/initech"
+
+
+def gh_detail(job_id):
+    return f"https://boards-api.greenhouse.io/v1/boards/acme/jobs/{job_id}"
+
+
+def gh_job(job_id, title, location="Toronto, ON", days=1):
+    return {"id": job_id, "title": title, "location": {"name": location},
+            "absolute_url": f"https://acme.example/careers/{job_id}", "first_published": iso(days)}
+
+
+def lever_job(job_id, text, location="Toronto", days=1, **extra):
+    return {"id": job_id, "text": text, "categories": {"location": location},
+            "hostedUrl": f"https://jobs.lever.co/globex/{job_id}",
+            "applyUrl": f"https://jobs.lever.co/globex/{job_id}/apply",
+            "createdAt": int((NOW - timedelta(days=days)).timestamp() * 1000), "descriptionPlain": "", **extra}
+
+
+def ashby_job(job_id, title, location="Toronto", days=1, **extra):
+    return {"id": job_id, "title": title, "location": location,
+            "jobUrl": f"https://jobs.ashbyhq.com/initech/{job_id}",
+            "applyUrl": f"https://jobs.ashbyhq.com/initech/{job_id}/application",
+            "publishedAt": iso(days), "descriptionPlain": "", **extra}
+
+
+class Web:
+    """Stands in for poller.http_get_json: URL -> payload (or an exception to raise)."""
+
+    def __init__(self):
+        self.routes, self.calls = {}, []
+
+    def __call__(self, url):
+        self.calls.append(url)
+        value = self.routes.get(url)
+        if isinstance(value, Exception):
+            raise value
+        if value is None:
+            raise poller.FetchError("HTTP 404", 404)
+        return value
+
+
+class Telegram:
+    """Stands in for poller.telegram_post: records payloads, replays scripted (status, body) answers."""
+
+    def __init__(self):
+        self.sent, self.script = [], []
+
+    def __call__(self, token, payload):
+        self.sent.append(payload)
+        return self.script.pop(0) if self.script else (200, {"ok": True})
+
+
+class PollerTestCase(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        self.config_path, self.state_path = self.dir / "targets.json", self.dir / "state.json"
+        self.web, self.tg = Web(), Telegram()
+        for name, fake in (("http_get_json", self.web), ("telegram_post", self.tg)):
+            patcher = mock.patch.object(poller, name, fake)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        sleeper = mock.patch.object(poller.time, "sleep")
+        self.sleep = sleeper.start()
+        self.addCleanup(sleeper.stop)
+        quiet = mock.patch("sys.stdout", io.StringIO())  # the poller logs progress; keep test output readable
+        quiet.start()
+        self.addCleanup(quiet.stop)
+        self.write_config()
+        self.web.routes.update({GH_LIST: {"jobs": []}, LEVER_LIST: [], ASHBY_LIST: {"jobs": []}})
+
+    def write_config(self, **overrides):
+        config = {**copy.deepcopy(BASE_CONFIG), **overrides}
+        self.config_path.write_text(json.dumps(config), encoding="utf-8")
+
+    def poll(self, now=NOW):
+        return poller.run_poll(str(self.config_path), str(self.state_path), poller.Notifier("TOKEN", "CHAT"), now=now)
+
+    def state(self):
+        return json.loads(self.state_path.read_text(encoding="utf-8"))
+
+    def texts(self):
+        return [p["text"] for p in self.tg.sent]
+
+    def seed(self):
+        """Run once against the current routes so later runs are 'second runs'; forget what was sent."""
+        self.poll()
+        self.tg.sent.clear()
+
+
+def real_config():
+    return poller.load_config(str(ROOT / "targets.json"))
+
+
+class ParsingTests(PollerTestCase):
+    def test_greenhouse(self):
+        payload = {"jobs": [gh_job(7, "\tStaff Engineer,  Core ")]}
+        [job] = poller.parse_jobs("greenhouse", ACME, payload)
+        self.assertEqual((job.id, job.title, job.location), ("7", "Staff Engineer, Core", "Toronto, ON"))
+        self.assertEqual(job.apply_url, "https://job-boards.greenhouse.io/embed/job_app?for=acme&token=7")
+        self.assertEqual(job.details_url, "https://acme.example/careers/7")
+        self.assertEqual(job.posted_at, NOW - timedelta(days=1))
+        self.assertTrue(job.priority)
+
+    def test_lever_joins_every_location_field(self):
+        posting = lever_job("L1", "Backend Engineer", location="Toronto", workplaceType="remote", country="CA",
+                            categories={"location": "Toronto", "allLocations": ["Toronto", "Vancouver"]},
+                            descriptionPlain="Build things", additionalPlain="Java",
+                            lists=[{"text": "Requirements", "content": "<li>Kafka &amp; more</li>"}])
+        [job] = poller.parse_jobs("lever", GLOBEX, [posting])
+        self.assertEqual(job.location, "Toronto | Vancouver | Remote | Canada")
+        self.assertEqual(job.apply_url, "https://jobs.lever.co/globex/L1/apply")
+        self.assertEqual(job.details_url, "https://jobs.lever.co/globex/L1")
+        self.assertIn("Kafka & more", job.description)
+        self.assertEqual(job.posted_at, NOW - timedelta(days=1))
+
+    def test_ashby_skips_unlisted_and_reads_secondary_locations(self):
+        payload = {"jobs": [
+            ashby_job("a1", "Staff Engineer", location="United States", isRemote=True,
+                      secondaryLocations=[{"location": "Toronto"}],
+                      address={"postalAddress": {"addressCountry": "Canada"}}),
+            ashby_job("a2", "Hidden Engineer", isListed=False),
+            ashby_job("a3", "Plain Engineer", descriptionPlain="", descriptionHtml="<p>Java <b>role</b></p>"),
+        ]}
+        jobs = poller.parse_jobs("ashby", INITECH, payload)
+        self.assertEqual([j.id for j in jobs], ["a1", "a3"])
+        self.assertEqual(jobs[0].location, "United States | Toronto | Remote | Canada")
+        self.assertEqual(jobs[0].apply_url, "https://jobs.ashbyhq.com/initech/a1/application")
+        self.assertEqual(jobs[1].description, "Java role")
+
+    def test_unexpected_payload_is_a_fetch_error_not_a_crash(self):
+        self.web.routes[LEVER_LIST] = {"ok": False}
+        with self.assertRaisesRegex(poller.FetchError, "unexpected payload"):
+            poller.fetch_board(GLOBEX)
+        self.web.routes[GH_LIST] = {"jobs": [{"title": "no id"}]}
+        self.assertIsInstance(poller.fetch_boards([ACME])["greenhouse/acme"], poller.FetchError)
+
+    def test_dates(self):
+        self.assertEqual(poller.parse_dt("2026-01-02T03:04:05Z"), datetime(2026, 1, 2, 3, 4, 5, tzinfo=timezone.utc))
+        self.assertEqual(poller.parse_dt("2026-01-02T03:04:05").tzinfo, timezone.utc)
+        self.assertEqual(poller.parse_dt(0), datetime(1970, 1, 1, tzinfo=timezone.utc))
+        for bad in (None, "", "nonsense", True):
+            self.assertIsNone(poller.parse_dt(bad))
+
+
+class RuleTests(unittest.TestCase):
+    """The shipped targets.json rules against real posting titles and locations."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cfg = real_config()
+
+    def test_titles(self):
+        accept = ["Backend Engineer, Developer & End-user Experience Platform", "Senior Developer, Billing Platform",
+                  "Senior Software Engineer II", "Staff Software Engineer, High Availability and Disaster Recovery",
+                  "Sr. Software Engineer - Full Stack", "Principal Software Engineer, Money Movement",
+                  "Backend / API Engineer, Radar", "Software Engineer, Data Infrastructure"]
+        reject = ["Software Engineer II, Backend", "Staff Product Manager, Infrastructure",
+                  "Indirect Tax Systems Specialist", "Senior Sales Engineer", "Senior iOS Engineer",
+                  "Software Engineer, Intern (Summer 2027)", "Software Engineer, New Grad", "Senior IT Engineer",
+                  "Senior Security Engineer", "Engineering Manager, Payments", "Senior Frontend Engineer",
+                  "Senior Solutions Engineer", "Forward Deployed Engineer", "Software Engineer I, Backend"]
+        for title in accept:
+            self.assertTrue(poller.title_ok(self.cfg, title), title)
+        for title in reject:
+            self.assertFalse(poller.title_ok(self.cfg, title), title)
+
+    def test_locations(self):
+        accept = ["Toronto, ON", "Toronto", "Remote (Canada)", "Canada", "Remote Canada", "Remote",
+                  "North America | Remote | United States", "Calgary | Remote | Canada", "Remote - Ontario, Canada",
+                  "Canada - Remote (ON, AB, BC, or NS Only)", "Remote (United States | Canada)",
+                  "Remote US | Remote Canada | Remote US", "Seattle, San Francisco, Seattle, New York, Toronto"]
+        reject = ["Remote US", "US-Remote", "Remote - USA", "Vancouver, BC", "Calgary, Alberta, Canada",
+                  "MY-Malaysia-Remote", "Hybrid", "New York, NY (HQ)", "San Francisco, CA, US; Remote, US", ""]
+        for location in accept:
+            self.assertTrue(poller.location_ok(self.cfg, location), location)
+        for location in reject:
+            self.assertFalse(poller.location_ok(self.cfg, location), location)
+
+    def test_names_a_place(self):
+        for vague in ("", "Hybrid", "Remote", "Distributed", "In-Office", "Hybrid; In-Office", "Multiple Locations"):
+            self.assertFalse(poller.names_a_place(vague), vague)
+        for specific in ("Toronto", "Remote US", "Austin, TX"):
+            self.assertTrue(poller.names_a_place(specific), specific)
+
+    def test_java_does_not_match_javascript(self):
+        job = poller.Job("Acme", "ashby", "acme", "1", "Senior JavaScript Engineer", "Toronto", "https://x",
+                         description="We love JavaScript and TypeScript.")
+        poller.score_job(self.cfg, job)
+        self.assertNotIn("java", job.skills)
+        job.description = "Java and Kafka services"
+        poller.score_job(self.cfg, job)
+        self.assertEqual(job.skills[:2], ["java", "kafka"])
+
+    def test_priority_bonus_and_hot_threshold(self):
+        job = poller.Job("Acme", "ashby", "acme", "1", "Staff Engineer", "Toronto", "https://x", priority=True,
+                         description="Java Kafka payments")
+        poller.score_job(self.cfg, job)
+        self.assertEqual(job.score, 6 + self.cfg.priority_bonus)
+        self.assertTrue(poller.is_hot(self.cfg, job))
+
+    def test_shipped_targets_json_is_valid(self):
+        raw = json.loads((ROOT / "targets.json").read_text(encoding="utf-8"))
+        self.assertEqual(poller.validate_config(raw), [])
+        self.assertGreaterEqual(len(raw["companies"]), 30)
+
+
+class FirstRunTests(PollerTestCase):
+    def test_first_run_seeds_quietly_and_sends_one_digest(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend", days=2),
+                                             gh_job(2, "Account Executive"),
+                                             gh_job(3, "Staff Engineer, Platform", days=100)]}
+        self.web.routes[gh_detail(1)] = {"content": "&lt;p&gt;Java and Kafka&lt;/p&gt;"}
+        self.web.routes[ASHBY_LIST] = {"jobs": [ashby_job("a1", "Lead Developer, Payments", days=3),
+                                                ashby_job("a2", "Hidden Engineer", isListed=False)]}
+        self.assertEqual(self.poll(), 0)
+        self.assertEqual(len(self.tg.sent), 1)
+        digest = self.tg.sent[0]
+        self.assertNotIn("reply_markup", digest)
+        self.assertIn("Now watching", digest["text"])
+        self.assertIn("3 matching roles open", digest["text"])
+        self.assertIn("Senior Software Engineer, Backend", digest["text"])
+        self.assertIn("Lead Developer, Payments", digest["text"])
+        self.assertNotIn("Staff Engineer, Platform", digest["text"])  # older than digest_days
+        self.assertIn("Globex", digest["text"])
+        self.assertIn("0 jobs", digest["text"])
+        boards = self.state()["boards"]
+        self.assertEqual(set(boards["greenhouse/acme"]["jobs"]), {"1", "2", "3"})
+        self.assertEqual(set(boards["ashby/initech"]["jobs"]), {"a1"})
+        self.assertEqual(boards["lever/globex"]["seeded"], "2026-12-01")
+
+    def test_board_that_was_empty_on_first_run_alerts_on_its_first_real_posting(self):
+        self.seed()
+        self.web.routes[LEVER_LIST] = [lever_job("L1", "Senior Backend Developer")]
+        self.poll()
+        self.assertEqual(len(self.tg.sent), 1)
+        self.assertIn("Senior Backend Developer", self.tg.sent[0]["text"])
+
+    def test_failed_digest_rolls_seeding_back(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend")]}
+        self.tg.script = [(500, {})]
+        self.poll()
+        self.assertIsNone(self.state()["boards"]["greenhouse/acme"]["seeded"])
+        self.poll()  # next run seeds and announces again
+        self.assertIn("Now watching", self.texts()[-1])
+        self.assertEqual(self.state()["boards"]["greenhouse/acme"]["seeded"], "2026-12-01")
+
+
+class AlertTests(PollerTestCase):
+    def test_only_new_matching_jobs_alert_with_buttons(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend")]}
+        self.seed()
+        self.web.routes[GH_LIST] = {"jobs": [
+            gh_job(1, "Senior Software Engineer, Backend"),
+            gh_job(10, "Staff Software Engineer, Payments"),
+            gh_job(11, "Senior Sales Engineer"),
+            gh_job(12, "Senior Software Engineer", location="Remote US"),
+            gh_job(13, "Software Engineer II")]}
+        self.web.routes[gh_detail(10)] = {"content": "Java, Kafka and payments"}
+        self.web.routes[LEVER_LIST] = [lever_job("L1", "Senior Backend Developer")]
+        self.poll()
+
+        hot, quiet = self.tg.sent
+        self.assertTrue(hot["text"].startswith("🔥 <b>Acme</b> · Staff Software Engineer, Payments"))
+        self.assertIn("fit 8", hot["text"])
+        self.assertIn("🧩 java · kafka · payments", hot["text"])
+        self.assertIs(hot["disable_notification"], False)
+        self.assertEqual(hot["parse_mode"], "HTML")
+        self.assertEqual(hot["link_preview_options"], {"is_disabled": True})
+        self.assertNotIn("disable_web_page_preview", hot)
+        rows = hot["reply_markup"]["inline_keyboard"]
+        self.assertEqual(rows[0], [{"text": "Apply ↗", "url": "https://job-boards.greenhouse.io/embed/job_app?for=acme&token=10"}])
+        self.assertEqual(rows[1][0]["text"], "Referrals")
+        self.assertTrue(rows[1][0]["url"].startswith("https://www.linkedin.com/search/results/people/?keywords=Acme&network="))
+        self.assertEqual(rows[1][1], {"text": "Details", "url": "https://acme.example/careers/10"})
+        self.assertIn("📍 Toronto", hot["text"])
+
+        self.assertTrue(quiet["text"].startswith("✅ <b>Globex</b>"))
+        self.assertIs(quiet["disable_notification"], True)
+        self.assertEqual(quiet["reply_markup"]["inline_keyboard"][0][0]["url"], "https://jobs.lever.co/globex/L1/apply")
+
+        recorded = self.state()["boards"]["greenhouse/acme"]["jobs"]
+        self.assertTrue({"10", "11", "12", "13"} <= set(recorded))  # matches and non-matches are all remembered
+        self.tg.sent.clear()
+        self.poll()
+        self.assertEqual(self.tg.sent, [])  # nothing is ever announced twice
+
+    def test_html_in_titles_and_company_names_is_escaped(self):
+        self.write_config(companies=[{**ACME, "name": "AT&T <Labs>"}])
+        self.seed()
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(5, "Senior R&D <Backend> Engineer")]}
+        self.poll()
+        text = self.texts()[0]
+        self.assertIn("<b>AT&amp;T &lt;Labs&gt;</b>", text)
+        self.assertIn("Senior R&amp;D &lt;Backend&gt; Engineer", text)
+        self.assertNotIn("<Backend>", text)
+
+    def test_best_fit_first_and_overflow_goes_to_a_silent_digest(self):
+        self.write_config(alerts={**BASE_CONFIG["alerts"], "max_per_run": 2})
+        self.seed()
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer, A"), gh_job(2, "Staff Engineer, Java Kafka"),
+                                             gh_job(3, "Lead Engineer, C")]}
+        self.poll()
+        self.assertEqual(len(self.tg.sent), 3)
+        self.assertIn("Java Kafka", self.tg.sent[0]["text"])  # higher fit goes first
+        digest = self.tg.sent[2]
+        self.assertIn("1 more match", digest["text"])
+        self.assertIs(digest["disable_notification"], True)
+        self.assertEqual(set(self.state()["boards"]["greenhouse/acme"]["jobs"]), {"1", "2", "3"})
+
+    def test_same_title_in_several_countries_is_one_alert(self):
+        self.seed()
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend", location="Toronto"),
+                                             gh_job(2, "Senior Software Engineer, Backend", location="Remote Canada")]}
+        self.poll()
+        self.assertEqual(len(self.tg.sent), 1)
+        self.assertEqual(set(self.state()["boards"]["greenhouse/acme"]["jobs"]), {"1", "2"})
+
+    def test_greenhouse_office_names_supply_a_missing_location(self):
+        self.seed()
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(21, "Senior Software Engineer", location="Hybrid"),
+                                             gh_job(22, "Senior Software Engineer, Edge", location="Hybrid")]}
+        self.web.routes[GH_OFFICES] = {"offices": [
+            {"name": "Toronto, ON", "departments": [{"jobs": [{"id": 21}]}]},
+            {"name": "London", "departments": [{"jobs": [{"id": 22}]}]}]}
+        self.poll()
+        self.assertEqual(len(self.tg.sent), 1)
+        self.assertIn("Senior Software Engineer", self.tg.sent[0]["text"])
+        self.assertEqual(self.web.calls.count(GH_OFFICES), 1)  # one /offices request per board, not per job
+
+    def test_offices_failure_just_means_no_match(self):
+        self.seed()
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(21, "Senior Software Engineer", location="Hybrid")]}
+        self.web.routes[GH_OFFICES] = poller.FetchError("HTTP 500", 500)
+        self.assertEqual(self.poll(), 0)
+        self.assertEqual(self.tg.sent, [])
+
+
+class DeliveryTests(PollerTestCase):
+    def setUp(self):
+        super().setUp()
+        self.seed()
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend")]}
+
+    def recorded(self):
+        return "1" in self.state()["boards"]["greenhouse/acme"]["jobs"]
+
+    def test_server_error_leaves_the_job_for_the_next_run(self):
+        self.tg.script = [(500, {})]
+        self.poll()
+        self.assertFalse(self.recorded())
+        self.poll()
+        self.assertTrue(self.recorded())
+        self.assertEqual(len(self.tg.sent), 2)
+
+    def test_network_failure_is_retried_next_run(self):
+        self.tg.script = [(0, {"description": "URLError"})]
+        self.poll()
+        self.assertFalse(self.recorded())
+
+    def test_rate_limit_waits_then_retries_once(self):
+        self.tg.script = [(429, {"parameters": {"retry_after": 3}}), (200, {})]
+        self.poll()
+        self.sleep.assert_any_call(3)
+        self.assertEqual(len(self.tg.sent), 2)
+        self.assertTrue(self.recorded())
+
+    def test_rejected_markup_falls_back_to_plain_text(self):
+        self.tg.script = [(400, {"description": "Bad Request: can't parse entities"}), (200, {})]
+        self.poll()
+        first, fallback = self.tg.sent
+        self.assertIn("parse_mode", first)
+        self.assertNotIn("parse_mode", fallback)
+        self.assertNotIn("reply_markup", fallback)
+        self.assertIn("https://job-boards.greenhouse.io/embed/job_app?for=acme&token=1", fallback["text"])
+        self.assertNotIn("<b>", fallback["text"])
+        self.assertTrue(self.recorded())
+
+    def test_bad_token_fails_the_run_but_keeps_state(self):
+        self.tg.script = [(401, {"description": "Unauthorized"})]
+        with self.assertRaises(poller.TelegramFatal):
+            self.poll()
+        self.assertFalse(self.recorded())
+        self.assertIn("greenhouse/acme", self.state()["boards"])
+
+    def test_chat_not_found_is_fatal_too(self):
+        self.tg.script = [(400, {"description": "Bad Request: chat not found"})]
+        with self.assertRaises(poller.TelegramFatal):
+            self.poll()
+
+    def test_main_reports_fatal_errors_with_exit_code_1(self):
+        self.tg.script = [(403, {"description": "Forbidden: bot was blocked by the user"})]
+        argv = ["--config", str(self.config_path), "--state", str(self.state_path)]
+        env = {"TELEGRAM_BOT_TOKEN": "t", "TELEGRAM_CHAT_ID": "c"}
+        with mock.patch.dict(os.environ, env), mock.patch("sys.stderr", io.StringIO()):
+            self.assertEqual(poller.main(argv), 1)
+
+    def test_main_needs_telegram_credentials_to_poll(self):
+        with mock.patch.dict(os.environ, {}, clear=True), mock.patch("sys.stderr", io.StringIO()):
+            self.assertEqual(poller.main(["--config", str(self.config_path), "--state", str(self.state_path)]), 2)
+
+
+class HealthTests(PollerTestCase):
+    def setUp(self):
+        super().setUp()
+        self.write_config(companies=[ACME])
+
+    def test_failing_board_alerts_once_then_reports_recovery(self):
+        self.web.routes[GH_LIST] = poller.FetchError("HTTP 404", 404)
+        self.poll()
+        self.poll()
+        self.assertEqual(self.tg.sent, [])
+        self.poll()
+        self.assertEqual(len(self.tg.sent), 1)
+        self.assertIn("failed 3 runs in a row", self.texts()[0])
+        self.assertIn("board moved?", self.texts()[0])
+        self.poll()
+        self.assertEqual(len(self.tg.sent), 1)  # still failing: no repeat
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
+        self.poll()
+        self.assertTrue(any("reachable again" in t for t in self.texts()))
+        self.assertEqual(self.state()["boards"]["greenhouse/acme"]["fails"], 0)
+
+    def test_a_board_failing_twice_never_alerts(self):
+        self.web.routes[GH_LIST] = poller.FetchError("HTTP 500", 500)
+        self.poll()
+        self.poll()
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
+        self.poll()
+        self.assertFalse(any("failed" in t or "reachable" in t for t in self.texts()))
+
+    def test_one_broken_board_does_not_stop_the_others(self):
+        self.write_config(companies=[ACME, INITECH])
+        self.web.routes[GH_LIST] = poller.FetchError("HTTP 500", 500)
+        self.web.routes[ASHBY_LIST] = {"jobs": [ashby_job("a1", "Senior Engineer")]}
+        self.assertEqual(self.poll(), 0)
+        self.assertIsNotNone(self.state()["boards"]["ashby/initech"]["seeded"])
+
+    def test_previously_populated_board_returning_zero_jobs_warns_once(self):
+        full = {"jobs": [gh_job(1, "Senior Engineer")]}
+        self.web.routes[GH_LIST] = full
+        self.seed()
+        self.web.routes[GH_LIST] = {"jobs": []}
+        self.poll()
+        self.assertEqual(len(self.tg.sent), 1)
+        self.assertEqual(self.tg.sent[0]["text"], "⚠️ Health Check: <b>Acme</b> (greenhouse/acme) returned 0 jobs")
+        self.poll()
+        self.assertEqual(len(self.tg.sent), 1)  # not every run
+        self.assertEqual(self.state()["boards"]["greenhouse/acme"]["jobs"], {"1": "2026-12-01"})  # not pruned
+        self.web.routes[GH_LIST] = full
+        self.poll()
+        self.assertEqual(len(self.tg.sent), 1)
+        self.web.routes[GH_LIST] = {"jobs": []}
+        self.poll()
+        self.assertEqual(len(self.tg.sent), 2)  # a second incident warns again
+
+    def test_board_that_has_always_been_empty_does_not_warn(self):
+        self.seed()
+        self.poll()
+        self.assertEqual(self.tg.sent, [])
+
+
+class HeartbeatTests(PollerTestCase):
+    def test_due_time_follows_toronto_clock_across_dst(self):
+        utc = timezone.utc
+        cases = [  # (UTC instant, last heartbeat date, due?)
+            (datetime(2026, 12, 2, 12, 59, tzinfo=utc), "2026-12-01", False),  # 07:59 EST
+            (datetime(2026, 12, 2, 13, 0, tzinfo=utc), "2026-12-01", True),    # 08:00 EST
+            (datetime(2026, 12, 2, 13, 0, tzinfo=utc), "2026-12-02", False),   # already sent today
+            (datetime(2026, 3, 8, 11, 59, tzinfo=utc), "2026-03-07", False),   # DST starts: 07:59 EDT
+            (datetime(2026, 3, 8, 12, 0, tzinfo=utc), "2026-03-07", True),     # 08:00 EDT
+            (datetime(2026, 11, 1, 12, 59, tzinfo=utc), "2026-10-31", False),  # DST ends: 07:59 EST
+            (datetime(2026, 11, 1, 13, 0, tzinfo=utc), "2026-10-31", True),    # 08:00 EST
+            (datetime(2026, 12, 2, 3, 30, tzinfo=utc), "2026-12-01", False),   # 22:30 the evening before
+        ]
+        for moment, last, expected in cases:
+            self.assertIs(poller.heartbeat_due(last, moment), expected, (moment, last))
+
+    def test_first_run_stays_quiet_then_one_check_in_per_day(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend")]}
+        self.poll()
+        self.assertEqual(self.state()["heartbeat"], "2026-12-01")
+        self.assertFalse(any(t.startswith("📡") for t in self.texts()))
+        self.tg.sent.clear()
+        self.poll(NOW + timedelta(hours=20))  # 06:00 next morning: too early
+        self.assertEqual(self.tg.sent, [])
+        self.poll(NOW + timedelta(days=1))  # 10:00 next morning
+        self.assertEqual(len(self.tg.sent), 1)
+        self.assertEqual(self.texts()[0], "📡 3 boards OK · 0 alerts since last check-in (0 🔥)")
+        self.assertIs(self.tg.sent[0]["disable_notification"], True)
+        self.poll(NOW + timedelta(days=1, hours=1))
+        self.assertEqual(len(self.tg.sent), 1)
+
+    def test_check_in_counts_alerts_and_lists_problems(self):
+        self.seed()
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Staff Engineer, Java Kafka payments")]}
+        self.poll()  # one hot alert
+        self.web.routes[ASHBY_LIST] = poller.FetchError("HTTP 500", 500)
+        self.tg.sent.clear()
+        self.poll(NOW + timedelta(days=1))
+        [message] = self.texts()
+        self.assertIn("2/3 boards OK · 1 alert since last check-in (1 🔥)", message)
+        self.assertIn("⚠️ Initech: HTTP 500", message)
+
+
+class StateTests(PollerTestCase):
+    def test_unchanged_state_is_not_rewritten(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
+        self.seed()
+        os.utime(self.state_path, (1, 1))
+        self.poll()
+        self.assertEqual(self.state_path.stat().st_mtime, 1)
+        state = poller.load_state(str(self.state_path))
+        self.assertFalse(poller.save_state(str(self.state_path), state))
+        state["heartbeat"] = "2020-01-01"
+        self.assertTrue(poller.save_state(str(self.state_path), state))
+
+    def test_state_file_is_stable_and_readable(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(2, "Senior Engineer"), gh_job(1, "Staff Engineer")]}
+        self.poll()
+        text = self.state_path.read_text(encoding="utf-8")
+        self.assertTrue(text.endswith("}\n"))
+        self.assertLess(text.index('"1"'), text.index('"2"'))  # sorted keys: small, predictable diffs
+
+    def test_ids_that_left_a_board_are_forgotten_after_60_days(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
+        self.seed()
+        state = self.state()
+        state["boards"]["greenhouse/acme"]["jobs"].update({"old": "2026-08-01", "recent": "2026-11-20"})
+        self.state_path.write_text(json.dumps(state), encoding="utf-8")
+        self.poll()
+        self.assertEqual(set(self.state()["boards"]["greenhouse/acme"]["jobs"]), {"1", "recent"})
+
+    def test_boards_removed_from_targets_are_dropped(self):
+        self.seed()
+        self.write_config(companies=[ACME])
+        self.poll()
+        self.assertEqual(set(self.state()["boards"]), {"greenhouse/acme"})
+
+    def test_corrupt_or_foreign_state_is_an_error_not_a_silent_reseed(self):
+        for content in ("{not json", "[]", json.dumps({"version": 99, "boards": {}})):
+            self.state_path.write_text(content, encoding="utf-8")
+            with self.assertRaises(poller.StateError):
+                self.poll()
+            self.assertEqual(self.state_path.read_text(encoding="utf-8"), content)
+
+
+class CheckTests(PollerTestCase):
+    def check(self):
+        return poller.run_check(str(self.config_path), poller.Notifier("TOKEN", "CHAT"), now=NOW)
+
+    def test_invalid_json_reports_line_and_column(self):
+        self.config_path.write_text('{\n  "filters": oops\n}', encoding="utf-8")
+        self.assertEqual(self.check(), 1)
+        self.assertTrue(self.texts()[0].startswith("⚠️ targets.json validation failed:"))
+        self.assertIn("line 2", self.texts()[0])
+
+    def test_config_problems_are_all_listed(self):
+        bad = copy.deepcopy(BASE_CONFIG)
+        bad["companies"] = [{"name": "A", "ats": "workday", "slug": "a"}, ACME, ACME,
+                            {"name": "B", "ats": "lever", "slug": "has space"}, {"ats": "ashby", "slug": "x"}]
+        problems = poller.validate_config(bad)
+        joined = "\n".join(problems)
+        for expected in ("ats must be one of", "duplicate board greenhouse/acme", "slug must be", "needs a non-empty name"):
+            self.assertIn(expected, joined)
+        self.assertEqual(poller.validate_config([]), ["top level must be a JSON object"])
+        broken = copy.deepcopy(BASE_CONFIG)
+        broken["filters"]["role"] = "engineer"
+        broken["scoring"]["skills"] = {"java": "two"}
+        broken["alerts"]["max_per_run"] = 0
+        self.assertEqual(len(poller.validate_config(broken)), 3)
+
+    def test_success_reports_counts_and_sends_a_sample_alert(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend"), gh_job(2, "Account Executive")]}
+        self.web.routes[LEVER_LIST] = [lever_job("L1", "Staff Engineer", days=0)]
+        self.assertEqual(self.check(), 0)
+        summary, sample = self.tg.sent
+        self.assertEqual(summary["text"], "✅ targets.json OK — 3 boards · 3 postings · 2 current matches\n"
+                         "⚠️ 0 jobs: <b>Initech</b> (ashby/initech); wrong slug or ATS?")
+        self.assertIn("🧪", sample["text"])
+        self.assertIn("Staff Engineer", sample["text"])  # the newest match
+        self.assertEqual(sample["reply_markup"]["inline_keyboard"][0][0]["text"], "Apply ↗")
+        self.assertFalse(self.state_path.exists())
+
+    def test_unreachable_board_fails_the_check(self):
+        self.web.routes[GH_LIST] = poller.FetchError("HTTP 404", 404)
+        self.assertEqual(self.check(), 1)
+        self.assertIn("Acme (greenhouse/acme): HTTP 404", self.texts()[0])
+        self.assertTrue(self.texts()[0].startswith("⚠️ targets.json validation failed:"))
+
+    def test_main_check_works_without_telegram_credentials(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend")]}
+        with mock.patch.dict(os.environ, {}, clear=True), mock.patch("sys.stdout", io.StringIO()) as out:
+            self.assertEqual(poller.main(["--check", "--config", str(self.config_path)]), 0)
+        self.assertIn("targets.json OK", out.getvalue())
+        self.assertEqual(self.tg.sent, [])
+
+    def test_dry_run_prints_matches_and_sends_nothing(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend", days=2)]}
+        self.web.routes[gh_detail(1)] = {"content": "Java"}
+        with mock.patch("sys.stdout", io.StringIO()) as out:
+            self.assertEqual(poller.run_dry(str(self.config_path), 30, now=NOW), 0)
+        self.assertIn("Senior Software Engineer, Backend", out.getvalue())
+        self.assertIn("1 matches", out.getvalue())
+        self.assertEqual(self.tg.sent, [])
+        self.assertFalse(self.state_path.exists())
+
+
+class HttpTests(unittest.TestCase):
+    URL = "https://example.test/jobs"
+
+    class Response:
+        def __init__(self, body=b"{}", status=200):
+            self.body, self.status = body, status
+
+        def read(self):
+            return self.body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def setUp(self):
+        sleeper = mock.patch.object(poller.time, "sleep")
+        self.sleep = sleeper.start()
+        self.addCleanup(sleeper.stop)
+
+    def http_error(self, code):
+        return urllib.error.HTTPError(self.URL, code, "x", {}, io.BytesIO(b'{"description": "nope"}'))
+
+    def test_retries_once_after_a_server_error(self):
+        with mock.patch("urllib.request.urlopen", side_effect=[self.http_error(503), self.Response(b'{"ok": 1}')]) as urlopen:
+            self.assertEqual(REAL_HTTP_GET_JSON(self.URL), {"ok": 1})
+        self.assertEqual(urlopen.call_count, 2)
+        self.sleep.assert_called_once_with(2)
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.get_header("User-agent"), poller.USER_AGENT)
+        self.assertEqual(urlopen.call_args.kwargs["timeout"], 12)
+
+    def test_client_errors_are_not_retried(self):
+        with mock.patch("urllib.request.urlopen", side_effect=self.http_error(404)) as urlopen:
+            with self.assertRaises(poller.FetchError) as caught:
+                REAL_HTTP_GET_JSON(self.URL)
+        self.assertEqual((caught.exception.status, urlopen.call_count), (404, 1))
+
+    def test_timeouts_and_bad_json_become_fetch_errors(self):
+        with mock.patch("urllib.request.urlopen", side_effect=TimeoutError("slow")) as urlopen:
+            with self.assertRaisesRegex(poller.FetchError, "TimeoutError"):
+                REAL_HTTP_GET_JSON(self.URL)
+        self.assertEqual(urlopen.call_count, 2)
+        with mock.patch("urllib.request.urlopen", return_value=self.Response(b"<html>")):
+            with self.assertRaisesRegex(poller.FetchError, "bad JSON"):
+                REAL_HTTP_GET_JSON(self.URL)
+
+    def test_requests_to_one_host_are_spaced_out(self):
+        with mock.patch.object(poller, "http_get_json", return_value={}):
+            poller._host_ready.clear()
+            poller.get_json("https://spaced.test/a")
+            self.sleep.assert_not_called()
+            poller.get_json("https://spaced.test/b")
+            self.assertGreater(self.sleep.call_args.args[0], 0)
+            self.assertLessEqual(self.sleep.call_args.args[0], poller.HOST_GAP)
+
+    def test_telegram_post_sends_json_and_parses_error_bodies(self):
+        with mock.patch("urllib.request.urlopen", return_value=self.Response(b'{"ok": true}')) as urlopen:
+            self.assertEqual(REAL_TELEGRAM_POST("T0KEN", {"chat_id": "1", "text": "hi"}), (200, {"ok": True}))
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.full_url, "https://api.telegram.org/botT0KEN/sendMessage")
+        self.assertEqual(json.loads(request.data), {"chat_id": "1", "text": "hi"})
+        self.assertEqual(request.get_header("Content-type"), "application/json")
+        with mock.patch("urllib.request.urlopen", side_effect=self.http_error(429)):
+            self.assertEqual(REAL_TELEGRAM_POST("T", {}), (429, {"description": "nope"}))
+        with mock.patch("urllib.request.urlopen", side_effect=OSError("down")):
+            self.assertEqual(REAL_TELEGRAM_POST("T", {})[0], 0)
+
+
+class FormattingTests(unittest.TestCase):
+    def test_age_wording(self):
+        cases = [(timedelta(seconds=30), "just now"), (timedelta(minutes=25), "25 min ago"),
+                 (timedelta(hours=5), "5 h ago"), (timedelta(days=3), "3 d ago")]
+        for delta, expected in cases:
+            self.assertEqual(poller.format_age(NOW - delta, NOW), expected)
+        self.assertEqual(poller.format_age(None, NOW), "")
+        self.assertEqual(poller.short_age(NOW - timedelta(days=3), NOW), "3d")
+        self.assertEqual(poller.short_age(None, NOW), "?")
+
+    def test_place_label_says_why_it_matched(self):
+        cfg = real_config()
+        self.assertEqual(poller.place_label(cfg, "Toronto, ON | Remote"), "Toronto")
+        self.assertEqual(poller.place_label(cfg, "Remote (Canada)"), "Remote · Canada")
+        self.assertEqual(poller.place_label(cfg, "Remote"), "Remote")
+
+    def test_buttons_drop_missing_or_non_http_urls(self):
+        job = poller.Job("A&B Co", "lever", "x", "1", "t", "Toronto", apply_url="", details_url="javascript:alert(1)")
+        rows = poller.alert_buttons(job)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual([b["text"] for b in rows[0]], ["Referrals"])
+        self.assertIn("keywords=A%26B%20Co", rows[0][0]["url"])
+        job.apply_url = job.details_url = "https://x.test/1"
+        self.assertEqual([b["text"] for row in poller.alert_buttons(job) for b in row], ["Apply ↗", "Referrals"])
+
+    def test_long_messages_are_split_under_telegram_limit(self):
+        lines = [f"• line {i} " + "x" * 90 for i in range(200)]
+        messages = poller.chunk_message("header", lines)
+        self.assertGreater(len(messages), 1)
+        self.assertTrue(all(len(m) <= poller.TELEGRAM_LIMIT for m in messages))
+        self.assertEqual("\n".join(messages).split("\n"), ["header", *lines])
+        self.assertEqual(poller.chunk_message("only header", []), ["only header"])
+
+    def test_digest_links_escape_quotes(self):
+        job = poller.Job("Co", "lever", "x", "1", 'Say "hi" <now>', "Toronto", apply_url='https://x.test/?a="b"&c=d')
+        [line] = poller.digest_lines(real_config(), [job], NOW)
+        self.assertIn('href="https://x.test/?a=&quot;b&quot;&amp;c=d"', line)
+        self.assertIn("Say &quot;hi&quot; &lt;now&gt;".replace("&quot;", '"'), line)
+
+
+class RepoGuardTests(unittest.TestCase):
+    """Loop prevention from CLAUDE.md, checked mechanically."""
+
+    def triggers(self, name):
+        text = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
+        return text.split("\njobs:")[0]
+
+    def test_poll_runs_only_on_workflow_dispatch(self):
+        triggers = self.triggers("poll.yml")
+        self.assertIn("workflow_dispatch:", triggers)
+        for forbidden in ("push", "pull_request", "schedule"):
+            self.assertNotIn(forbidden, triggers)
+
+    def test_validate_runs_only_on_targets_json_pushes_or_manually(self):
+        triggers = self.triggers("validate.yml")
+        self.assertIn("paths: ['targets.json']", triggers)
+        self.assertNotIn("pull_request", triggers)
+
+    def test_no_dependency_files(self):
+        for name in ("requirements.txt", "pyproject.toml", "setup.py", "Pipfile"):
+            self.assertFalse((ROOT / name).exists(), name)
+
+
+if __name__ == "__main__":
+    unittest.main()
