@@ -4,7 +4,8 @@
       "engineer",
       "developer",
       "architect",
-      "sre"
+      "sre",
+      "software engineering"
     ],
     "exclude": [
       "manager",
@@ -34,7 +35,6 @@
       "android",
       "mobile",
       "web developer",
-      "security",
       "it",
       "salesforce",
       "machine learning engineer",
@@ -55,7 +55,20 @@
       "atlassian",
       "endpoint",
       "documentation",
-      "enterprise systems"
+      "enterprise systems",
+      "security engineer",
+      "product security",
+      "security analyst",
+      "security operations",
+      "security architect",
+      "security researcher",
+      "security risk",
+      "detection and response",
+      "incident response",
+      "threat",
+      "grc",
+      "appsec",
+      "infosec"
     ],
     "junior": [
       "intern",

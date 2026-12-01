@@ -279,12 +279,18 @@ class RuleTests(unittest.TestCase):
         accept = ["Backend Engineer, Developer & End-user Experience Platform", "Senior Developer, Billing Platform",
                   "Senior Software Engineer II", "Staff Software Engineer, High Availability and Disaster Recovery",
                   "Sr. Software Engineer - Full Stack", "Principal Software Engineer, Money Movement",
-                  "Backend / API Engineer, Radar", "Software Engineer, Data Infrastructure"]
+                  "Backend / API Engineer, Radar", "Software Engineer, Data Infrastructure",
+                  "Senior Software Engineering, Backend (All Teams)",  # "Engineering", not "Engineer"
+                  "Senior Java Engineer - Security - Elasticsearch",  # backend work on a security product
+                  "Senior Software Engineer, Security Engineering - Platform (Auth0)", "Security Software Engineer"]
         reject = ["Software Engineer II, Backend", "Staff Product Manager, Infrastructure",
                   "Indirect Tax Systems Specialist", "Senior Sales Engineer", "Senior iOS Engineer",
                   "Software Engineer, Intern (Summer 2027)", "Software Engineer, New Grad", "Senior IT Engineer",
                   "Senior Security Engineer", "Engineering Manager, Payments", "Senior Frontend Engineer",
-                  "Senior Solutions Engineer", "Forward Deployed Engineer", "Software Engineer I, Backend"]
+                  "Senior Solutions Engineer", "Forward Deployed Engineer", "Software Engineer I, Backend",
+                  "Senior Security Engineer - Insider Threat", "Staff Product Security Engineer, Reviews",
+                  "Senior Security GRC Engineer", "Security Incident Response Developer",
+                  "Manager, Software Engineering (Resilience Engineering)", "Software Engineering Intern 2027 (Toronto)"]
         for title in accept:
             self.assertTrue(poller.title_ok(self.cfg, title), title)
         for title in reject:
