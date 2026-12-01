@@ -1,0 +1,29 @@
+# ATS Radar
+
+Polls public Greenhouse / Lever / Ashby job boards about every 10 minutes (cron-job.org triggers a GitHub Actions
+`workflow_dispatch`) and sends new matching roles to Telegram. **Apply** opens the ATS form in Safari for autofill.
+The repo is public: no personal data in any file or commit (commit as the GitHub noreply identity).
+
+## Commands
+- `python3 -m unittest discover -v`: run the tests (no network)
+- `python3 poller.py --dry-run`: live fetch, print matches with fit scores; no Telegram, no state
+- `python3 poller.py --check`: validate `targets.json` against the live boards (what `validate.yml` runs)
+
+## Rules
+- **Standard library only** (Python 3.11+). Never add `requirements.txt`, `pyproject.toml` or other dependency files.
+- **Loop prevention:** `poll.yml` triggers ONLY on `workflow_dispatch`. `validate.yml` triggers ONLY on a push to
+  `main` touching `targets.json` (plus manual dispatch). `test.yml` runs the tests on pull requests only. State
+  commits use `GITHUB_TOKEN` and carry `[skip ci]`. `RepoGuardTests` checks the first two.
+- **HTML safety:** pass every dynamic string through `esc()` / `html.escape()` before it goes into a
+  `parse_mode=HTML` Telegram message.
+- **Polite polling:** at least 0.5 s between requests to one host, 12 s timeout, custom `User-Agent`.
+- **`state.json` is bot-owned.** Record a matching job only after Telegram accepts its alert (or permanently
+  rejects it, which is logged), and never re-seed silently: a corrupt state file is an error.
+- **`targets.json` is edited from a phone:** whole-word lists, not regexes. Keep it valid JSON and confirm a new
+  board with `--check` (Lever and Ashby return 200 plus an empty list for unknown slugs).
+- Tests patch `poller.http_get_json` and `poller.telegram_post`; they never touch the network or a real token.
+- Secrets live only in Actions secrets: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+
+## Workflow
+Batch work into one meaningful PR with tests, run `/simplify` then `/code-review`, then push. The PR may be merged
+without a human review once those pass.
