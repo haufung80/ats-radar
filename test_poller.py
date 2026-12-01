@@ -298,6 +298,15 @@ class FirstRunTests(PollerTestCase):
         self.assertIn("· Toronto ·", joined)
         self.assertIn("· Remote · Canada ·", joined)
 
+    def test_digest_lists_the_newest_roles_first(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer Old", days=9), gh_job(2, "Senior Engineer New", days=1),
+                                             gh_job(3, "Senior Engineer Mid", days=4)]}
+        self.web.routes[gh_detail(1)] = {"content": "Java Kafka payments"}  # the best fit is also the oldest
+        self.poll()
+        text = "\n".join(self.texts())
+        self.assertLess(text.index("Senior Engineer New"), text.index("Senior Engineer Mid"))
+        self.assertLess(text.index("Senior Engineer Mid"), text.index("Senior Engineer Old"))
+
     def test_digest_says_how_many_it_left_out_beyond_the_cap(self):
         self.web.routes[GH_LIST] = {"jobs": [gh_job(i, f"Senior Engineer {i}") for i in range(1, 6)]}
         with mock.patch.object(poller, "DIGEST_MAX", 3):
