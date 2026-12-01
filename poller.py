@@ -31,6 +31,7 @@ from zoneinfo import ZoneInfo
 USER_AGENT = "ats-radar/1.0"
 HTTP_TIMEOUT = 12          # seconds
 HOST_GAP = 0.5             # minimum seconds between requests to one host
+FETCH_BUDGET = 150         # seconds one host's boards may take; the rest are skipped so the run finishes
 SEND_GAP = 1.0             # seconds between Telegram messages
 TZ = ZoneInfo("America/Toronto")
 HEARTBEAT_HOUR = 8         # local hour of the daily check-in
@@ -361,14 +362,18 @@ def fetch_boards(companies):
         by_ats.setdefault(company["ats"], []).append(company)
 
     def worker(group):
-        results = {}
+        results, started = {}, time.monotonic()
         for company in group:
+            key = board_key(company)
+            if time.monotonic() - started > FETCH_BUDGET:
+                results[key] = FetchError("skipped: host too slow this run")
+                continue
             try:
-                results[board_key(company)] = fetch_board(company)
+                results[key] = fetch_board(company)
             except FetchError as e:
-                results[board_key(company)] = e
+                results[key] = e
             except Exception as e:  # noqa: BLE001 - a bug in one parser must not stop the other boards
-                results[board_key(company)] = FetchError(f"{type(e).__name__}: {e}")
+                results[key] = FetchError(f"{type(e).__name__}: {e}")
         return results
 
     merged = {}
@@ -379,7 +384,7 @@ def fetch_boards(companies):
 
 
 def greenhouse_offices(slug):
-    """{job id: [office names]}; best effort, {} on any failure."""
+    """{job id: [office names]}, or None when the lookup failed."""
     try:
         payload = get_json(GREENHOUSE_API.format(slug=slug) + "/offices")
         names = {}
@@ -389,7 +394,7 @@ def greenhouse_offices(slug):
                     names.setdefault(str(job["id"]), []).append(clean(office.get("name")))
         return names
     except (FetchError, AttributeError, KeyError, TypeError):
-        return {}
+        return None
 
 
 def greenhouse_description(slug, job_id):
@@ -423,23 +428,27 @@ def names_a_place(location):
 
 
 def select_matches(cfg, jobs):
-    """Jobs passing the title and location rules.
+    """(matched, undecided): jobs passing the title and location rules, and jobs that could not be judged.
 
     A Greenhouse job whose location names no place (Cloudflare lists "Hybrid") gets its office names
-    appended first; that is one /offices request per board.
+    appended first, one /offices request per board.  If that lookup fails the job is undecided: callers
+    must not record it as seen, so the next run judges it again.
     """
-    offices = {}
-    matched = []
+    offices = {}  # board slug -> {job id: [office names]}, or None when the lookup failed
+    matched, undecided = [], []
     for job in jobs:
         if not title_ok(cfg, job.title):
             continue
         if job.ats == "greenhouse" and not names_a_place(job.location):
             if job.slug not in offices:
                 offices[job.slug] = greenhouse_offices(job.slug)
+            if offices[job.slug] is None:
+                undecided.append(job)
+                continue
             job.location = join_parts(job.location, *offices[job.slug].get(job.id, []))
         if location_ok(cfg, job.location):
             matched.append(job)
-    return matched
+    return matched, undecided
 
 
 def score_job(cfg, job):
@@ -496,7 +505,7 @@ def telegram_post(token, payload):
             return e.code, json.loads(e.read() or b"{}")
         except ValueError:
             return e.code, {}
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, http.client.HTTPException) as e:
         return 0, {"description": type(e).__name__}
 
 
@@ -584,7 +593,10 @@ def place_label(cfg, location):
     if place:
         return place.group(0).upper() if len(place.group(0)) <= 3 else place.group(0).title()
     region = cfg.regions.search(location)
-    return f"Remote · {region.group(0).title()}" if region else "Remote"
+    if not region:
+        return "Remote (country not stated)"
+    label = region.group(0).title()
+    return f"Remote · {label}" if REMOTE.search(location) else label
 
 
 def is_http_url(url):
@@ -669,6 +681,9 @@ def load_state(path):
         raise StateError(f"{path} is not valid JSON ({e}); fix it or delete it to re-seed") from None
     if not isinstance(state, dict) or state.get("version") != STATE_VERSION or not isinstance(state.get("boards"), dict):
         raise StateError(f"{path} has an unexpected layout; fix it or delete it to re-seed")
+    state.setdefault("heartbeat", None)
+    state.setdefault("since_heartbeat", {"alerts": 0, "hot": 0})
+    state["boards"] = {key: {**new_board(), **board} for key, board in state["boards"].items()}
     return state
 
 
@@ -730,10 +745,12 @@ def poll_once(cfg, state, notifier, now):
         new_jobs.extend((job, board) for job in outcome if job.id not in board["jobs"])
         board["jobs"] = {i: d for i, d in board["jobs"].items() if i in ids or d >= prune_before}
 
-    matched = set(select_matches(cfg, [job for job, _ in new_jobs]))
+    matched, undecided = map(set, select_matches(cfg, [job for job, _ in new_jobs]))
     for job, board in new_jobs:
-        if job not in matched:
+        if job not in matched and job not in undecided:
             board["jobs"][job.id] = today  # not a match: never alert on it
+    if undecided:
+        print(f"{len(undecided)} postings left for the next run: Greenhouse office lookup failed")
     queue = [(job, board) for job, board in new_jobs if job in matched]
     score_jobs(cfg, [job for job, _ in queue])
 
@@ -750,13 +767,15 @@ def poll_once(cfg, state, notifier, now):
 
 
 def deliver_alerts(cfg, notifier, now, today, queue):
-    """Send one alert per (company, title), best fit first; returns (alerts sent, how many were hot).
+    """Send one alert per distinct posting, best fit first; returns (alerts sent, how many were hot).
 
     A job is remembered only after Telegram accepts its alert, so a failed send is retried next run.
     """
     groups = {}  # insertion order follows the sort, so each group starts with its best member
     for job, board in sorted(queue, key=lambda member: rank_key(member[0])):
-        groups.setdefault((job.company.lower(), job.title.lower()), []).append((job, board))
+        # one alert per identical posting (same company, title and text, e.g. one requisition per country);
+        # different openings that merely share a title each get their own alert
+        groups.setdefault((job.company.lower(), job.title.lower(), job.description or job.id), []).append((job, board))
     ranked = list(groups.values())
 
     def remember(members):
@@ -788,7 +807,8 @@ def deliver_alerts(cfg, notifier, now, today, queue):
 
 def send_seed_digest(cfg, notifier, now, today, seeded):
     """Announce boards seen for the first time; remember their postings only once Telegram has the message."""
-    matches = select_matches(cfg, [job for _, _, jobs in seeded for job in jobs])
+    matches, undecided = select_matches(cfg, [job for _, _, jobs in seeded for job in jobs])
+    undecided = set(undecided)
     recent = rank_recent(cfg, matches, now, cfg.digest_days)
     names = [company["name"] for company, _, _ in seeded]
     shown = ", ".join(names[:6]) + (f" and {len(names) - 6} more" if len(names) > 6 else "")
@@ -805,7 +825,7 @@ def send_seed_digest(cfg, notifier, now, today, seeded):
               for c, _, jobs in seeded if not jobs]
     if all(notifier.send(m) == SENT for m in chunk_message(header, lines)):
         for _, board, jobs in seeded:
-            board["jobs"], board["seeded"] = {job.id: today for job in jobs}, today
+            board["jobs"], board["seeded"] = {job.id: today for job in jobs if job not in undecided}, today
 
 
 def send_heartbeat(cfg, state, notifier, now):
@@ -858,7 +878,7 @@ def run_check(config_path, notifier, now=None):
         notifier.send("⚠️ targets.json validation failed:\n" + bullets(errors))
         return 1
     jobs = [job for _, r in outcomes for job in r]
-    matches = select_matches(cfg, jobs)
+    matches, _ = select_matches(cfg, jobs)
     empty = [f"⚠️ 0 jobs: <b>{esc(c['name'])}</b> ({esc(board_key(c))}); wrong slug or ATS?" for c, r in outcomes if not r]
     notifier.send("\n".join([f"✅ targets.json OK — {plural(len(cfg.companies), 'board')} · "
                              f"{plural(len(jobs), 'posting')} · {plural(len(matches), 'current match', 'current matches')}",
@@ -883,7 +903,7 @@ def run_dry(config_path, days, now=None):
         failed += isinstance(outcome, FetchError)
         print(f"  {key:30} {'ERROR ' + str(outcome) if isinstance(outcome, FetchError) else plural(len(outcome), 'job')}")
     jobs = [job for outcome in results.values() if not isinstance(outcome, FetchError) for job in outcome]
-    matches = select_matches(cfg, jobs)
+    matches, _ = select_matches(cfg, jobs)
     recent = rank_recent(cfg, matches, now, days)
     print(f"\n{len(jobs)} postings · {len(matches)} matches · {len(recent)} posted in the last {days} days\n")
     for job in recent:

@@ -1,6 +1,7 @@
 """Tests for poller.py.  No network: HTTP and Telegram are replaced by in-memory fakes."""
 import copy
 import gzip
+import http.client
 import io
 import json
 import os
@@ -362,13 +363,23 @@ class AlertTests(PollerTestCase):
         self.assertIs(digest["disable_notification"], True)
         self.assertEqual(set(self.state()["boards"]["greenhouse/acme"]["jobs"]), {"1", "2", "3"})
 
-    def test_same_title_in_several_countries_is_one_alert(self):
+    def test_identical_postings_in_several_countries_are_one_alert(self):
         self.seed()
         self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend", location="Toronto"),
                                              gh_job(2, "Senior Software Engineer, Backend", location="Remote Canada")]}
+        self.web.routes[gh_detail(1)] = self.web.routes[gh_detail(2)] = {"content": "Same posting text"}
         self.poll()
         self.assertEqual(len(self.tg.sent), 1)
         self.assertEqual(set(self.state()["boards"]["greenhouse/acme"]["jobs"]), {"1", "2"})
+
+    def test_different_openings_with_the_same_title_each_alert(self):
+        self.seed()
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer"), gh_job(2, "Senior Software Engineer"),
+                                             gh_job(3, "Senior Software Engineer")]}
+        self.web.routes[gh_detail(1)] = {"content": "Payments team"}
+        self.web.routes[gh_detail(2)] = {"content": "Identity team"}  # id 3: description unavailable
+        self.poll()
+        self.assertEqual(len(self.tg.sent), 3)
 
     def test_greenhouse_office_names_supply_a_missing_location(self):
         self.seed()
@@ -382,12 +393,20 @@ class AlertTests(PollerTestCase):
         self.assertIn("Senior Software Engineer", self.tg.sent[0]["text"])
         self.assertEqual(self.web.calls.count(GH_OFFICES), 1)  # one /offices request per board, not per job
 
-    def test_offices_failure_just_means_no_match(self):
+    def test_failed_office_lookup_leaves_the_job_for_the_next_run(self):
         self.seed()
-        self.web.routes[GH_LIST] = {"jobs": [gh_job(21, "Senior Software Engineer", location="Hybrid")]}
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(21, "Senior Software Engineer", location="Hybrid"),
+                                             gh_job(22, "Account Executive", location="Hybrid")]}
         self.web.routes[GH_OFFICES] = poller.FetchError("HTTP 500", 500)
         self.assertEqual(self.poll(), 0)
         self.assertEqual(self.tg.sent, [])
+        recorded = self.state()["boards"]["greenhouse/acme"]["jobs"]
+        self.assertNotIn("21", recorded)  # undecided: judged again next run
+        self.assertIn("22", recorded)  # clearly not a match: remembered
+        self.web.routes[GH_OFFICES] = {"offices": [{"name": "Toronto, ON", "departments": [{"jobs": [{"id": 21}]}]}]}
+        self.poll()
+        self.assertEqual(len(self.tg.sent), 1)
+        self.assertIn("Senior Software Engineer", self.tg.sent[0]["text"])
 
 
 class DeliveryTests(PollerTestCase):
@@ -482,6 +501,15 @@ class HealthTests(PollerTestCase):
         self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
         self.poll()
         self.assertFalse(any("failed" in t or "reachable" in t for t in self.texts()))
+
+    def test_a_slow_host_cannot_outlast_the_fetch_budget(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
+        with mock.patch.object(poller, "FETCH_BUDGET", -1):
+            results = poller.fetch_boards([ACME, GLOBEX])
+        self.assertEqual({k: str(v) for k, v in results.items()},
+                         {"greenhouse/acme": "skipped: host too slow this run",
+                          "lever/globex": "skipped: host too slow this run"})
+        self.assertEqual(self.web.calls, [])
 
     def test_one_broken_board_does_not_stop_the_others(self):
         self.write_config(companies=[ACME, INITECH])
@@ -590,6 +618,15 @@ class StateTests(PollerTestCase):
         self.write_config(companies=[ACME])
         self.poll()
         self.assertEqual(set(self.state()["boards"]), {"greenhouse/acme"})
+
+    def test_hand_edited_state_with_missing_keys_still_loads(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
+        self.seed()
+        state = self.state()
+        del state["since_heartbeat"], state["heartbeat"], state["boards"]["greenhouse/acme"]["empty_warned"]
+        self.state_path.write_text(json.dumps(state), encoding="utf-8")
+        self.assertEqual(self.poll(), 0)
+        self.assertEqual(self.state()["since_heartbeat"], {"alerts": 0, "hot": 0})
 
     def test_corrupt_or_foreign_state_is_an_error_not_a_silent_reseed(self):
         for content in ("{not json", "[]", json.dumps({"version": 99, "boards": {}})):
@@ -718,13 +755,16 @@ class HttpTests(unittest.TestCase):
                 REAL_HTTP_GET_JSON(self.URL)
 
     def test_requests_to_one_host_are_spaced_out(self):
-        with mock.patch.object(poller, "http_get_json", return_value={}):
+        with mock.patch.object(poller, "http_get_json", return_value={}), \
+                mock.patch.object(poller.time, "monotonic", side_effect=[100.0, 100.1, 101.5]):
             poller._host_ready.clear()
             poller.get_json("https://spaced.test/a")
             self.sleep.assert_not_called()
-            poller.get_json("https://spaced.test/b")
-            self.assertGreater(self.sleep.call_args.args[0], 0)
-            self.assertLessEqual(self.sleep.call_args.args[0], poller.HOST_GAP)
+            poller.get_json("https://spaced.test/b")  # 0.1 s after the first: wait out the rest of the gap
+            self.assertAlmostEqual(self.sleep.call_args.args[0], poller.HOST_GAP - 0.1)
+            self.sleep.reset_mock()
+            poller.get_json("https://spaced.test/c")  # well past the gap: no wait
+            self.sleep.assert_not_called()
 
     def test_telegram_post_sends_json_and_parses_error_bodies(self):
         with mock.patch("urllib.request.urlopen", return_value=self.Response(b'{"ok": true}')) as urlopen:
@@ -736,6 +776,8 @@ class HttpTests(unittest.TestCase):
         with mock.patch("urllib.request.urlopen", side_effect=self.http_error(429)):
             self.assertEqual(REAL_TELEGRAM_POST("T", {}), (429, {"description": "nope"}))
         with mock.patch("urllib.request.urlopen", side_effect=OSError("down")):
+            self.assertEqual(REAL_TELEGRAM_POST("T", {})[0], 0)
+        with mock.patch("urllib.request.urlopen", side_effect=http.client.IncompleteRead(b"")):
             self.assertEqual(REAL_TELEGRAM_POST("T", {})[0], 0)
 
 
@@ -753,7 +795,8 @@ class FormattingTests(unittest.TestCase):
         cfg = real_config()
         self.assertEqual(poller.place_label(cfg, "Toronto, ON | Remote"), "Toronto")
         self.assertEqual(poller.place_label(cfg, "Remote (Canada)"), "Remote · Canada")
-        self.assertEqual(poller.place_label(cfg, "Remote"), "Remote")
+        self.assertEqual(poller.place_label(cfg, "Remote"), "Remote (country not stated)")
+        self.assertEqual(poller.place_label(cfg, "Canada"), "Canada")
 
     def test_buttons_drop_missing_or_non_http_urls(self):
         job = make_job(company="A&B Co", apply_url="", details_url="javascript:alert(1)")
