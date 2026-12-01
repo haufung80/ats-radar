@@ -38,6 +38,7 @@ HEARTBEAT_HOUR = 8         # local hour of the daily check-in
 FAIL_ALERT_AT = 3          # consecutive failed fetches before a board is reported
 PRUNE_DAYS = 60            # forget ids that left a board this long ago
 TELEGRAM_LIMIT = 4096
+DIGEST_MAX = 60            # roles listed in one digest; longer digests are split across messages
 STATE_VERSION = 1
 ATS_NAMES = ("greenhouse", "lever", "ashby")
 REMOTE_WORDS = ("remote", "anywhere", "distributed", "work from home")
@@ -630,7 +631,8 @@ def format_alert(cfg, job, now, prefix=""):
 
 def digest_lines(cfg, jobs, now):
     return [f'• <a href="{esc(j.apply_url, quote=True)}">{esc(j.title[:100])}</a> · {esc(j.company)} · '
-            f'{short_age(j.posted_at, now)}{" 🔥" if is_hot(cfg, j) else ""}' for j in jobs]
+            f'{esc(place_label(cfg, j.location))} · {short_age(j.posted_at, now)}{" 🔥" if is_hot(cfg, j) else ""}'
+            for j in jobs]
 
 
 def chunk_message(header, lines, limit=TELEGRAM_LIMIT):
@@ -643,6 +645,16 @@ def chunk_message(header, lines, limit=TELEGRAM_LIMIT):
         else:
             current += "\n" + line
     return [*messages, current]
+
+
+def send_chunks(notifier, messages, silent=False):
+    """Send messages one second apart; False as soon as one is not delivered."""
+    for index, message in enumerate(messages):
+        if index:
+            time.sleep(SEND_GAP)
+        if notifier.send(message, silent=silent) != SENT:
+            return False
+    return True
 
 
 def bullets(items, limit=3500):
@@ -799,7 +811,7 @@ def deliver_alerts(cfg, notifier, now, today, queue):
     if overflow:
         header = f"➕ {plural(len(overflow), 'more match', 'more matches')} beyond the limit of {cfg.max_per_run} per run:"
         lines = digest_lines(cfg, [members[0][0] for members in overflow], now)
-        if all(notifier.send(m, silent=True) == SENT for m in chunk_message(header, lines)):
+        if send_chunks(notifier, chunk_message(header, lines), silent=True):
             for members in overflow:
                 remember(members)
     return sent, hot
@@ -816,14 +828,14 @@ def send_seed_digest(cfg, notifier, now, today, seeded):
     lines = []
     if recent:
         header += f" Posted in the last {cfg.digest_days} days:"
-        lines = digest_lines(cfg, recent[:20], now)
-        if len(recent) > 20:
-            lines.append(f"… and {len(recent) - 20} more")
+        lines = digest_lines(cfg, recent[:DIGEST_MAX], now)
+        if len(recent) > DIGEST_MAX:
+            lines.append(f"… and {len(recent) - DIGEST_MAX} more: run python3 poller.py --dry-run --days {cfg.digest_days}")
     else:
         header += f" None posted in the last {cfg.digest_days} days."
     lines += [f"⚠️ <b>{esc(c['name'])}</b> ({esc(board_key(c))}): 0 jobs — wrong slug or ATS?"
               for c, _, jobs in seeded if not jobs]
-    if all(notifier.send(m) == SENT for m in chunk_message(header, lines)):
+    if send_chunks(notifier, chunk_message(header, lines)):
         for _, board, jobs in seeded:
             board["jobs"], board["seeded"] = {job.id: today for job in jobs if job not in undecided}, today
 

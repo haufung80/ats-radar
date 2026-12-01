@@ -284,6 +284,26 @@ class FirstRunTests(PollerTestCase):
         self.assertEqual(set(boards["ashby/initech"]["jobs"]), {"a1"})
         self.assertEqual(boards["lever/globex"]["seeded"], "2026-12-01")
 
+    def test_digest_lists_every_recent_match_across_messages_with_locations(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(i, f"Senior Engineer {i}", location="Toronto" if i % 2 else "Remote Canada")
+                                             for i in range(1, 41)]}
+        self.poll()
+        digests = self.texts()
+        self.assertGreater(len(digests), 1)  # 40 lines do not fit in one Telegram message
+        self.assertTrue(all(len(t) <= poller.TELEGRAM_LIMIT for t in digests))
+        joined = "\n".join(digests)
+        self.assertTrue(all(f"Senior Engineer {i}</a>" in joined for i in range(1, 41)))
+        self.assertNotIn("more:", joined)
+        self.sleep.assert_any_call(poller.SEND_GAP)  # messages go out one second apart
+        self.assertIn("· Toronto ·", joined)
+        self.assertIn("· Remote · Canada ·", joined)
+
+    def test_digest_says_how_many_it_left_out_beyond_the_cap(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(i, f"Senior Engineer {i}") for i in range(1, 6)]}
+        with mock.patch.object(poller, "DIGEST_MAX", 3):
+            self.poll()
+        self.assertIn("… and 2 more: run python3 poller.py --dry-run --days 14", "\n".join(self.texts()))
+
     def test_board_that_was_empty_on_first_run_alerts_on_its_first_real_posting(self):
         self.seed()
         self.web.routes[LEVER_LIST] = [lever_job("L1", "Senior Backend Developer")]
