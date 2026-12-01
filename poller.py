@@ -484,6 +484,10 @@ def score_jobs(cfg, jobs):
         score_job(cfg, job)
 
 
+def newest_first(jobs):
+    return sorted(jobs, key=lambda job: -timestamp(job))
+
+
 def rank_recent(cfg, jobs, now, days):
     """Jobs posted within `days`, scored, best fit first."""
     recent = [job for job in jobs if is_recent(job, now, days)]
@@ -810,7 +814,7 @@ def deliver_alerts(cfg, notifier, now, today, queue):
     overflow = ranked[cfg.max_per_run:]
     if overflow:
         header = f"➕ {plural(len(overflow), 'more match', 'more matches')} beyond the limit of {cfg.max_per_run} per run:"
-        lines = digest_lines(cfg, [members[0][0] for members in overflow], now)
+        lines = digest_lines(cfg, newest_first(members[0][0] for members in overflow), now)
         if send_chunks(notifier, chunk_message(header, lines), silent=True):
             for members in overflow:
                 remember(members)
@@ -821,7 +825,7 @@ def send_seed_digest(cfg, notifier, now, today, seeded):
     """Announce boards seen for the first time; remember their postings only once Telegram has the message."""
     matches, undecided = select_matches(cfg, [job for _, _, jobs in seeded for job in jobs])
     undecided = set(undecided)
-    recent = rank_recent(cfg, matches, now, cfg.digest_days)
+    recent = newest_first(rank_recent(cfg, matches, now, cfg.digest_days))  # scored for the 🔥, listed newest first
     names = [company["name"] for company, _, _ in seeded]
     shown = ", ".join(names[:6]) + (f" and {len(names) - 6} more" if len(names) > 6 else "")
     header = f"👀 Now watching <b>{esc(shown)}</b> — {plural(len(matches), 'matching role')} open."
