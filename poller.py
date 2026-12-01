@@ -647,6 +647,16 @@ def chunk_message(header, lines, limit=TELEGRAM_LIMIT):
     return [*messages, current]
 
 
+def send_chunks(notifier, messages, silent=False):
+    """Send messages one second apart; False as soon as one is not delivered."""
+    for index, message in enumerate(messages):
+        if index:
+            time.sleep(SEND_GAP)
+        if notifier.send(message, silent=silent) != SENT:
+            return False
+    return True
+
+
 def bullets(items, limit=3500):
     lines, total = [], 0
     for index, item in enumerate(items):
@@ -801,7 +811,7 @@ def deliver_alerts(cfg, notifier, now, today, queue):
     if overflow:
         header = f"➕ {plural(len(overflow), 'more match', 'more matches')} beyond the limit of {cfg.max_per_run} per run:"
         lines = digest_lines(cfg, [members[0][0] for members in overflow], now)
-        if all(notifier.send(m, silent=True) == SENT for m in chunk_message(header, lines)):
+        if send_chunks(notifier, chunk_message(header, lines), silent=True):
             for members in overflow:
                 remember(members)
     return sent, hot
@@ -825,7 +835,7 @@ def send_seed_digest(cfg, notifier, now, today, seeded):
         header += f" None posted in the last {cfg.digest_days} days."
     lines += [f"⚠️ <b>{esc(c['name'])}</b> ({esc(board_key(c))}): 0 jobs — wrong slug or ATS?"
               for c, _, jobs in seeded if not jobs]
-    if all(notifier.send(m) == SENT for m in chunk_message(header, lines)):
+    if send_chunks(notifier, chunk_message(header, lines)):
         for _, board, jobs in seeded:
             board["jobs"], board["seeded"] = {job.id: today for job in jobs if job not in undecided}, today
 

@@ -294,6 +294,7 @@ class FirstRunTests(PollerTestCase):
         joined = "\n".join(digests)
         self.assertTrue(all(f"Senior Engineer {i}</a>" in joined for i in range(1, 41)))
         self.assertNotIn("more:", joined)
+        self.sleep.assert_any_call(poller.SEND_GAP)  # messages go out one second apart
         self.assertIn("· Toronto ·", joined)
         self.assertIn("· Remote · Canada ·", joined)
 
