@@ -9,6 +9,7 @@ Standard library only (Python 3.11+).  Modes:
 from __future__ import annotations
 
 import argparse
+import gzip
 import html
 import http.client
 import json
@@ -20,6 +21,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -41,12 +43,12 @@ REMOTE_WORDS = ("remote", "anywhere", "distributed", "work from home")
 WORKPLACE_WORDS = (*REMOTE_WORDS, "hybrid", "in-office", "in office", "on-site", "onsite", "multiple locations")
 SENT, RETRY = "sent", "retry"
 
+GREENHOUSE_API = "https://boards-api.greenhouse.io/v1/boards/{slug}"
 ENDPOINTS = {
-    "greenhouse": "https://boards-api.greenhouse.io/v1/boards/{slug}/jobs",
+    "greenhouse": GREENHOUSE_API + "/jobs",
     "lever": "https://api.lever.co/v0/postings/{slug}?mode=json",
     "ashby": "https://api.ashbyhq.com/posting-api/job-board/{slug}",
 }
-GREENHOUSE_API = "https://boards-api.greenhouse.io/v1/boards/{slug}"
 GREENHOUSE_APPLY = "https://job-boards.greenhouse.io/embed/job_app?for={slug}&token={id}"
 LINKEDIN_PEOPLE = "https://www.linkedin.com/search/results/people/?keywords={company}&network=%5B%22F%22%2C%22S%22%5D"
 
@@ -78,6 +80,7 @@ def word_regex(words):
 
 
 LETTER = re.compile(r"[^\W\d_]")
+TAG = re.compile(r"<[^>]+>")
 REMOTE = word_regex(REMOTE_WORDS)
 WORKPLACE = word_regex(WORKPLACE_WORDS)
 
@@ -201,7 +204,7 @@ def board_key(company):
 
 # --------------------------------------------------------------------------- postings
 
-@dataclass
+@dataclass(eq=False)  # identity hash: jobs are tracked in sets
 class Job:
     company: str
     ats: str
@@ -223,11 +226,11 @@ def clean(text):
 
 
 def html_to_text(markup):
-    return clean(re.sub(r"<[^>]+>", " ", html.unescape(markup or "")))
+    return clean(TAG.sub(" ", html.unescape(markup or "")))
 
 
 def join_parts(*parts):
-    return " | ".join(dict.fromkeys(clean(p) for p in parts if p and clean(p)))
+    return " | ".join(dict.fromkeys(filter(None, map(clean, parts))))
 
 
 def parse_dt(value):
@@ -242,13 +245,16 @@ def parse_dt(value):
     return None
 
 
+def _job(company, ats, **fields):
+    return Job(company=company["name"], ats=ats, slug=company["slug"], priority=company.get("priority", False), **fields)
+
+
 def _parse_greenhouse(company, payload):
     return [
-        Job(company["name"], "greenhouse", company["slug"], str(j["id"]), clean(j.get("title")),
-            clean((j.get("location") or {}).get("name")),
-            apply_url=GREENHOUSE_APPLY.format(slug=urllib.parse.quote(company["slug"]), id=urllib.parse.quote(str(j["id"]))),
-            details_url=j.get("absolute_url") or "", posted_at=parse_dt(j.get("first_published")),
-            priority=company.get("priority", False))
+        _job(company, "greenhouse", id=str(j["id"]), title=clean(j.get("title")),
+             location=clean((j.get("location") or {}).get("name")),
+             apply_url=GREENHOUSE_APPLY.format(slug=company["slug"], id=j["id"]),
+             details_url=j.get("absolute_url") or "", posted_at=parse_dt(j.get("first_published")))
         for j in payload.get("jobs", [])
     ]
 
@@ -265,10 +271,9 @@ def _parse_lever(company, payload):
         description = " ".join([j.get("descriptionPlain") or "", j.get("additionalPlain") or "",
                                 *(html_to_text(x.get("content")) for x in j.get("lists") or [])])
         hosted = j.get("hostedUrl") or ""
-        jobs.append(Job(company["name"], "lever", company["slug"], str(j["id"]), clean(j.get("text")), location,
-                        apply_url=j.get("applyUrl") or hosted, details_url=hosted,
-                        posted_at=parse_dt(j.get("createdAt")), description=clean(description),
-                        priority=company.get("priority", False)))
+        jobs.append(_job(company, "lever", id=str(j["id"]), title=clean(j.get("text")), location=location,
+                         apply_url=j.get("applyUrl") or hosted, details_url=hosted,
+                         posted_at=parse_dt(j.get("createdAt")), description=clean(description)))
     return jobs
 
 
@@ -281,11 +286,10 @@ def _parse_ashby(company, payload):
         location = join_parts(j.get("location"), *(s.get("location") for s in j.get("secondaryLocations") or []),
                               "Remote" if j.get("isRemote") else "", country)
         job_url = j.get("jobUrl") or ""
-        jobs.append(Job(company["name"], "ashby", company["slug"], str(j["id"]), clean(j.get("title")), location,
-                        apply_url=j.get("applyUrl") or job_url, details_url=job_url,
-                        posted_at=parse_dt(j.get("publishedAt")),
-                        description=clean(j.get("descriptionPlain")) or html_to_text(j.get("descriptionHtml")),
-                        priority=company.get("priority", False)))
+        jobs.append(_job(company, "ashby", id=str(j["id"]), title=clean(j.get("title")), location=location,
+                         apply_url=j.get("applyUrl") or job_url, details_url=job_url,
+                         posted_at=parse_dt(j.get("publishedAt")),
+                         description=clean(j.get("descriptionPlain")) or html_to_text(j.get("descriptionHtml"))))
     return jobs
 
 
@@ -300,20 +304,23 @@ def parse_jobs(ats, company, payload):
 # --------------------------------------------------------------------------- HTTP
 
 def http_get_json(url):
-    """GET a JSON document; one retry after 2 s on timeouts and 5xx.  Raises FetchError."""
+    """GET a JSON document (gzip when the server offers it); one retry after 2 s on timeouts and 5xx."""
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/json", "Accept-Encoding": "gzip"}
     failure = None
     for attempt in (1, 2):
-        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
         try:
-            with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT) as response:
-                return json.loads(response.read().decode("utf-8"))
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=HTTP_TIMEOUT) as response:
+                body = response.read()
+                if response.headers.get("Content-Encoding") == "gzip":
+                    body = gzip.decompress(body)
+            return json.loads(body)
         except urllib.error.HTTPError as e:
             failure = FetchError(f"HTTP {e.code}", e.code)
             if e.code < 500:
                 raise failure from None
         except ValueError as e:
             raise FetchError(f"bad JSON ({e})") from None
-        except (OSError, http.client.HTTPException) as e:  # URLError, timeouts, resets, truncated bodies
+        except (OSError, EOFError, zlib.error, http.client.HTTPException) as e:  # timeouts, resets, bad gzip
             failure = FetchError(f"{type(e).__name__}: {e}")
         if attempt == 1:
             time.sleep(2)
@@ -337,7 +344,7 @@ def get_json(url):
 
 
 def fetch_board(company):
-    payload = get_json(ENDPOINTS[company["ats"]].format(slug=urllib.parse.quote(company["slug"], safe="")))
+    payload = get_json(ENDPOINTS[company["ats"]].format(slug=company["slug"]))
     try:
         return parse_jobs(company["ats"], company, payload)
     except (KeyError, TypeError, AttributeError, ValueError) as e:
@@ -374,7 +381,7 @@ def fetch_boards(companies):
 def greenhouse_offices(slug):
     """{job id: [office names]}; best effort, {} on any failure."""
     try:
-        payload = get_json(GREENHOUSE_API.format(slug=urllib.parse.quote(slug)) + "/offices")
+        payload = get_json(GREENHOUSE_API.format(slug=slug) + "/offices")
         names = {}
         for office in payload.get("offices", []):
             for department in office.get("departments", []):
@@ -387,7 +394,7 @@ def greenhouse_offices(slug):
 
 def greenhouse_description(slug, job_id):
     try:
-        url = f"{GREENHOUSE_API.format(slug=urllib.parse.quote(slug))}/jobs/{urllib.parse.quote(str(job_id))}"
+        url = f"{GREENHOUSE_API.format(slug=slug)}/jobs/{urllib.parse.quote(str(job_id))}"
         return html_to_text(get_json(url).get("content"))
     except (FetchError, AttributeError):
         return ""
@@ -436,9 +443,7 @@ def select_matches(cfg, jobs):
 
 
 def score_job(cfg, job):
-    """Fit score from title + description (Greenhouse descriptions are fetched on demand)."""
-    if job.ats == "greenhouse" and not job.description:
-        job.description = greenhouse_description(job.slug, job.id)
+    """Fit score from the title and description (call score_jobs to fetch missing descriptions first)."""
     text = f"{job.title}\n{job.description}"
     found = [(weight, name) for name, pattern, weight in cfg.skills if pattern.search(text)]
     job.skills = [name for _, name in sorted(found, key=lambda item: -item[0])]
@@ -455,6 +460,25 @@ def timestamp(job):
 
 def is_recent(job, now, days):
     return job.posted_at is not None and now - job.posted_at <= timedelta(days=days)
+
+
+def rank_key(job):
+    return (-job.score, -timestamp(job))
+
+
+def score_jobs(cfg, jobs):
+    """Score each job; Greenhouse descriptions are not in the board listing, so fetch them here."""
+    for job in jobs:
+        if job.ats == "greenhouse" and not job.description:
+            job.description = greenhouse_description(job.slug, job.id)
+        score_job(cfg, job)
+
+
+def rank_recent(cfg, jobs, now, days):
+    """Jobs posted within `days`, scored, best fit first."""
+    recent = [job for job in jobs if is_recent(job, now, days)]
+    score_jobs(cfg, recent)
+    return sorted(recent, key=rank_key)
 
 
 # --------------------------------------------------------------------------- Telegram
@@ -481,7 +505,7 @@ def esc(text, quote=False):
 
 
 def strip_tags(markup):
-    return html.unescape(re.sub(r"<[^>]+>", "", markup))
+    return html.unescape(TAG.sub("", markup))
 
 
 class Notifier:
@@ -508,7 +532,7 @@ class Notifier:
             status, body = self._post(payload)
         if status == 400:  # Telegram rejected the markup: say it in plain text rather than lose the alert
             print(f"telegram 400 ({body.get('description')}); resending as plain text")
-            urls = "\n".join(b["url"] for row in buttons or [] for b in row[:1])
+            urls = "\n".join(row[0]["url"] for row in buttons or [])
             fallback = {k: v for k, v in payload.items() if k not in ("parse_mode", "reply_markup")}
             fallback["text"] = f"{strip_tags(text)}\n{urls}".strip()
             status, body = self._post(fallback)
@@ -526,25 +550,32 @@ class Notifier:
 
 # --------------------------------------------------------------------------- message formatting
 
-def format_age(posted_at, now):
+UNIT_WORDS = {"m": "min", "h": "h", "d": "d"}
+
+
+def _age(posted_at, now):
+    """(amount, unit) with unit m/h/d, or None when the posting has no date."""
     if posted_at is None:
-        return ""
+        return None
     seconds = max(0, (now - posted_at).total_seconds())
-    if seconds < 90:
-        return "just now"
     if seconds < 3600:
-        return f"{int(seconds // 60)} min ago"
+        return int(seconds // 60), "m"
     if seconds < 48 * 3600:
-        return f"{int(seconds // 3600)} h ago"
-    return f"{int(seconds // 86400)} d ago"
+        return int(seconds // 3600), "h"
+    return int(seconds // 86400), "d"
+
+
+def format_age(posted_at, now):
+    age = _age(posted_at, now)
+    if age is None:
+        return ""
+    amount, unit = age
+    return "just now" if unit == "m" and amount < 2 else f"{amount} {UNIT_WORDS[unit]} ago"
 
 
 def short_age(posted_at, now):
-    if posted_at is None:
-        return "?"
-    seconds = max(0, (now - posted_at).total_seconds())
-    return f"{int(seconds // 60)}m" if seconds < 3600 else f"{int(seconds // 3600)}h" if seconds < 48 * 3600 \
-        else f"{int(seconds // 86400)}d"
+    age = _age(posted_at, now)
+    return "?" if age is None else f"{age[0]}{age[1]}"
 
 
 def place_label(cfg, location):
@@ -625,7 +656,7 @@ def new_state():
 
 
 def new_board():
-    return {"seeded": None, "fails": 0, "last_error": None, "warned": None, "jobs": {}}
+    return {"seeded": None, "fails": 0, "last_error": None, "empty_warned": False, "jobs": {}}
 
 
 def load_state(path):
@@ -656,24 +687,21 @@ def local_date(moment):
 
 
 def heartbeat_due(last_date, now):
-    local = now.astimezone(TZ)
-    return local.hour >= HEARTBEAT_HOUR and local.date().isoformat() > last_date
+    return now.astimezone(TZ).hour >= HEARTBEAT_HOUR and local_date(now) > last_date
 
 
 # --------------------------------------------------------------------------- poll
 
 def poll_once(cfg, state, notifier, now):
     today = local_date(now)
+    prune_before = local_date(now - timedelta(days=PRUNE_DAYS))
     boards = state["boards"]
     wanted = {board_key(c) for c in cfg.companies}
     for key in [k for k in boards if k not in wanted]:
         del boards[key]  # removed from targets.json; re-adding it later re-seeds it
 
-    def notify(text, silent=False):
-        notifier.send(text, silent=silent)
-
     results = fetch_boards(cfg.companies)
-    seeded, new_jobs = [], []  # [(company, board, jobs)], [(job, board)]
+    seeded, new_jobs = [], []  # [(company, board, jobs)] boards seen for the first time; [(job, board)] the rest
     for company in cfg.companies:
         key, name = board_key(company), esc(company["name"])
         board = boards.setdefault(key, new_board())
@@ -684,93 +712,87 @@ def poll_once(cfg, state, notifier, now):
             print(f"{key}: {outcome} (failure {board['fails']})")
             if board["fails"] == FAIL_ALERT_AT:
                 hint = " — board moved? check the ATS and slug" if outcome.status == 404 else ""
-                notify(f"⚠️ <b>{name}</b> ({esc(key)}) failed {FAIL_ALERT_AT} runs in a row: {esc(outcome)}{hint}")
+                notifier.send(f"⚠️ <b>{name}</b> ({esc(key)}) failed {FAIL_ALERT_AT} runs in a row: {esc(outcome)}{hint}")
             continue
         if board["fails"] >= FAIL_ALERT_AT:
-            notify(f"✅ <b>{name}</b> ({esc(key)}) is reachable again")
+            notifier.send(f"✅ <b>{name}</b> ({esc(key)}) is reachable again")
         board["fails"], board["last_error"] = 0, None
-        if board["seeded"] is None:  # first sight of this board: remember everything, alert on nothing
-            board["jobs"] = {job.id: today for job in outcome}
-            board["seeded"] = today
+        if board["seeded"] is None:  # first sight of this board: alert on nothing; the digest remembers it
             seeded.append((company, board, outcome))
             continue
         if not outcome:
-            if board["jobs"] and board["warned"] != "empty":
-                board["warned"] = "empty"
-                notify(f"⚠️ Health Check: <b>{name}</b> ({esc(key)}) returned 0 jobs")
+            if board["jobs"] and not board["empty_warned"]:
+                board["empty_warned"] = True
+                notifier.send(f"⚠️ Health Check: <b>{name}</b> ({esc(key)}) returned 0 jobs")
             continue
-        board["warned"] = None
+        board["empty_warned"] = False
         ids = {job.id for job in outcome}
         new_jobs.extend((job, board) for job in outcome if job.id not in board["jobs"])
-        cutoff = local_date(now - timedelta(days=PRUNE_DAYS))
-        board["jobs"] = {i: d for i, d in board["jobs"].items() if i in ids or d >= cutoff}
+        board["jobs"] = {i: d for i, d in board["jobs"].items() if i in ids or d >= prune_before}
 
-    seed_jobs = [job for _, _, jobs in seeded for job in jobs]
-    seed_ids = {id(job) for job in seed_jobs}
-    matched = select_matches(cfg, [job for job, _ in new_jobs] + seed_jobs)
-    matched_ids = {id(job) for job in matched}
+    matched = set(select_matches(cfg, [job for job, _ in new_jobs]))
     for job, board in new_jobs:
-        if id(job) not in matched_ids:
+        if job not in matched:
             board["jobs"][job.id] = today  # not a match: never alert on it
-    queue = [(job, board) for job, board in new_jobs if id(job) in matched_ids]
-    for job, _ in queue:
-        score_job(cfg, job)
+    queue = [(job, board) for job, board in new_jobs if job in matched]
+    score_jobs(cfg, [job for job, _ in queue])
 
-    sent = deliver_alerts(cfg, state, notifier, now, today, queue)
+    sent, hot = deliver_alerts(cfg, notifier, now, today, queue)
+    counts = state["since_heartbeat"]
+    counts["alerts"] += sent
+    counts["hot"] += hot
     if seeded:
-        send_seed_digest(cfg, notifier, now, seeded, [j for j in matched if id(j) in seed_ids])
+        send_seed_digest(cfg, notifier, now, today, seeded)
     send_heartbeat(cfg, state, notifier, now)
     failing = sum(1 for b in boards.values() if b["fails"])
     print(f"boards: {len(cfg.companies) - failing} ok, {failing} failing · new postings {len(new_jobs)} "
           f"· matches {len(queue)} · alerts sent {sent}")
 
 
-def deliver_alerts(cfg, state, notifier, now, today, queue):
-    """Send one alert per (company, title), best fit first; returns the number sent.
+def deliver_alerts(cfg, notifier, now, today, queue):
+    """Send one alert per (company, title), best fit first; returns (alerts sent, how many were hot).
 
     A job is remembered only after Telegram accepts its alert, so a failed send is retried next run.
     """
-    groups = {}
-    for job, board in queue:
+    groups = {}  # insertion order follows the sort, so each group starts with its best member
+    for job, board in sorted(queue, key=lambda member: rank_key(member[0])):
         groups.setdefault((job.company.lower(), job.title.lower()), []).append((job, board))
-    ranked = sorted(((max(members, key=lambda m: (m[0].score, timestamp(m[0])))[0], members) for members in groups.values()),
-                    key=lambda g: (-g[0].score, -timestamp(g[0])))
+    ranked = list(groups.values())
 
     def remember(members):
         for job, board in members:
             board["jobs"][job.id] = today
 
-    sent = 0
-    for index, (job, members) in enumerate(ranked[:cfg.max_per_run]):
+    sent = hot = 0
+    for index, members in enumerate(ranked[:cfg.max_per_run]):
+        job = members[0][0]
         if index:
             time.sleep(SEND_GAP)
         text, buttons = format_alert(cfg, job, now)
         if notifier.send(text, buttons, silent=cfg.quiet_below_hot and not is_hot(cfg, job)) != SENT:
             print("telegram unavailable; unsent alerts are retried next run")
-            return sent
+            return sent, hot
         remember(members)
         sent += 1
-        state["since_heartbeat"]["alerts"] += 1
-        state["since_heartbeat"]["hot"] += is_hot(cfg, job)
+        hot += is_hot(cfg, job)
 
     overflow = ranked[cfg.max_per_run:]
     if overflow:
         header = f"➕ {plural(len(overflow), 'more match', 'more matches')} beyond the limit of {cfg.max_per_run} per run:"
-        lines = digest_lines(cfg, [job for job, _ in overflow], now)
+        lines = digest_lines(cfg, [members[0][0] for members in overflow], now)
         if all(notifier.send(m, silent=True) == SENT for m in chunk_message(header, lines)):
-            for _, members in overflow:
+            for members in overflow:
                 remember(members)
-    return sent
+    return sent, hot
 
 
-def send_seed_digest(cfg, notifier, now, seeded, seed_matches):
+def send_seed_digest(cfg, notifier, now, today, seeded):
+    """Announce boards seen for the first time; remember their postings only once Telegram has the message."""
+    matches = select_matches(cfg, [job for _, _, jobs in seeded for job in jobs])
+    recent = rank_recent(cfg, matches, now, cfg.digest_days)
     names = [company["name"] for company, _, _ in seeded]
     shown = ", ".join(names[:6]) + (f" and {len(names) - 6} more" if len(names) > 6 else "")
-    recent = [j for j in seed_matches if is_recent(j, now, cfg.digest_days)]
-    for job in recent:
-        score_job(cfg, job)
-    recent.sort(key=lambda j: (-j.score, -timestamp(j)))
-    header = f"👀 Now watching <b>{esc(shown)}</b> — {plural(len(seed_matches), 'matching role')} open."
+    header = f"👀 Now watching <b>{esc(shown)}</b> — {plural(len(matches), 'matching role')} open."
     lines = []
     if recent:
         header += f" Posted in the last {cfg.digest_days} days:"
@@ -781,9 +803,9 @@ def send_seed_digest(cfg, notifier, now, seeded, seed_matches):
         header += f" None posted in the last {cfg.digest_days} days."
     lines += [f"⚠️ <b>{esc(c['name'])}</b> ({esc(board_key(c))}): 0 jobs — wrong slug or ATS?"
               for c, _, jobs in seeded if not jobs]
-    if not all(notifier.send(m) == SENT for m in chunk_message(header, lines)):
-        for _, board, _ in seeded:  # undo, so the next run seeds and announces these boards again
-            board["seeded"], board["jobs"] = None, {}
+    if all(notifier.send(m) == SENT for m in chunk_message(header, lines)):
+        for _, board, jobs in seeded:
+            board["jobs"], board["seeded"] = {job.id: today for job in jobs}, today
 
 
 def send_heartbeat(cfg, state, notifier, now):
@@ -793,10 +815,13 @@ def send_heartbeat(cfg, state, notifier, now):
         return
     if not heartbeat_due(state["heartbeat"], now):
         return
-    problems = [f"{c['name']}: {state['boards'][board_key(c)]['last_error']}" for c in cfg.companies
-                if state["boards"][board_key(c)]["fails"]]
-    problems += [f"{c['name']}: returned 0 jobs" for c in cfg.companies
-                 if state["boards"][board_key(c)]["warned"] == "empty"]
+    problems = []
+    for company in cfg.companies:
+        board = state["boards"][board_key(company)]
+        if board["fails"]:
+            problems.append(f"{company['name']}: {board['last_error']}")
+        elif board["empty_warned"]:
+            problems.append(f"{company['name']}: returned 0 jobs")
     total, counts = len(cfg.companies), state["since_heartbeat"]
     summary = f"{total - len(problems)}/{total}" if problems else str(total)
     text = f"📡 {summary} boards OK · {plural(counts['alerts'], 'alert')} since last check-in ({counts['hot']} 🔥)"
@@ -827,20 +852,20 @@ def run_check(config_path, notifier, now=None):
         notifier.send("⚠️ targets.json validation failed:\n" + bullets(e.problems))
         return 1
     results = fetch_boards(cfg.companies)
-    errors = [f"{c['name']} ({board_key(c)}): {results[board_key(c)]}" for c in cfg.companies
-              if isinstance(results[board_key(c)], FetchError)]
+    outcomes = [(company, results[board_key(company)]) for company in cfg.companies]
+    errors = [f"{c['name']} ({board_key(c)}): {r}" for c, r in outcomes if isinstance(r, FetchError)]
     if errors:
         notifier.send("⚠️ targets.json validation failed:\n" + bullets(errors))
         return 1
-    jobs = [job for c in cfg.companies for job in results[board_key(c)]]
+    jobs = [job for _, r in outcomes for job in r]
     matches = select_matches(cfg, jobs)
-    empty = [f"⚠️ 0 jobs: <b>{esc(c['name'])}</b> ({esc(board_key(c))}); wrong slug or ATS?"
-             for c in cfg.companies if not results[board_key(c)]]
+    empty = [f"⚠️ 0 jobs: <b>{esc(c['name'])}</b> ({esc(board_key(c))}); wrong slug or ATS?" for c, r in outcomes if not r]
     notifier.send("\n".join([f"✅ targets.json OK — {plural(len(cfg.companies), 'board')} · "
-                             f"{plural(len(jobs), 'posting')} · {plural(len(matches), 'current match', 'current matches')}", *empty]))
+                             f"{plural(len(jobs), 'posting')} · {plural(len(matches), 'current match', 'current matches')}",
+                             *empty]))
     if matches:  # a real alert, so the whole Telegram -> Safari -> autofill path can be tested
         best = max(matches, key=timestamp)
-        score_job(cfg, best)
+        score_jobs(cfg, [best])
         prefix = "🧪 <i>Sample from the config check: test Apply, but don't submit.</i>\n"
         text, buttons = format_alert(cfg, best, now, prefix=prefix)
         notifier.send(text, buttons, silent=True)
@@ -859,10 +884,7 @@ def run_dry(config_path, days, now=None):
         print(f"  {key:30} {'ERROR ' + str(outcome) if isinstance(outcome, FetchError) else plural(len(outcome), 'job')}")
     jobs = [job for outcome in results.values() if not isinstance(outcome, FetchError) for job in outcome]
     matches = select_matches(cfg, jobs)
-    recent = [j for j in matches if is_recent(j, now, days)]
-    for job in recent:
-        score_job(cfg, job)
-    recent.sort(key=lambda j: (-j.score, -timestamp(j)))
+    recent = rank_recent(cfg, matches, now, days)
     print(f"\n{len(jobs)} postings · {len(matches)} matches · {len(recent)} posted in the last {days} days\n")
     for job in recent:
         print(f"[{job.score:2}] {job.company:14} {job.title[:60]:60} {short_age(job.posted_at, now):>4}  "

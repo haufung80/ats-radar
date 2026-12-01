@@ -1,5 +1,6 @@
 """Tests for poller.py.  No network: HTTP and Telegram are replaced by in-memory fakes."""
 import copy
+import gzip
 import io
 import json
 import os
@@ -65,6 +66,20 @@ def ashby_job(job_id, title, location="Toronto", days=1, **extra):
             "publishedAt": iso(days), "descriptionPlain": "", **extra}
 
 
+def make_job(**fields):
+    defaults = dict(company="Acme", ats="ashby", slug="acme", id="1", title="Senior Engineer",
+                    location="Toronto", apply_url="https://x.test/1")
+    return poller.Job(**{**defaults, **fields})
+
+
+def no_sleep(testcase):
+    """Replace time.sleep for the test's duration; returns the mock."""
+    patcher = mock.patch.object(poller.time, "sleep")
+    sleep = patcher.start()
+    testcase.addCleanup(patcher.stop)
+    return sleep
+
+
 class Web:
     """Stands in for poller.http_get_json: URL -> payload (or an exception to raise)."""
 
@@ -103,9 +118,7 @@ class PollerTestCase(unittest.TestCase):
             patcher = mock.patch.object(poller, name, fake)
             patcher.start()
             self.addCleanup(patcher.stop)
-        sleeper = mock.patch.object(poller.time, "sleep")
-        self.sleep = sleeper.start()
-        self.addCleanup(sleeper.stop)
+        self.sleep = no_sleep(self)
         quiet = mock.patch("sys.stdout", io.StringIO())  # the poller logs progress; keep test output readable
         quiet.start()
         self.addCleanup(quiet.stop)
@@ -227,8 +240,7 @@ class RuleTests(unittest.TestCase):
             self.assertTrue(poller.names_a_place(specific), specific)
 
     def test_java_does_not_match_javascript(self):
-        job = poller.Job("Acme", "ashby", "acme", "1", "Senior JavaScript Engineer", "Toronto", "https://x",
-                         description="We love JavaScript and TypeScript.")
+        job = make_job(title="Senior JavaScript Engineer", description="We love JavaScript and TypeScript.")
         poller.score_job(self.cfg, job)
         self.assertNotIn("java", job.skills)
         job.description = "Java and Kafka services"
@@ -236,8 +248,7 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(job.skills[:2], ["java", "kafka"])
 
     def test_priority_bonus_and_hot_threshold(self):
-        job = poller.Job("Acme", "ashby", "acme", "1", "Staff Engineer", "Toronto", "https://x", priority=True,
-                         description="Java Kafka payments")
+        job = make_job(title="Staff Engineer", priority=True, description="Java Kafka payments")
         poller.score_job(self.cfg, job)
         self.assertEqual(job.score, 6 + self.cfg.priority_bonus)
         self.assertTrue(poller.is_hot(self.cfg, job))
@@ -653,8 +664,8 @@ class HttpTests(unittest.TestCase):
     URL = "https://example.test/jobs"
 
     class Response:
-        def __init__(self, body=b"{}", status=200):
-            self.body, self.status = body, status
+        def __init__(self, body=b"{}", status=200, headers=None):
+            self.body, self.status, self.headers = body, status, headers or {}
 
         def read(self):
             return self.body
@@ -666,9 +677,7 @@ class HttpTests(unittest.TestCase):
             return False
 
     def setUp(self):
-        sleeper = mock.patch.object(poller.time, "sleep")
-        self.sleep = sleeper.start()
-        self.addCleanup(sleeper.stop)
+        self.sleep = no_sleep(self)
 
     def http_error(self, code):
         return urllib.error.HTTPError(self.URL, code, "x", {}, io.BytesIO(b'{"description": "nope"}'))
@@ -681,6 +690,17 @@ class HttpTests(unittest.TestCase):
         request = urlopen.call_args.args[0]
         self.assertEqual(request.get_header("User-agent"), poller.USER_AGENT)
         self.assertEqual(urlopen.call_args.kwargs["timeout"], 12)
+
+    def test_asks_for_gzip_and_decompresses_it(self):
+        body = gzip.compress('{"jobs": ["é"]}'.encode("utf-8"))
+        response = self.Response(body, headers={"Content-Encoding": "gzip"})
+        with mock.patch("urllib.request.urlopen", return_value=response) as urlopen:
+            self.assertEqual(REAL_HTTP_GET_JSON(self.URL), {"jobs": ["é"]})
+        self.assertEqual(urlopen.call_args.args[0].get_header("Accept-encoding"), "gzip")
+        with mock.patch("urllib.request.urlopen",
+                        return_value=self.Response(b"not gzip at all", headers={"Content-Encoding": "gzip"})):
+            with self.assertRaises(poller.FetchError):
+                REAL_HTTP_GET_JSON(self.URL)
 
     def test_client_errors_are_not_retried(self):
         with mock.patch("urllib.request.urlopen", side_effect=self.http_error(404)) as urlopen:
@@ -736,7 +756,7 @@ class FormattingTests(unittest.TestCase):
         self.assertEqual(poller.place_label(cfg, "Remote"), "Remote")
 
     def test_buttons_drop_missing_or_non_http_urls(self):
-        job = poller.Job("A&B Co", "lever", "x", "1", "t", "Toronto", apply_url="", details_url="javascript:alert(1)")
+        job = make_job(company="A&B Co", apply_url="", details_url="javascript:alert(1)")
         rows = poller.alert_buttons(job)
         self.assertEqual(len(rows), 1)
         self.assertEqual([b["text"] for b in rows[0]], ["Referrals"])
@@ -753,10 +773,10 @@ class FormattingTests(unittest.TestCase):
         self.assertEqual(poller.chunk_message("only header", []), ["only header"])
 
     def test_digest_links_escape_quotes(self):
-        job = poller.Job("Co", "lever", "x", "1", 'Say "hi" <now>', "Toronto", apply_url='https://x.test/?a="b"&c=d')
+        job = make_job(title='Say "hi" <now>', apply_url='https://x.test/?a="b"&c=d')
         [line] = poller.digest_lines(real_config(), [job], NOW)
         self.assertIn('href="https://x.test/?a=&quot;b&quot;&amp;c=d"', line)
-        self.assertIn("Say &quot;hi&quot; &lt;now&gt;".replace("&quot;", '"'), line)
+        self.assertIn('Say "hi" &lt;now&gt;', line)
 
 
 class RepoGuardTests(unittest.TestCase):
