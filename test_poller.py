@@ -38,7 +38,7 @@ BASE_CONFIG = {
     "alerts": {"quiet_below_hot": True, "max_per_run": 15, "digest_days": 14, "checkin_hour": 8},
     "companies": [ACME, GLOBEX, INITECH],
 }
-TORONTO = poller.Where("place", "Toronto", True)
+TORONTO = poller.Where("place", "Toronto")
 
 GH_LIST = "https://boards-api.greenhouse.io/v1/boards/acme/jobs"
 GH_OFFICES = "https://boards-api.greenhouse.io/v1/boards/acme/offices"
@@ -197,9 +197,12 @@ class PollerTestCase(unittest.TestCase):
         self.write_config()
         self.web.routes.update({GH_LIST: {"jobs": []}, LEVER_LIST: [], ASHBY_LIST: {"jobs": []}})
 
-    def write_config(self, **overrides):
+    def write_config(self, path=None, **overrides):
         config = {**copy.deepcopy(BASE_CONFIG), **overrides}
-        self.config_path.write_text(json.dumps(config), encoding="utf-8")
+        (path or self.config_path).write_text(json.dumps(config), encoding="utf-8")
+
+    def board(self, key="greenhouse/acme"):
+        return self.state()["boards"][key]
 
     def poll(self, now=NOW):
         return poller.run_poll(str(self.config_path), str(self.state_path), poller.Notifier("TOKEN", "CHAT"), now=now)
@@ -223,9 +226,6 @@ def real_config():
 def real_raw():
     return json.loads((ROOT / "targets.json").read_text(encoding="utf-8"))
 
-
-def corpus(name):
-    return json.loads((ROOT / "fixtures" / name).read_text(encoding="utf-8"))
 
 
 class ParsingTests(PollerTestCase):
@@ -400,7 +400,7 @@ class FirstRunTests(PollerTestCase):
         self.assertIn("✅ 1 · 📥 1 weaker (not listed)", digest)
         self.assertIn("Senior Software Engineer", digest)
         self.assertNotIn("Senior iOS Engineer", digest)
-        self.assertEqual(self.state()["boards"]["greenhouse/acme"]["pending"], {})  # seeding never fills the check-in
+        self.assertEqual(self.board()["pending"], {})  # seeding never fills the check-in
 
     def test_board_that_was_empty_on_first_run_alerts_on_its_first_real_posting(self):
         self.seed()
@@ -413,10 +413,10 @@ class FirstRunTests(PollerTestCase):
         self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend")]}
         self.tg.script = [(500, {})]
         self.poll()
-        self.assertIsNone(self.state()["boards"]["greenhouse/acme"]["seeded"])
+        self.assertIsNone(self.board()["seeded"])
         self.poll()  # next run seeds and announces again
         self.assertIn("Now watching", self.texts()[-1])
-        self.assertEqual(self.state()["boards"]["greenhouse/acme"]["seeded"], "2026-12-01")
+        self.assertEqual(self.board()["seeded"], "2026-12-01")
 
 
 class AlertTests(PollerTestCase):
@@ -452,9 +452,9 @@ class AlertTests(PollerTestCase):
         self.assertIs(quiet["disable_notification"], True)
         self.assertEqual(quiet["reply_markup"]["inline_keyboard"][0][0]["url"], "https://jobs.lever.co/globex/L1/apply")
 
-        recorded = self.state()["boards"]["greenhouse/acme"]["jobs"]
+        recorded = self.board()["jobs"]
         self.assertTrue({"10", "11", "12", "13"} <= set(recorded))  # matches and non-matches are all remembered
-        self.assertIn("11", self.state()["boards"]["greenhouse/acme"]["pending"])  # the sales engineer waits for the check-in
+        self.assertIn("11", self.board()["pending"])  # the sales engineer waits for the check-in
         self.tg.sent.clear()
         self.poll()
         self.assertEqual(self.tg.sent, [])  # nothing is ever announced twice
@@ -480,7 +480,7 @@ class AlertTests(PollerTestCase):
         digest = self.tg.sent[2]
         self.assertIn("1 more match", digest["text"])
         self.assertIs(digest["disable_notification"], True)
-        self.assertEqual(set(self.state()["boards"]["greenhouse/acme"]["jobs"]), {"1", "2", "3"})
+        self.assertEqual(set(self.board()["jobs"]), {"1", "2", "3"})
 
     def test_identical_postings_in_several_countries_are_one_alert(self):
         self.seed()
@@ -489,7 +489,7 @@ class AlertTests(PollerTestCase):
         self.web.routes[gh_detail(1)] = self.web.routes[gh_detail(2)] = {"content": "Same posting text"}
         self.poll()
         self.assertEqual(len(self.tg.sent), 1)
-        self.assertEqual(set(self.state()["boards"]["greenhouse/acme"]["jobs"]), {"1", "2"})
+        self.assertEqual(set(self.board()["jobs"]), {"1", "2"})
 
     def test_different_openings_with_the_same_title_each_alert(self):
         self.seed()
@@ -519,7 +519,7 @@ class AlertTests(PollerTestCase):
         self.web.routes[GH_OFFICES] = poller.FetchError("HTTP 500", 500)
         self.assertEqual(self.poll(), 0)
         self.assertEqual(self.tg.sent, [])
-        recorded = self.state()["boards"]["greenhouse/acme"]["jobs"]
+        recorded = self.board()["jobs"]
         self.assertNotIn("21", recorded)  # undecided: judged again next run
         self.assertIn("22", recorded)  # clearly not a match: remembered
         self.web.routes[GH_OFFICES] = {"offices": [{"name": "Toronto, ON", "departments": [{"jobs": [{"id": 21}]}]}]}
@@ -535,7 +535,7 @@ class DeliveryTests(PollerTestCase):
         self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend")]}
 
     def recorded(self):
-        return "1" in self.state()["boards"]["greenhouse/acme"]["jobs"]
+        return "1" in self.board()["jobs"]
 
     def test_server_error_leaves_the_job_for_the_next_run(self):
         self.tg.script = [(500, {})]
@@ -611,7 +611,7 @@ class HealthTests(PollerTestCase):
         self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
         self.poll()
         self.assertTrue(any("reachable again" in t for t in self.texts()))
-        self.assertEqual(self.state()["boards"]["greenhouse/acme"]["fails"], 0)
+        self.assertEqual(self.board()["fails"], 0)
 
     def test_a_board_failing_twice_never_alerts(self):
         self.web.routes[GH_LIST] = poller.FetchError("HTTP 500", 500)
@@ -647,7 +647,7 @@ class HealthTests(PollerTestCase):
         self.assertEqual(self.tg.sent[0]["text"], "⚠️ Health Check: <b>Acme</b> (greenhouse/acme) returned 0 jobs")
         self.poll()
         self.assertEqual(len(self.tg.sent), 1)  # not every run
-        self.assertEqual(self.state()["boards"]["greenhouse/acme"]["jobs"], {"1": "2026-12-01"})  # not pruned
+        self.assertEqual(self.board()["jobs"], {"1": "2026-12-01"})  # not pruned
         self.web.routes[GH_LIST] = full
         self.poll()
         self.assertEqual(len(self.tg.sent), 1)
@@ -735,7 +735,7 @@ class StateTests(PollerTestCase):
         state["boards"]["greenhouse/acme"]["jobs"].update({"old": "2026-08-01", "recent": "2026-11-20"})
         self.state_path.write_text(json.dumps(state), encoding="utf-8")
         self.poll()
-        self.assertEqual(set(self.state()["boards"]["greenhouse/acme"]["jobs"]), {"1", "recent"})
+        self.assertEqual(set(self.board()["jobs"]), {"1", "recent"})
 
     def test_boards_removed_from_targets_are_dropped(self):
         self.seed()
@@ -752,7 +752,7 @@ class StateTests(PollerTestCase):
         self.state_path.write_text(json.dumps(state), encoding="utf-8")
         self.assertEqual(self.poll(), 0)
         self.assertEqual(self.state()["since_heartbeat"], {"alerts": 0, "hot": 0})
-        self.assertEqual(self.state()["boards"]["greenhouse/acme"]["pending"], {})
+        self.assertEqual(self.board()["pending"], {})
 
     def test_corrupt_or_foreign_state_is_an_error_not_a_silent_reseed(self):
         for content in ("{not json", "[]", json.dumps({"version": 99, "boards": {}})):
@@ -763,8 +763,8 @@ class StateTests(PollerTestCase):
 
 
 class CheckTests(PollerTestCase):
-    def check(self):
-        return poller.run_check(str(self.config_path), poller.Notifier("TOKEN", "CHAT"), now=NOW)
+    def check(self, **options):
+        return poller.run_check(str(self.config_path), poller.Notifier("TOKEN", "CHAT"), now=NOW, **options)
 
     def test_invalid_json_reports_line_and_column(self):
         self.config_path.write_text('{\n  "filters": oops\n}', encoding="utf-8")
@@ -814,33 +814,31 @@ class CheckTests(PollerTestCase):
 
     def write_previous(self, **overrides):
         path = self.dir / "previous.json"
-        path.write_text(json.dumps({**copy.deepcopy(BASE_CONFIG), **overrides}), encoding="utf-8")
+        self.write_config(path=path, **overrides)
         return str(path)
 
     def test_compare_reports_what_the_change_added_and_removed(self):
         previous = self.write_previous(filters={**BASE_CONFIG["filters"], "role": ["engineer"]})
         self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend")]}
         self.web.routes[LEVER_LIST] = [lever_job("L1", "Senior Backend Developer")]
-        self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW, previous=previous), 0)
+        self.assertEqual(self.check(previous=previous), 0)
         comparison = self.texts()[1]
         self.assertIn("+1 now match, -0 no longer match", comparison)
         self.assertIn("Senior Backend Developer", comparison)
         self.assertNotIn("Senior Software Engineer, Backend", comparison)
 
     def test_compare_with_the_old_layout_lists_every_recent_match_once(self):
-        old_layout = {**copy.deepcopy(BASE_CONFIG), "filters": {"role": ["engineer"], "exclude": ["sales"]}}
-        path = self.dir / "previous.json"
-        path.write_text(json.dumps(old_layout), encoding="utf-8")
+        previous = self.write_previous(filters={"role": ["engineer"], "exclude": ["sales"]})
         self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend", days=3),
                                              gh_job(2, "Staff Engineer, Old", days=40)]}
-        poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW, previous=str(path))
+        self.check(previous=previous)
         backfill = self.texts()[1]
         self.assertTrue(backfill.startswith("🆕 New matching rules. 1 role posted in the last 14 days match now"))
         self.assertIn("Senior Software Engineer, Backend", backfill)
         self.assertNotIn("Staff Engineer, Old", backfill)
 
     def test_compare_without_a_readable_previous_file_says_so(self):
-        poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW, previous=str(self.dir / "missing.json"))
+        self.check(previous=str(self.dir / "missing.json"))
         self.assertIn("No comparison", self.texts()[1])
 
     def test_a_failed_report_send_fails_the_check_so_it_can_be_rerun(self):
@@ -857,9 +855,7 @@ class CheckTests(PollerTestCase):
         self.assertEqual(self.poll(), 0)
 
     def test_the_old_exclude_list_gets_an_explanation(self):
-        raw = copy.deepcopy(BASE_CONFIG)
-        raw["filters"]["exclude"] = ["frontend"]
-        self.config_path.write_text(json.dumps(raw), encoding="utf-8")
+        self.write_config(filters={**BASE_CONFIG["filters"], "exclude": ["frontend"]})
         self.assertEqual(self.check(), 1)
         self.assertIn("filters.never", self.texts()[0])
         self.assertIn("scoring.penalties", self.texts()[0])
@@ -869,8 +865,7 @@ class CheckTests(PollerTestCase):
         raw["companies"] = [ACME]
         raw["filters"]["role"] = [w for w in raw["filters"]["role"] if w not in ("development", "programmer")]
         self.config_path.write_text(json.dumps(raw), encoding="utf-8")
-        self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW,
-                                          corpus_dir=ROOT / "fixtures"), 0)
+        self.assertEqual(self.check(corpus_dir=poller.FIXTURES), 0)
         summary = self.texts()[0]
         self.assertIn("in the corpus now decided differently", summary)
         self.assertIn("Applications Development Senior Programmer Analyst", summary)
@@ -916,26 +911,9 @@ class CorpusTests(unittest.TestCase):
     def setUpClass(cls):
         cls.cfg = real_config()
 
-    def test_every_title_is_decided_as_recorded(self):
-        for entry in corpus("title_corpus.json"):
-            with self.subTest(title=entry["title"]):
-                verdict = poller.judge_title(self.cfg, entry["title"])
-                self.assertEqual(poller.title_outcome(self.cfg, entry["title"]), entry["expect"], verdict)
-                if "penalized" in entry:
-                    self.assertEqual(verdict.adjust < 0, entry["penalized"], verdict)
-
-    def test_every_location_is_decided_as_recorded(self):
-        for entry in corpus("location_corpus.json"):
-            with self.subTest(location=entry["location"]):
-                where = poller.judge_location(self.cfg, entry["location"])
-                if entry["expect"] == "pass":
-                    self.assertIsNotNone(where)
-                else:
-                    self.assertEqual(where.kind if where else "reject", entry["expect"])
-
     def test_the_corpus_agrees_with_the_shipped_config(self):
         self.assertEqual(poller.corpus_problems(self.cfg), [])
-        titles = corpus("title_corpus.json")
+        titles = fixture("title_corpus.json")
         self.assertGreater(sum(e["expect"] == "match" for e in titles), 250)  # today's matches all stay matches
 
     def test_a_narrower_role_list_is_caught(self):
@@ -1018,10 +996,10 @@ class TierTests(unittest.TestCase):
 
     def test_a_small_penalty_does_not_stop_a_strong_role_from_ringing(self):
         job = self.scored("Senior Software Engineer II, Payments", "Java and Kafka", priority=True)
-        self.assertEqual((job.worst, job.tier), (-1, poller.HOT))
+        self.assertEqual((job.penalties, job.tier), ((("ii", -1),), poller.HOT))
 
     def test_an_uncertain_location_never_rings(self):
-        bare = poller.Where("remote", "Remote (country not stated)", False)
+        bare = poller.Where("remote", "Remote (country not stated)")
         self.assertEqual(self.scored("Staff Software Engineer", "Java, Kafka and payments", where=bare).tier, poller.ALERT)
 
     def test_a_negative_score_waits_for_the_check_in(self):
@@ -1039,14 +1017,14 @@ class PendingDigestTests(PollerTestCase):
         self.seed()
 
     def pending(self):
-        return self.state()["boards"]["greenhouse/acme"]["pending"]
+        return self.board()["pending"]
 
     def test_a_weaker_fit_is_queued_quietly(self):
         self.web.routes[GH_LIST] = {"jobs": [gh_job(50, "Senior Sales Engineer")]}
         self.poll()
         self.assertEqual(self.tg.sent, [])
         self.assertEqual(list(self.pending()), ["50"])
-        self.assertIn("50", self.state()["boards"]["greenhouse/acme"]["jobs"])
+        self.assertIn("50", self.board()["jobs"])
 
     def test_the_check_in_sends_the_queue_once(self):
         self.web.routes[GH_LIST] = {"jobs": [gh_job(50, "Senior Sales Engineer")]}
@@ -1077,7 +1055,7 @@ class PendingDigestTests(PollerTestCase):
         with self.assertRaises(poller.TelegramFatal):
             self.poll()
         self.assertIn("50", self.pending())
-        self.assertNotIn("51", self.state()["boards"]["greenhouse/acme"]["jobs"])  # its alert was never accepted
+        self.assertNotIn("51", self.board()["jobs"])  # its alert was never accepted
 
     def test_closed_roles_leave_the_queue_and_the_queue_is_capped(self):
         self.web.routes[GH_LIST] = {"jobs": [gh_job(50, "Senior Sales Engineer", days=3), gh_job(51, "Lead Sales Engineer", days=1),
@@ -1097,7 +1075,7 @@ class PendingDigestTests(PollerTestCase):
         self.poll()
         self.assertEqual(len(self.tg.sent), 1)
         self.assertIn("📍 Toronto", self.texts()[0])
-        self.assertTrue({"60", "61"} <= set(self.state()["boards"]["greenhouse/acme"]["jobs"]))
+        self.assertTrue({"60", "61"} <= set(self.board()["jobs"]))
 
     def test_a_long_queue_is_split_under_the_message_limit(self):
         self.web.routes[GH_LIST] = {"jobs": [gh_job(100 + i, f"Senior Sales Engineer {i} " + "x" * 60) for i in range(80)]}

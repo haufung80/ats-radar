@@ -55,6 +55,8 @@ HOME_REGIONS = ("canada", "ontario")         # a role here is open to you
 WIDE_REGIONS = ("north america", "americas")  # only counts when remote: may or may not include Canada
 US_WORDS = ("us", "usa", "u.s.", "united states")
 HOT, ALERT, DIGEST = "hot", "alert", "digest"
+DIGEST_BELOW = 0           # a score below this waits for the check-in digest
+RING_MAX_PENALTY = -2      # a title penalty this bad (or worse) never rings, whatever the score
 TIER_RANK = {HOT: 0, ALERT: 1, DIGEST: 2}
 SENT, RETRY = "sent", "retry"
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -238,16 +240,12 @@ def config_warnings(raw):
     def words(values):
         return {norm_word(w) for w in values}
 
-    penalty_bands = {}
-    for weight, phrases in scoring["penalties"].items():
-        for phrase in phrases:
-            band = penalty_bands.setdefault(norm_word(phrase), weight)
-            if band != weight:
-                warnings.append(f'penalty "{phrase}" is listed under both {band} and {weight}')
+    weights, clashes = penalty_bands(scoring["penalties"])
+    warnings += clashes
     pairs = (("filters.never", words(filters["never"]), "filters.role", words(filters["role"])),
              ("filters.junior", words(filters["junior"]), "filters.senior", words(filters["senior"])),
-             ("filters.never", words(filters["never"]), "scoring.penalties", set(penalty_bands)),
-             ("scoring.skills", words(scoring["skills"]), "scoring.penalties", set(penalty_bands)),
+             ("filters.never", words(filters["never"]), "scoring.penalties", set(weights)),
+             ("scoring.skills", words(scoring["skills"]), "scoring.penalties", set(weights)),
              ("filters.places", words(filters["places"]), "filters.places_in_ontario",
               words(filters["places_in_ontario"])))
     for first, a, second, b in pairs:
@@ -256,6 +254,18 @@ def config_warnings(raw):
         warnings += [f'filters.{key}: "{word}" is very short and may match unrelated places'
                      for word in filters[key] if len(norm_word(word)) <= 2]
     return warnings
+
+
+def penalty_bands(penalties):
+    """{normalized phrase: weight} (the first band listing a phrase wins), plus warnings for phrases in two bands."""
+    weights, clashes = {}, []
+    for band, phrases in penalties.items():
+        for phrase in phrases:
+            key = norm_word(phrase)
+            if key in weights and weights[key] != int(band):
+                clashes.append(f'penalty "{phrase}" is listed under both {weights[key]} and {int(band)}')
+            weights.setdefault(key, int(band))
+    return weights, clashes
 
 
 def _parse_json_noting_duplicates(text):
@@ -275,10 +285,7 @@ def _parse_json_noting_duplicates(text):
 def build_config(raw, warnings=()):
     """Compile a validated config dict."""
     filters, scoring, alerts = raw["filters"], raw["scoring"], raw["alerts"]
-    weights = {}
-    for weight, phrases in scoring["penalties"].items():
-        for phrase in phrases:
-            weights.setdefault(norm_word(phrase), int(weight))
+    weights, _ = penalty_bands(scoring["penalties"])
     return Config(
         role=word_regex(filters["role"]),
         never=word_regex(filters["never"]),
@@ -322,10 +329,14 @@ def board_key(company):
 
 @dataclass(frozen=True)
 class Where:
-    """Why a location matched: the label shown after 📍, and whether the country is certain."""
-    kind: str        # "place" (GTA), "home" (Canada / Ontario), "wide" (remote North America), "remote" (bare)
+    """Why a location matched, and the label shown after 📍."""
+    kind: str   # "place" (GTA), "home" (Canada / Ontario), "wide" (remote North America), "remote" (bare)
     label: str
-    confirmed: bool  # False for "wide" and "remote": such roles never ring
+
+    @property
+    def confirmed(self):
+        """Only a GTA or Canadian location is certain; "wide" and "remote" roles never ring."""
+        return self.kind in ("place", "home")
 
 
 WHERE_RANK = {"place": 0, "home": 1, "wide": 2, "remote": 3}
@@ -348,7 +359,6 @@ class Job:
     score: int = 0
     skills: list = field(default_factory=list)
     penalties: tuple = ()    # ((phrase, weight), ...) found in the title
-    worst: int = 0           # the most negative single penalty
     tier: str = ""
 
 
@@ -577,30 +587,48 @@ def greenhouse_description(slug, job_id):
 
 # --------------------------------------------------------------------------- titles
 
+def worst_penalty(penalties):
+    return min((weight for _, weight in penalties), default=0)
+
+
 @dataclass(frozen=True)
 class TitleVerdict:
-    ok: bool
-    reason: str = ""        # why it was rejected: "never: intern", "no role word", "junior: i"
-    adjust: int = 0         # sum of the title's penalties
-    worst: int = 0          # the most negative single penalty
-    penalties: tuple = ()   # ((phrase, weight), ...)
+    rule: str               # "match", "never", "no role word" or "junior" (what the corpus files record)
+    word: str = ""          # the word that decided a rejection
+    penalties: tuple = ()   # ((phrase, weight), ...) for a match
+
+    @property
+    def ok(self):
+        return self.rule == "match"
+
+    @property
+    def reason(self):
+        return f"{self.rule}: {self.word}" if self.word else ("" if self.ok else self.rule)
+
+    @property
+    def adjust(self):
+        return sum(weight for _, weight in self.penalties)
+
+    @property
+    def worst(self):
+        return worst_penalty(self.penalties)
 
 
 def judge_title(cfg, title):
     """The hard title gate, plus the penalties a passing title carries."""
     never = cfg.never.search(title)
     if never:
-        return TitleVerdict(False, f"never: {norm_word(never.group(0))}")
+        return TitleVerdict("never", norm_word(never.group(0)))
     if not cfg.role.search(title):
-        return TitleVerdict(False, "no role word")
+        return TitleVerdict("no role word")
     junior = cfg.junior.search(title)
     if junior and not cfg.senior.search(title):
-        return TitleVerdict(False, f"junior: {norm_word(junior.group(0))}")
+        return TitleVerdict("junior", norm_word(junior.group(0)))
     found = {}
     for match in cfg.penalty_words.finditer(title):  # longest phrase first, no overlaps: each counts once
         key = norm_word(match.group(0))
         found.setdefault(key, cfg.penalty_weights[key])
-    return TitleVerdict(True, "", sum(found.values()), min(found.values(), default=0), tuple(found.items()))
+    return TitleVerdict("match", penalties=tuple(found.items()))
 
 
 def title_ok(cfg, title):
@@ -609,8 +637,7 @@ def title_ok(cfg, title):
 
 def title_outcome(cfg, title):
     """"match", "never", "no role word" or "junior": what the corpus files record."""
-    verdict = judge_title(cfg, title)
-    return "match" if verdict.ok else verdict.reason.split(":")[0]
+    return judge_title(cfg, title).rule
 
 
 # --------------------------------------------------------------------------- locations
@@ -634,14 +661,14 @@ def judge_element(cfg, element):
     if not place and _in_home(element):  # "Burlington, ON" counts, "Burlington, MA" does not
         place = cfg.places_in_ontario.search(element)
     if place:
-        return Where("place", _label(place.group(0)), True)
+        return Where("place", _label(place.group(0)))
     remote = REMOTE.search(element)
     if _in_home(element) and (remote or _only_region_words(element)):
         region = "Canada" if re.search("canada", element, re.I) else "Ontario"
-        return Where("home", f"Remote · {region}" if remote else region, True)
+        return Where("home", f"Remote · {region}" if remote else region)
     wide = WIDE.search(element)
     if wide and remote:
-        return Where("wide", f"Remote · {_label(wide.group(0))}", False)
+        return Where("wide", f"Remote · {_label(wide.group(0))}")
     return None
 
 
@@ -649,24 +676,14 @@ def judge_location(cfg, location):
     """Where the job is, from its best location element; None when it is not open in the GTA or Canada."""
     if not LETTER.search(location):
         return None
-    verdicts = [v for v in (judge_element(cfg, part) for part in ELEMENT_SPLIT.split(location)) if v]
-    whole_is_regions = _only_region_words(location)
+    whole_is_regions = _only_region_words(location)  # "North America | Remote", "Remote (United States | Canada)"
+    parts = [location] if whole_is_regions else ELEMENT_SPLIT.split(location)
+    verdicts = [v for v in (judge_element(cfg, part) for part in parts) if v]
     if verdicts:
-        best = min(verdicts, key=lambda v: WHERE_RANK[v.kind])
-        if best.kind == "home" and whole_is_regions and REMOTE.search(location) and not best.label.startswith("Remote"):
-            return Where("home", f"Remote · {best.label}", True)  # "Remote (United States | Canada)"
-        return best
-    if whole_is_regions:
-        wide = WIDE.search(location)
-        if wide and REMOTE.search(location):
-            return Where("wide", f"Remote · {_label(wide.group(0))}", False)  # "North America | Remote"
-        if not LETTER.search(REMOTE.sub("", location)):
-            return Where("remote", "Remote (country not stated)", False)  # the whole location is just "Remote"
+        return min(verdicts, key=lambda v: WHERE_RANK[v.kind])
+    if whole_is_regions and not LETTER.search(REMOTE.sub("", location)):
+        return Where("remote", "Remote (country not stated)")  # the whole location is just "Remote"
     return None
-
-
-def location_ok(cfg, location):
-    return judge_location(cfg, location) is not None
 
 
 def names_a_place(location):
@@ -707,16 +724,17 @@ def score_job(cfg, job):
     text = f"{job.title}\n{job.description}"
     found = [(weight, name) for name, pattern, weight in cfg.skills if pattern.search(text)]
     job.skills = [name for _, name in sorted(found, key=lambda item: -item[0])]
-    job.penalties, job.worst = verdict.penalties, verdict.worst
+    job.penalties = verdict.penalties
     job.score = sum(weight for weight, _ in found) + (cfg.priority_bonus if job.priority else 0) + verdict.adjust
     job.tier = tier_of(cfg, job)
 
 
 def tier_of(cfg, job):
-    """🔥 needs a high score, no penalty of -2 or worse, and a certain location; below 0 waits for the check-in."""
-    if job.score < 0:
+    """🔥 needs a high score, no big title penalty and a certain location; a low score waits for the check-in."""
+    if job.score < DIGEST_BELOW:
         return DIGEST
-    if job.score >= cfg.hot_score and job.worst > -2 and job.where is not None and job.where.confirmed:
+    if (job.score >= cfg.hot_score and worst_penalty(job.penalties) > RING_MAX_PENALTY
+            and job.where is not None and job.where.confirmed):
         return HOT
     return ALERT
 
@@ -917,6 +935,15 @@ def digest_lines(items, now):
     return lines
 
 
+def job_lines(jobs, now, limit=None, more=""):
+    """Digest lines for jobs (already in order), cut at `limit` with an '… and N more' line."""
+    jobs = list(jobs)
+    lines = digest_lines(map(snapshot, jobs[:limit]), now)
+    if limit is not None and len(jobs) > limit:
+        lines.append(f"… and {len(jobs) - limit} more{more}")
+    return lines
+
+
 def chunk_message(header, lines, limit=TELEGRAM_LIMIT):
     """Header plus lines, split into messages that fit Telegram's length limit."""
     messages, current = [], header
@@ -1010,13 +1037,18 @@ def pending_entries(cfg, state):
     return sorted(entries, key=lambda entry: -_posted_ts(entry))
 
 
+def remember(members, today):
+    """Record every posting of a group as seen."""
+    for job, board in members:
+        board["jobs"][job.id] = today
+
+
 def queue_pending(today, groups):
     """Weaker fits: remember them now and list them in the next check-in (state.json keeps the list)."""
     for members in groups:
         job, board = members[0]
         board["pending"][job.id] = {**snapshot(job), "queued": today}
-        for member, member_board in members:
-            member_board["jobs"][member.id] = today
+        remember(members, today)
     return len(groups)
 
 
@@ -1099,10 +1131,6 @@ def deliver_alerts(cfg, notifier, now, today, groups):
 
     A job is remembered only after Telegram accepts its alert, so a failed send is retried next run.
     """
-    def remember(members):
-        for job, board in members:
-            board["jobs"][job.id] = today
-
     sent = hot = 0
     for index, members in enumerate(groups[:cfg.max_per_run]):
         job = members[0][0]
@@ -1112,17 +1140,17 @@ def deliver_alerts(cfg, notifier, now, today, groups):
         if notifier.send(text, buttons, silent=cfg.quiet_below_hot and job.tier != HOT) != SENT:
             print("telegram unavailable; unsent alerts are retried next run")
             return sent, hot
-        remember(members)
+        remember(members, today)
         sent += 1
         hot += job.tier == HOT
 
     overflow = groups[cfg.max_per_run:]
     if overflow:
         header = f"➕ {plural(len(overflow), 'more match', 'more matches')} beyond the limit of {cfg.max_per_run} per run:"
-        lines = digest_lines(map(snapshot, newest_first(members[0][0] for members in overflow)), now)
+        lines = job_lines(newest_first(members[0][0] for members in overflow), now)
         if send_chunks(notifier, chunk_message(header, lines), silent=True):
             for members in overflow:
-                remember(members)
+                remember(members, today)
     return sent, hot
 
 
@@ -1141,9 +1169,7 @@ def send_seed_digest(cfg, notifier, now, today, seeded, offices=None):
         header += f" Posted in the last {cfg.digest_days} days: 🔥 {tiers[HOT]} · ✅ {tiers[ALERT]}"
         if tiers[DIGEST]:
             header += f" · 📥 {tiers[DIGEST]} weaker (not listed)"
-        lines = digest_lines(map(snapshot, listed[:DIGEST_MAX]), now)
-        if len(listed) > DIGEST_MAX:
-            lines.append(f"… and {len(listed) - DIGEST_MAX} more: run python3 poller.py --dry-run --days {cfg.digest_days}")
+        lines = job_lines(listed, now, DIGEST_MAX, f": run python3 poller.py --dry-run --days {cfg.digest_days}")
     else:
         header += f" None posted in the last {cfg.digest_days} days."
     lines += [f"⚠️ <b>{esc(c['name'])}</b> ({esc(board_key(c))}): 0 jobs — wrong slug or ATS?"
@@ -1225,31 +1251,26 @@ def compare_report(cfg, previous_path, jobs, offices, now):
     except (OSError, ValueError):
         return ["ℹ️ No comparison: the previous targets.json could not be read."]
     if isinstance(raw, dict) and isinstance(raw.get("filters"), dict) and "exclude" in raw["filters"]:
-        # the old one-list layout: the new rules replaced it, so list what they match now (a one-time backfill)
+        # the pre-2026-12 one-list layout: list what the new rules match now (a one-time backfill; safe to delete later)
         matches, _ = select_matches(cfg, jobs, offices)
-        recent = newest_first(rank_recent(cfg, matches, now, cfg.digest_days))
-        lines = [f"🆕 New matching rules. {plural(len(recent), 'role')} posted in the last {cfg.digest_days} days "
-                 "match now (some may have alerted before), newest first:"]
-        lines += digest_lines(map(snapshot, recent[:DIGEST_MAX]), now)
-        if len(recent) > DIGEST_MAX:
-            lines.append(f"… and {len(recent) - DIGEST_MAX} more")
-        return lines
+        recent = newest_first(job for job in matches if is_recent(job, now, cfg.digest_days))
+        score_jobs(cfg, recent[:DIGEST_MAX])  # only the listed ones: for their 🔥, without fetching every description
+        header = (f"🆕 New matching rules. {plural(len(recent), 'role')} posted in the last {cfg.digest_days} days "
+                  "match now (some may have alerted before), newest first:")
+        return [header, *job_lines(recent, now, DIGEST_MAX)]
     if validate_config(raw):
         return ["ℹ️ No comparison: the previous targets.json was not valid."]
     before, _ = select_matches(build_config(raw), jobs, offices)
     after, _ = select_matches(cfg, jobs, offices)  # second, so each job keeps the new config's location verdict
-    before_ids, after_ids = {id(j) for j in before}, {id(j) for j in after}
-    added = [job for job in after if id(job) not in before_ids]
-    removed = [job for job in before if id(job) not in after_ids]
+    before_set, after_set = set(before), set(after)
+    added = [job for job in after if job not in before_set]
+    removed = [job for job in before if job not in after_set]
     if not added and not removed:
         return ["🔁 Compared with the previous targets.json: the same roles match."]
     lines = [f"🔁 Compared with the previous targets.json: +{len(added)} now match, -{len(removed)} no longer match."]
     for heading, items in (("Now matching", added), ("No longer matching", removed)):
         if items:
-            lines.append(f"{heading}, newest first:")
-            lines += digest_lines(map(snapshot, newest_first(items)[:10]), now)
-            if len(items) > 10:
-                lines.append(f"… and {len(items) - 10} more")
+            lines += [f"{heading}, newest first:", *job_lines(newest_first(items), now, 10)]
     return lines
 
 
@@ -1283,7 +1304,8 @@ def run_check(config_path, notifier, now=None, previous=None, corpus_dir=None):
     delivered = send_chunks(notifier, chunk_message(header, notes))
     if comparison:
         delivered &= send_chunks(notifier, chunk_message(comparison[0], comparison[1:]), silent=True)
-    for job in newest_first(matches)[:5]:  # a real 🔥/✅ alert, to test the whole Telegram -> Safari -> autofill path
+    unpenalized = [job for job in newest_first(matches) if judge_title(cfg, job.title).adjust >= 0]
+    for job in unpenalized[:3]:  # a real 🔥/✅ alert, to test the whole Telegram -> Safari -> autofill path
         score_jobs(cfg, [job])
         if job.tier != DIGEST:
             text, buttons = format_alert(cfg, job, now, prefix="🧪 <i>Sample from the config check: test Apply, but don't submit.</i>\n")
@@ -1328,7 +1350,7 @@ def run_audit(config_path, days=30, now=None):
 
     verdicts = [(job, judge_title(cfg, job.title)) for job in jobs]
     passing = [job for job, verdict in verdicts if verdict.ok]
-    reasons = Counter(verdict.reason.split(":")[0] for _, verdict in verdicts if not verdict.ok)
+    reasons = Counter(verdict.rule for _, verdict in verdicts if not verdict.ok)
     print(f"\n1. TITLE GATE: {len(passing)} pass · rejected: "
           + ", ".join(f"{count} {reason}" for reason, count in reasons.most_common()))
     matches, undecided = select_matches(cfg, passing)

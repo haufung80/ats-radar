@@ -16,7 +16,7 @@ cron-job.org ──every 10 min──▶ GitHub Actions (poll.yml) ──▶ pol
   through, and a fit score decides how it reaches you:
   - 🔥 **with sound:** a strong fit (score ≥ `hot_score`, no big penalty, location certain).
   - ✅ **silent alert:** every other match, right away.
-  - 📥 **12:00 digest:** weaker fits (score below 0, e.g. frontend, managers, pre-sales), listed together in the
+  - 📥 **check-in digest (12:00 by default):** weaker fits (score below 0, e.g. frontend, managers, pre-sales), listed together in the
     daily check-in.
 - Each alert shows where the job is, how long ago it was posted, which of your skills the description mentions, the
   fit score and any penalties.
