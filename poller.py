@@ -1254,7 +1254,9 @@ def board_changes(previous, current):
         return [c["name"] for c in these if board_key(c) not in keys]
 
     added, removed = missing(current, previous), missing(previous, current)
-    lines = [f"➕ {plural(len(added), 'board')} added: {esc(', '.join(added))}. Each is announced on its first poll."] if added else []
+    lines = []
+    if added:
+        lines.append(f"➕ {plural(len(added), 'board')} added: {esc(', '.join(added))}. Each is announced on its first poll.")
     if removed:
         lines.append(f"➖ {plural(len(removed), 'board')} removed: {esc(', '.join(removed))}.")
     return lines
