@@ -349,5 +349,7 @@
  {"title": "Lead, Software Development, DevOps", "expect": "match", "penalized": false},
  {"title": "Manager I, Engineering - Language Platform", "expect": "match", "penalized": true},
  {"title": "Junior Engineering Manager", "expect": "match", "penalized": true},
- {"title": "Technical Account Manager I", "expect": "no role word"}
+ {"title": "Technical Account Manager I", "expect": "no role word"},
+ {"title": "Campus C++ Software Engineer (Full-Time)", "expect": "never"},
+ {"title": "Campus Full Time 2027 - Software Developer", "expect": "never"}
 ]
