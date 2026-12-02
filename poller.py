@@ -25,6 +25,7 @@ import http.client
 import json
 import os
 import re
+import socket
 import sys
 import threading
 import time
@@ -103,9 +104,12 @@ LINKEDIN_PEOPLE = "https://www.linkedin.com/search/results/people/?keywords={com
 
 
 class FetchError(Exception):
-    def __init__(self, message, status=None):
+    """A board could not be read.  `transient`: a timeout, reset or 5xx that may well work on the next try."""
+
+    def __init__(self, message, status=None, transient=False):
         super().__init__(message)
         self.status = status
+        self.transient = transient
 
 
 class ConfigError(Exception):
@@ -635,13 +639,14 @@ def http_json(url, body=None, headers=None):
                     body = gzip.decompress(body)
             return json.loads(body)
         except urllib.error.HTTPError as e:
-            failure = FetchError(f"HTTP {e.code}", e.code)
+            failure = FetchError(f"HTTP {e.code}", e.code, transient=e.code >= 500)
             if e.code < 500:
                 raise failure from None
         except ValueError as e:
             raise FetchError(f"bad JSON ({e})") from None
         except (OSError, EOFError, zlib.error, http.client.HTTPException) as e:  # timeouts, resets, bad gzip
-            failure = FetchError(f"{type(e).__name__}: {e}")
+            unknown_host = isinstance(getattr(e, "reason", e), socket.gaierror)  # a typo'd host will not fix itself
+            failure = FetchError(f"{type(e).__name__}: {e}", transient=not unknown_host)
         if attempt == 1:
             time.sleep(2)
     raise failure
@@ -1813,12 +1818,13 @@ def run_check(config_path, notifier, now=None, previous=None, corpus_dir=None):
         return 1
     plans = {}
     results = fetch_boards(cfg.companies, cfg, now, plans)
-    workday = lambda c, r: c["ats"] == "workday" and isinstance(r, FetchError) and r.status == 429
+    timed_out = [c for c in cfg.companies if getattr(results.get(board_key(c)), "transient", False)]
+    results.update(fetch_boards(timed_out, cfg, now, plans))  # a timeout or 5xx gets one more try
+    # a board that did not answer (timeout, 5xx, 429) or was left out for time says nothing about targets.json
+    silent = lambda r: r is None or (isinstance(r, FetchError) and (r.transient or r.status == 429))
     outcomes = [(company, results.get(board_key(company))) for company in cfg.companies]
-    unchecked = [c["name"] for c, r in outcomes if r is None]  # Workday boards past the budget or the refusals
-    refused = [c["name"] for c, r in outcomes if workday(c, r)]  # Workday refusing is not a config problem
-    errors = [f"{c['name']} ({board_key(c)}): {r}" for c, r in outcomes
-              if isinstance(r, FetchError) and not workday(c, r)]
+    unchecked = [c["name"] for c, r in outcomes if silent(r)]
+    errors = [f"{c['name']} ({board_key(c)}): {r}" for c, r in outcomes if isinstance(r, FetchError) and not silent(r)]
     if errors:
         print("validation failed:\n  " + "\n  ".join(errors))  # also in the Actions log, not only on Telegram
         notifier.send("⚠️ targets.json validation failed:\n" + bullets(errors))
@@ -1830,11 +1836,10 @@ def run_check(config_path, notifier, now=None, previous=None, corpus_dir=None):
     matches, undecided = select_matches(cfg, jobs, lookups)
     notes = [f"⚠️ 0 jobs: <b>{esc(c['name'])}</b> ({esc(board_key(c))}); wrong slug or ATS?"
              for c, r in outcomes if r.listed == 0]
-    if refused or unchecked:
-        names = refused + unchecked
-        print(f"Workday boards not checked this time: {', '.join(names)}")
-        notes.append(f"ℹ️ Not checked this time ({plural(len(names), 'Workday board')}: refused with HTTP 429, or out "
-                     f"of time): {esc(', '.join(names))}. Not a config problem: the poller keeps trying them.")
+    if unchecked:
+        print(f"boards not checked this time: {', '.join(unchecked)}")
+        notes.append(f"ℹ️ Not checked this time ({plural(len(unchecked), 'board')}: no answer, refused with HTTP 429, "
+                     f"or out of time): {esc(', '.join(unchecked))}. Not a config problem: the poller keeps trying them.")
     notes += workday_notes(cfg, plans)
     notes += [f"⚠️ {esc(w)}" for w in cfg.warnings]
     problems = corpus_problems(cfg, corpus_dir) if corpus_dir else []

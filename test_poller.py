@@ -1342,6 +1342,21 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(request.get_header("Origin"), "https://x.test")
         self.assertEqual(request.get_header("Content-type"), "application/json")
 
+    def test_which_failures_are_worth_trying_again(self):
+        import socket
+        cases = {"timeout": (OSError("timed out"), True), "reset": (ConnectionResetError("reset"), True),
+                 "unknown host": (urllib.error.URLError(socket.gaierror(-2, "Name or service not known")), False)}
+        for name, (error, transient) in cases.items():
+            with self.subTest(case=name), mock.patch("urllib.request.urlopen", side_effect=error):
+                with self.assertRaises(poller.FetchError) as caught:
+                    REAL_HTTP_JSON(self.URL)
+                self.assertEqual(caught.exception.transient, transient)
+        for code, transient in ((503, True), (404, False), (429, False)):
+            with self.subTest(code=code), mock.patch("urllib.request.urlopen", side_effect=self.http_error(code)):
+                with self.assertRaises(poller.FetchError) as caught:
+                    REAL_HTTP_JSON(self.URL)
+                self.assertEqual(caught.exception.transient, transient)
+
     def test_too_many_requests_is_not_retried(self):
         with mock.patch("urllib.request.urlopen", side_effect=self.http_error(429)) as urlopen:
             with self.assertRaises(poller.FetchError) as caught:
@@ -1768,13 +1783,45 @@ class WorkdayCheckTests(PollerTestCase):
         self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 0)
         self.assertIn("no Canadian location filter", self.texts()[0])
 
+    def check_with(self, route):
+        self.write_config(companies=[ACME, GLOBEX])
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
+        self.web.routes[LEVER_LIST] = route
+        return poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW)
+
+    def test_a_board_that_times_out_once_is_tried_again(self):
+        calls = []
+        def flaky(body):
+            calls.append(1)
+            if len(calls) == 1:
+                raise poller.FetchError("TimeoutError: read timed out", transient=True)
+            return [lever_job("L1", "Senior Engineer")]
+        self.assertEqual(self.check_with(flaky), 0)
+        self.assertEqual(len(calls), 2)
+        self.assertNotIn("Not checked", self.texts()[0])
+
+    def test_a_board_that_keeps_timing_out_is_a_warning_not_a_failure(self):
+        down = poller.FetchError("TimeoutError: read timed out", transient=True)
+        self.assertEqual(self.check_with(down), 0)
+        self.assertTrue(self.texts()[0].startswith("✅ targets.json OK"))
+        self.assertIn("Not checked this time (1 board: no answer", self.texts()[0])
+        self.assertIn("Globex", self.texts()[0])
+
+    def test_a_wrong_slug_or_unknown_host_still_fails_the_check(self):
+        for error in (poller.FetchError("HTTP 404", 404), poller.FetchError("URLError: unknown host", transient=False)):
+            with self.subTest(error=str(error)):
+                self.tg.sent.clear()
+                self.assertEqual(self.check_with(error), 1)
+                self.assertTrue(self.texts()[0].startswith("⚠️ targets.json validation failed"))
+
     def test_a_workday_refusal_is_a_warning_not_a_config_error(self):
         self.write_config(companies=[ACME, WD])
         self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
         self.web.routes[WD_LIST] = poller.FetchError("HTTP 429", 429)
         self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 0)
         self.assertTrue(self.texts()[0].startswith("✅ targets.json OK"))
-        self.assertIn("refused with HTTP 429, or out of time): Manulife", self.texts()[0])
+        self.assertIn("Not checked this time (1 board", self.texts()[0])
+        self.assertIn("Manulife", self.texts()[0])
 
     def test_workday_boards_past_the_budget_are_reported_not_failed(self):
         self.write_config(companies=[ACME, WD])
@@ -1783,7 +1830,7 @@ class WorkdayCheckTests(PollerTestCase):
         with mock.patch.object(poller, "WORKDAY_CHECK_BUDGET", -1):
             self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 0)
         self.assertNotIn(WD_LIST, self.web.calls)
-        self.assertIn("Not checked this time (1 Workday board", self.texts()[0])
+        self.assertIn("Not checked this time (1 board: no answer, refused with HTTP 429, or out of time): Manulife", self.texts()[0])
 
     def test_audit_shows_the_workday_filters_and_what_they_leave_out(self):
         self.write_config(companies=[WD])
