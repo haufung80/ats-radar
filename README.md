@@ -2,6 +2,26 @@
 
 Get a Telegram alert within minutes of a matching job going live, then apply from your phone.
 
+ATS Radar watches the public job boards of **117 companies**: banks, capital-markets firms, insurers, payment
+networks, fintech, crypto and big tech. It sends you every new engineering role in the **Greater Toronto Area** or
+**open to Canada**, scored against your skills, so the best fits ring and the rest wait quietly.
+
+<p align="center"><img src="docs/screenshots/alerts.png" width="380" alt="Three job alerts in Telegram: a 🔥 TD role, a 🔥 Okta role and a silent ✅ Manulife role, each with Apply, Referrals and Details buttons"></p>
+
+> Every screenshot in this README is rendered from the poller's own message code with sample jobs
+> (`python3 docs/make_screenshots.py`), so what you see is exactly what the bot sends.
+
+**Contents:** [How it works](#how-it-works) ·
+[Telegram messages](#what-you-get-on-telegram) · [Applying from your phone](#applying-from-your-phone) ·
+[How a job is matched](#how-a-job-is-matched) · [Companies](#companies-watched) · [Workday](#workday-boards) ·
+[Setup](#setup-once) · [Tuning](#tuning-targetsjson-editable-from-github-mobile) ·
+[Commands](#commands) · [Reliability and limits](#reliability-limits-and-cost) ·
+[Troubleshooting](#troubleshooting) · [Develop](#develop)
+
+---
+
+## How it works
+
 ```
 cron-job.org ──every 10 min──▶ GitHub Actions (poll.yml) ──▶ poller.py ──▶ Telegram
                                       │                          │
@@ -9,39 +29,277 @@ cron-job.org ──every 10 min──▶ GitHub Actions (poll.yml) ──▶ pol
                                           (jobs already seen)        where a Safari autofill extension fills it in
 ```
 
-- Reads the public job-board APIs of **Greenhouse, Lever and Ashby**, and the JSON feed behind **Workday** careers
-  sites (most banks, insurers and payment networks): no page scraping, no login, standard library only.
-- Alerts only on **new** postings that match your filters. The first poll of a board stays silent and sends one
-  "now watching" digest, so you are not flooded.
-- Matching is deliberately loose: anything that looks like an engineering role in the GTA or open to Canada gets
-  through, and a fit score decides how it reaches you:
-  - 🔥 **with sound:** a strong fit (score ≥ `hot_score`, no big penalty, location certain).
-  - ✅ **silent alert:** every other match, right away.
-  - 📥 **check-in digest (12:00 by default):** weaker fits (score below 0, e.g. frontend, managers, pre-sales), listed together in the
-    daily check-in.
-- Each alert shows where the job is, how long ago it was posted, which of your skills the description mentions, the
-  fit score and any penalties.
-- Buttons: **Apply ↗** (the bare application form), **Referrals** (LinkedIn people search at that company, 1st and
-  2nd-degree connections) and **Details** (the job page).
-- A silent 📡 check-in arrives each day after 12:00 Toronto time (`alerts.checkin_hour`), carrying the 📥 weaker
-  fits. If it stops arriving, polling has stopped.
+1. **[cron-job.org](https://cron-job.org)** triggers the `Poll ATS Feeds` GitHub Actions workflow every 10 minutes.
+   It's a `workflow_dispatch`, not a GitHub `schedule`, so polls don't drift and never get switched off for
+   inactivity.
+2. **`poller.py`** reads each company's public job board:
+   - **Greenhouse, Lever and Ashby:** official public APIs, every run.
+   - **Workday:** the JSON feed behind each careers site. Each company is checked about every 30–40 minutes (see
+     [Workday boards](#workday-boards)).
+
+   No page scraping, no login, standard library only.
+3. **Each new posting** goes through the title rules and the location rules, then gets a fit score from your
+   skills. Only postings not seen before can alert.
+4. **Telegram** gets a 🔥 alert (with sound) or a ✅ alert (silent). Weaker fits (📥) wait for the daily check-in.
+5. **`state.json`** records what has already been seen and is committed back to the repo after each run.
+
+---
+
+## What you get on Telegram
+
+### Job alerts: 🔥 and ✅
+
+![Job alerts](docs/screenshots/alerts.png)
+
+| | When | Sound | What to do |
+|---|---|---|---|
+| **🔥 strong fit** | Score ≥ `hot_score` (6), no title penalty of −2 or worse, and a certain location (GTA or Canada) | 🔔 yes | Open and apply now |
+| **✅ match** | Any other match with a score ≥ 0 | 🔕 silent | Skim when convenient |
+| **📥 weaker fit** | Score below 0 (frontend, manager, QA, pre-sales…) | not sent alone | Listed in the 12:00 check-in |
+
+Each alert has three lines:
+- **First line:** the company and the job title.
+- **📍** Where it matched: a GTA city, "Remote · Canada", "Ontario", and so on.
+- **🕒** When it was posted. Workday dates are to the day: "today", "yesterday", "3 d ago".
+- **🧩** Your skills found in the title and description, then the fit score and any penalty, e.g. `fit 11 (-1 ii)`.
+  `(title only)` means the description couldn't be fetched in that run, so only the title was scored.
+
+Each alert also has three buttons:
+- **Apply ↗:** the bare application form.
+- **Referrals:** a LinkedIn people search at that company (your 1st and 2nd-degree connections).
+- **Details:** the full job page.
+
+### A company's first poll: 👀
+
+![First poll of a new board](docs/screenshots/first-look.png)
+
+The first time a company is polled, nothing alerts. You get one 👀 summary instead:
+- how many matching roles are open;
+- the 🔥 and ✅ roles posted in the last `digest_days` (14), newest first;
+- a count of the weaker 📥 ones.
+
+Those roles are then marked as seen, so a newly added company never floods you.
+
+### The daily check-in: 📡 and 📥
+
+![Daily check-in](docs/screenshots/check-in.png)
+
+A silent 📡 message arrives each day after `checkin_hour` (12:00 Toronto time). It contains:
+- **board health:** how many boards are OK and which are failing, with the error;
+- **activity:** how many alerts were sent since the last check-in (and how many 🔥);
+- **📥 the day's weaker matches**, newest first, linked to their application forms.
+
+**If the check-in stops arriving, polling has stopped** (see [Troubleshooting](#troubleshooting)).
+
+### Health warnings: ⚠️ and ✅
+
+![Health warnings](docs/screenshots/warnings.png)
+
+| Message | Meaning | Usually |
+|---|---|---|
+| ⚠️ *X failed 3 runs in a row: …* | A board couldn't be read in three polls in a row (about 30 minutes). One timeout never alerts. | A temporary outage. A **404** means the board moved: check the slug. |
+| ✅ *X is reachable again* | That board recovered. | Nothing to do. |
+| ⚠️ *Health Check: X returned 0 jobs* | A board that had jobs now lists none. | The company moved to a new careers site. |
+| ⚠️ *Workday has refused requests (HTTP 429) 3 runs in a row* | Workday's Cloudflare blocked every Workday request for three runs. Its boards pause apart from one try per run. | It clears by itself; you get ✅ *Workday answers again*. |
+
+### After you edit `targets.json`
+
+![After editing targets.json](docs/screenshots/config-check.png)
+
+Every push that changes `targets.json` (from GitHub Mobile too) runs the `Validate targets` workflow, which sends:
+1. **✅ targets.json OK.** The number of boards, postings and current matches, plus notes:
+   - ⚠️ config warnings, such as an unknown key or a word in two lists;
+   - ⚠️ corpus cases now decided differently;
+   - ℹ️ boards *not checked this time* (no answer, HTTP 429 or out of time: not a config problem).
+2. **🔁 the comparison with the file before your edit:** "+N now match / −M no longer match", with links, and which
+   boards were added or removed.
+3. **🧪 a sample alert.** Tap **Apply** to test the whole Telegram → Safari → autofill path, but don't submit.
+
+If the edit is wrong, you get this instead, and nothing else changes:
+
+![A targets.json mistake](docs/screenshots/config-failed.png)
+
+The check also fails when more than half the boards didn't answer, because then nothing was really validated.
+
+### How many messages to expect
+
+Measured on 2026-12-02 over the previous 30 days of postings: about **19 matching roles a day**. That's roughly
+**5 🔥**, **11 ✅** (silent) and **3 📥** (in the check-in). Workday banks account for most of the increase over the
+pre-Workday rate. The first day after adding companies is noisier because of their 👀 summaries. To change the
+volume, see [Tuning](#tuning-targetsjson-editable-from-github-mobile).
+
+---
+
+## Applying from your phone
+
+- **Open links in Safari.** In Telegram → Settings, set links to open in Safari. Safari extensions don't run in
+  Telegram's in-app browser.
+- **Allow autofill.** In iOS Settings → Apps → Safari → Extensions, allow your autofill extension on the careers
+  sites.
+- **Greenhouse, Lever and Ashby** forms are one page, so autofill usually completes them in a tap.
+- **Workday** (banks, insurers, payment networks) needs an account with each employer, and its forms run over
+  several pages. **Ask for a referral first**: many Workday employers credit a referral only if it is submitted before
+  you apply. OMERS says so on every posting. The **Referrals** button finds your connections there.
+- **Applied from your laptop?** The alert still has the Details link. ATS Radar never applies for you.
+
+---
+
+## How a job is matched
+
+Matching is **loose by design**: anything that looks like an engineering role in the GTA, or open to Canada, gets
+through. The score decides how it reaches you. When unsure, the rules let a job through rather than drop it.
+
+### 1. Title
+
+A title passes when:
+- it has a **role word** (`filters.role`): engineer, developer, development, programmer, architect, SRE, DevOps, SWE,
+  SDE, SDET, technical staff, technologist, tech lead, technology analyst…;
+- it has **no `never` word** (`filters.never`): only levels and job functions such as intern, new grad, campus,
+  apprentice, recruiter, coordinator, business / sales / partner development. Never team names: "Software
+  Engineer, Talent Platform" passes;
+- a **junior word** (`filters.junior`: junior, jr, I) appears only together with a **senior word**
+  (`filters.senior`). "Software Engineer I" is out; "Senior Software Engineer I", "Software Engineer I / II" and
+  "Manager I, Engineering" are in.
+
+All word lists are whole-word and case-insensitive, and a space also matches a hyphen ("entry level" =
+"Entry-Level").
+
+### 2. Location
+
+A job matches when **one** of its locations is:
+- a **GTA place** (`filters.places`): Toronto, GTA, Mississauga, Markham, Vaughan, Brampton, Etobicoke,
+  Scarborough, North York. Offices named by building also count ("16 YORK ST:TORONTO", "Toronto - 100 Adelaide
+  St W");
+- a **place that exists elsewhere too** (`filters.places_in_ontario`: Oakville, Burlington, Milton, Richmond Hill…).
+  These count only next to ON, Ontario or Canada, so "Burlington, MA" stays out;
+- **Canada or Ontario**, remote or not ("Canada", "Remote - Canada", "CAN TRNT Virtual", "Ontario, CAN"), or a list of
+  provinces that includes Ontario;
+- **remote in North America or the Americas**. This never rings, because it may not include Canada.
+
+Some locations don't match: "Remote - US", "Vancouver, BC", "Calgary, Canada", "Waterloo, ON" and "Hybrid" on its
+own. A bare "Remote" matches but never rings.
+
+### 3. Score and tier
+
+`score = skills found in the title and description + priority_bonus (★ companies) + title penalties`
+
+- **Skills** (`scoring.skills`) are weighted to your profile: Java, Spring, Kafka, payments, money movement, ledger,
+  settlement, clearing, SWIFT, ISO 20022, entitlements, access control, microservices, Kubernetes, AWS…
+- **★ priority companies** add `priority_bonus` (2).
+- **Penalties** (`scoring.penalties`) mark weaker fits without dropping them:
+  - −1: II, associate, security engineer;
+  - −2: QA, mobile, ML engineer, research, IT;
+  - −3: frontend, iOS, design, manager;
+  - −4: director, head of, product or program manager;
+  - −5: sales, solutions or support engineer.
+
+  Overlapping phrases count once: "Engineering Program Manager" scores −4, not −7.
+- **Tiers:** 🔥 needs a score ≥ `hot_score` (6), no penalty of −2 or worse, and a certain location. A score below 0
+  is 📥. Everything else is ✅.
+
+Identical postings (same company, title and description, e.g. one requisition posted once per city) alert once.
+
+---
+
+## Companies watched
+
+**117 boards:** 58 Greenhouse, 32 Workday, 23 Ashby and 4 Lever. ★ marks a priority company (+2 fit); (W) marks a
+Workday board. `targets.json` is the source of truth; this table is updated with it.
+
+| Sector | Companies |
+|---|---|
+| **Banks** (6) | ★ TD (W), ★ RBC (W), ★ BMO (W), ★ CIBC (W), ★ Capital One (W), Citi (W) |
+| **Capital markets, exchanges and pensions** (12) | ★ Questrade, ★ TMX Group (W), Nasdaq (W), CPP Investments (W), Ontario Teachers' (W), HOOPP (W), OMERS (W), State Street (W), Northern Trust (W), Broadridge (W), Fidelity Canada (W), Synechron (W) |
+| **Trading firms** (9) | Jane Street, Hudson River Trading, Jump Trading, Optiver, IMC Trading, DRW, Tower Research Capital, Five Rings, Virtu Financial |
+| **Insurers** (4) | Manulife (W), Sun Life (W), Intact (W), Aviva (W) |
+| **Payment networks and processors** (13) | ★ Interac (W), ★ Moneris (W), Mastercard (W), Visa (W), Global Payments (W), FIS (W), Fiserv (W), PayPal (W), ★ Stripe, Adyen, ★ Block, Airwallex, Toast |
+| **Fintech** (19) | ★ Affirm, ★ Brex, ★ Mercury, ★ Ramp, ★ Wealthsimple, ★ Float, ★ Neo Financial, ★ KOHO, ★ Wave, ★ Carta, ★ Upgrade, Chime, SoFi, Monzo, Plaid, Lightspeed, Trulioo, Super.com, Hopper |
+| **Crypto** (9) | ★ Coinbase, ★ Robinhood, ★ Kraken, ★ BitGo, ★ Ripple, Consensys, Gemini, Fireblocks, Phantom |
+| **Security and identity** (2) | ★ Okta, ★ 1Password |
+| **Infrastructure, developer tools and data** (23) | ★ Elastic, Cloudflare, Tailscale, GitLab, Databricks, Snowflake, Sentry, Temporal, Linear, MongoDB, Grafana Labs, Fivetran, PagerDuty, Twilio, Datadog, Figma, Notion, Mozilla, Ashby, Klaviyo, Workday (W), Thomson Reuters (W), NVIDIA (W) |
+| **AI** (3) | Anthropic, OpenAI, Cohere |
+| **Consumer and other tech** (17) | Instacart, Dropbox, DoorDash, Pinterest, Reddit, Lyft, Spotify, Airbnb, Faire, Samsara, Geotab, Jobber, StackAdapt, PointClickCare, Hootsuite, Gusto, Achievers |
+
+Some companies are watched even though they rarely hire in Canada today (trading firms, US-only fintechs), so a
+Canadian role is caught the day one appears. Between polls they cost nothing but a request.
+
+### Not covered yet
+
+These use hiring sites that ATS Radar can't read. Cover them with LinkedIn job alerts in the meantime: a search
+URL with `f_TPR=r7200&sortBy=DD` shows roles from the last 2 hours, newest first.
+
+| Company | Careers platform | Status |
+|---|---|---|
+| Scotiabank | SAP SuccessFactors (`jobs.scotiabank.com`) | No reliable feed found yet; one reader would also cover Canada Life |
+| Canada Life | SAP SuccessFactors (`career5.successfactors.eu`) | As above |
+| Definity | Oracle Cloud HCM (`hdks.fa.ca2.oraclecloud.com`) | Its public JSON feed answers; a reader is feasible |
+| National Bank | Avature (`emplois.bnc.ca`) | No standard feed |
+| Rippling | Its own recruiting product | No standard feed |
+
+### Adding a company
+
+1. Find its careers page and note the job-board system from the URL:
+
+   | ATS | URL looks like | `slug` |
+   |---|---|---|
+   | Greenhouse | `boards.greenhouse.io/<slug>` or `job-boards.greenhouse.io/<slug>` | `<slug>` |
+   | Lever | `jobs.lever.co/<slug>` | `<slug>` |
+   | Ashby | `jobs.ashbyhq.com/<slug>` | `<slug>` |
+   | Workday | `https://<tenant>.<wdN>.myworkdayjobs.com/en-US/<site>` | `<tenant>.<wdN>/<site>` (TD: `td.wd3/TD_Bank_Careers`); pasting the whole URL works too |
+
+2. Add `{"name": "…", "ats": "…", "slug": "…"}` to `companies` in `targets.json`. Add `"priority": true` for a
+   favourite.
+3. Commit. Telegram confirms within a few minutes: a wrong slug fails the check (Greenhouse and Workday answer
+   404, Lever and Ashby answer with an empty list, which shows as "0 jobs").
+
+---
+
+## Workday boards
+
+Most banks, insurers and payment networks post on Workday. Workday has no public API, so ATS Radar reads the JSON
+feed the careers site itself uses: `POST /wday/cxs/<tenant>/<site>/jobs` for the list, and the job page for the
+details. Requests carry the careers page's own `Origin`, `Referer` and `Accept-Language` headers, and our own
+`User-Agent` (never a browser's).
+
+- **Filtered at the source, loosely.**
+  - **Location:** Canada from the board's country filter, or every Canadian location value when there is none.
+  - **Job families:** every family except clearly non-technical ones (sales, branch, claims, HR, legal, finance…).
+    Banks file some engineers under business lines ("TD Asset Management"), so only obvious non-engineering
+    families are skipped. On each board, whichever family filter (broad or detailed) leaves fewer postings is used.
+  - **Effect:** a bank with 2,000 postings costs a few pages. The filters are worked out once a day per board, or
+    again after you edit `places`.
+- **Every page, or an error.** A partial listing is never used: roles missing from it would look closed. More than
+  400 postings after the filters is an error too, because it means the filters didn't apply.
+- **"2 Locations".** The list shows only the first location. When that one doesn't match, the job page is read for
+  the rest. The job page also gives the description (for the fit score) and the exact posting day.
+- **Every 30–40 minutes.** Each poll spends at most 75 s on Workday, oldest boards first, with all Workday requests
+  paced 1.5 s apart.
+- **Cloudflare.** From GitHub's servers, about one Workday request in five is refused (HTTP 429) at random. Each
+  refusal is retried after 5 s and then 15 s, which almost always works. If two requests in a row are still refused,
+  the run stops asking Workday. You hear about it only after three runs with no Workday answers at all.
+- **Check what the filters skip** with `python3 poller.py --audit`. Section 0 lists, per board, the filters, the
+  skipped families with their Canadian posting counts, and any engineering titles found in them.
+
+---
 
 ## Setup (once)
 
 1. **Telegram bot.** In @BotFather run `/newbot` and copy the token. Send `/start` to the new bot, then open
    `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy `message.chat.id`.
-2. **iPhone.** In Telegram → Settings, set links to open in **Safari** (Safari extensions don't run in Telegram's
-   in-app browser). In iOS Settings → Apps → Safari → Extensions, allow your autofill extension on the careers sites.
+2. **iPhone.** Set Telegram links to open in Safari, and allow your autofill extension (see
+   [Applying from your phone](#applying-from-your-phone)).
 3. **Secrets.** Repo → Settings → Secrets and variables → Actions, or:
    ```bash
    gh secret set TELEGRAM_BOT_TOKEN
    gh secret set TELEGRAM_CHAT_ID
    ```
-4. **Test.** Actions → *Validate targets* → Run workflow. Expect a ✅ message and a 🧪 sample alert; tap **Apply**,
-   confirm Safari opens the form and your extension autofills it. Don't submit the sample.
-5. **Seed.** Actions → *Poll ATS Feeds* → Run workflow. Expect a 👀 digest of roles posted in the last 14 days.
+4. **Test.** Actions → *Validate targets* → Run workflow. Expect the ✅ report and a 🧪 sample alert. Tap **Apply**,
+   confirm Safari opens the form and your extension fills it in. Don't submit the sample.
+5. **Seed.** Actions → *Poll ATS Feeds* → Run workflow. Expect 👀 summaries. Workday boards seed over the next few
+   polls.
 6. **Token for the scheduler.** GitHub → Settings → Developer settings → Fine-grained tokens: this repository only,
-   permission *Actions: Read and write*, longest expiry (add a calendar reminder to renew it).
+   permission *Actions: Read and write*, longest expiry. **Add a calendar reminder to renew it**: when it expires,
+   polling stops.
 7. **cron-job.org.** Create a job:
    - URL: `https://api.github.com/repos/<you>/ats-radar/actions/workflows/poll.yml/dispatches`, method `POST`
    - Headers: `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`,
@@ -49,9 +307,12 @@ cron-job.org ──every 10 min──▶ GitHub Actions (poll.yml) ──▶ pol
    - Body: `{"ref":"main"}`
    - Schedule: every 10 minutes (`*/10 * * * *`). Expect HTTP 204. Turn on failure notifications.
 
+If a bot token is ever exposed, send `/revoke` to @BotFather and set the new one with `gh secret set`.
+
+---
+
 ## Tuning `targets.json` (editable from GitHub Mobile)
 
-All word lists are whole-word and case-insensitive, and a space also matches a hyphen ("entry level" = "Entry-Level").
 Prefer loose: when unsure, use a penalty rather than `never`, so a role lands in the digest instead of vanishing.
 
 | You want to… | Put the word in | Effect |
@@ -59,59 +320,108 @@ Prefer loose: when unsure, use a penalty rather than `never`, so a role lands in
 | count a title as an engineering role | `filters.role` | a title needs at least one of these |
 | drop a kind of role completely | `filters.never` | only for levels and job functions (intern, recruiter…), never team names |
 | drop junior roles | `filters.junior` | rejects unless a `filters.senior` word is also there |
-| make a kind of role a weaker fit | `scoring.penalties` under `"-1"` … `"-5"` | lowers the score; -2 or worse never rings; below 0 waits for the digest |
+| let a level outrank "junior" | `filters.senior` | "senior", "staff", "lead", "II", "manager"… |
+| make a kind of role a weaker fit | `scoring.penalties` under `"-1"` … `"-5"` | lowers the score; −2 or worse never rings; below 0 waits for the digest |
 | make a skill count | `scoring.skills` | adds its weight when found in the title or description |
 | add a GTA place | `filters.places` (or `places_in_ontario` if the name exists elsewhere, e.g. Burlington) | the second kind counts only next to ON / Ontario / Canada |
 
-- `companies`: `{"name", "ats", "slug"}` where `ats` is `greenhouse`, `lever`, `ashby` or `workday`. The slug is the
-  last part of the company's job-board URL (`boards.greenhouse.io/<slug>`, `jobs.lever.co/<slug>`,
-  `jobs.ashbyhq.com/<slug>`). For Workday it is `tenant.wdN/site` from `https://<tenant>.<wdN>.myworkdayjobs.com/en-US/<site>`
-  (TD: `td.wd3/TD_Bank_Careers`); pasting that whole URL works too. `"priority": true` adds `priority_bonus` to the fit score.
-- Locations: a role matches when one of its locations is in the GTA, or is Canada/Ontario (remote or not), or is remote
-  in North America. "Remote US", "Vancouver, BC" and "Hybrid" don't match; a bare "Remote" matches but never rings.
-- `alerts`: `quiet_below_hot` mutes ✅ alerts, `max_per_run` caps alerts per run (the rest go in one digest),
-  `digest_days` sets how far back a new board's first digest looks, `checkin_hour` is the daily check-in hour.
+| Setting | Now | Effect |
+|---|---|---|
+| `scoring.hot_score` | 6 | the score a 🔥 needs (higher = fewer rings) |
+| `scoring.priority_bonus` | 2 | added for ★ companies |
+| `alerts.quiet_below_hot` | true | ✅ alerts are silent |
+| `alerts.max_per_run` | 15 | alerts per run; any beyond go in one ➕ summary |
+| `alerts.digest_days` | 14 | how far back a new board's 👀 summary looks |
+| `alerts.checkin_hour` | 12 | the daily 📡 check-in hour, Toronto time |
 
-Every push that touches `targets.json` runs a validation and reports on Telegram: board health, config warnings,
-**how the change altered the matches** ("+N now match / -M no longer match", with links), which boards were added or
-removed, and any known title or location in the corpus that is now decided differently.
+Every change is validated and compared on Telegram (see [above](#after-you-edit-targetsjson)). When you change a word
+list, add an example to `fixtures/title_corpus.json` or `location_corpus.json`, so the tests catch over-filtering
+later.
 
-To see the whole funnel (what each rule rejects, and the 30-day tier mix):
+---
+
+## Commands
 
 ```bash
-python3 poller.py --audit
-python3 poller.py --dry-run --days 14    # just the matches, with scores and tiers
+python3 poller.py --dry-run --days 14    # current matches with scores and tiers; no Telegram, no state
+python3 poller.py --audit                 # the whole filtering funnel, to spot over-filtering
+python3 poller.py --check                 # validate targets.json against the live boards (what validate.yml runs)
+python3 poller.py --check --compare old-targets.json   # ...and report how the matches differ from old-targets.json
+python3 poller.py                         # one real poll (needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID)
 ```
 
-## Workday boards
+Without Telegram secrets, `--check` prints its messages instead of sending them. `--audit` prints these sections:
+- **0. Workday filters:** per board, the filters and what they skip.
+- **1. Title gate:** what each title rule rejects.
+- **2. Location:** the location verdicts, including rejected locations that mention Canada.
+- **3. Rejected titles:** titles rejected in the GTA or Canada, by reason.
+- **4. Broad matches:** matches only through "engineering" or "development".
+- **5. Tier mix:** the 30-day 🔥 / ✅ / 📥 counts.
 
-Workday has no public API, so ATS Radar reads the JSON feed the careers site itself uses, with the same request headers
-the page sends and its own `User-Agent`.
+---
 
-- **Every 30 minutes, not 10:** Workday sits behind Cloudflare, so its boards are spread over the runs (oldest first)
-  and paced together. Bank postings stay open for weeks, so the wait costs little.
-- **Filtered at the source, loosely:** each board is fetched for Canada (or its Canadian locations) and for every job
-  family except clearly non-technical ones (sales, branch, claims, HR, legal, finance…), because banks file some
-  engineers under business lines ("TD Asset Management"). A bank with 2,000 postings costs a few pages. The filters
-  are worked out once a day per board. `python3 poller.py --audit` (section 0) lists the skipped families and any
-  engineering titles found in them; offices named by building ("16 YORK ST:TORONTO") still count as the city.
-- **"2 Locations":** the listing shows only the first; when that one doesn't match, the job page is read for the rest.
-- **If Workday refuses (HTTP 429):** from GitHub's servers about one request in five is refused at random; each is
-  retried after a pause. If Workday keeps refusing, the run stops asking it; after three runs with no answer at all
-  you get one message (and another when it answers again).
-- **Apply:** Workday applications need an account with each employer; your autofill extension can fill the forms.
+## Reliability, limits and cost
+
+- **Nothing fails silently.**
+  - A changed API shape is an error, never "no jobs".
+  - A board that fails three polls in a row alerts you.
+  - A board that suddenly lists nothing warns you.
+  - If the 📡 check-in stops, polling has stopped.
+- **Alerts are never repeated.**
+  - A job is recorded as seen only after Telegram accepts its alert, so a failed send is retried next run.
+  - 📥 jobs are recorded at once and held in `state.json` until a check-in delivers them: the newest 150 are kept,
+    and closed roles are dropped.
+- **Polite polling.**
+  - At least 0.5 s between requests to one host (1.5 s across all of Workday), a 12 s timeout, and our own
+    `User-Agent`.
+  - Each poll is capped: 150 s per job-board system, 75 s for Workday, 120 s for follow-up lookups. A poll takes
+    about 1–3 minutes against a 10-minute limit.
+- **Cost: free, because the repo is public.**
+  - GitHub Actions minutes are free and unlimited for public repositories on standard runners.
+  - **Don't make the repo private.** Private repos get 2,000 minutes a month; ATS Radar would use about 8,000.
+  - cron-job.org and Telegram are free.
+- **GitHub outages.** Polls are started by cron-job.org calling GitHub directly, so they usually keep running even
+  when GitHub's pull-request webhooks are delayed. Check [githubstatus.com](https://www.githubstatus.com) if
+  something looks stuck.
+- **Public repo, no personal data.** `targets.json` holds companies and words, never a name or a résumé. Commits use
+  the GitHub noreply address, and secrets live only in Actions secrets.
+
+---
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| No 📡 check-in today | Polling stopped: the scheduler token expired, cron-job.org failed, or GitHub had an outage | Check cron-job.org's history (expect 204), renew the token, check githubstatus.com |
+| ⚠️ *targets.json validation failed* | A real config problem: invalid JSON, a wrong slug (404), an unknown host | Fix the line it names and push again |
+| ℹ️ *Not checked this time* | A board timed out or Workday refused it during the check | Nothing; the poller keeps trying |
+| ⚠️ *X failed 3 runs in a row* | The board is down or moved | A 404 means it moved: find the new careers URL and update the slug |
+| ⚠️ *returned 0 jobs* | The company changed its careers site | Find the new board and update the slug |
+| Apply opens inside Telegram | Telegram's in-app browser | Telegram → Settings: open links in Safari |
+| A role you expected never arrived | It was filtered | `python3 poller.py --audit` shows which rule rejected it; loosen that list and add a corpus example |
+| Too many alerts | Volume | Raise `hot_score`, add penalties, or lower `max_per_run` |
+
+---
 
 ## Develop
 
 ```bash
 python3 -m unittest discover -v    # no network, no secrets
 python3 poller.py --check          # validate targets.json against the live boards
+python3 docs/make_screenshots.py   # re-render the README screenshots (needs Chrome)
 ```
 
-`fixtures/` holds trimmed real API responses; the per-board tests use them to prove that a changed API shape is
-reported as a failure, never mistaken for "no new jobs". `fixtures/title_corpus.json` and `location_corpus.json` list
-real and future-employer titles and locations with the decision each must get; add an entry whenever you change a
-word list, so the tests catch over-filtering.
-
-`state.json` records the ids already seen per board and is committed by the workflow. Delete a board's entry to
-re-seed it, or the whole file to start over.
+- **`poller.py`:** everything, standard library only (Python 3.11+). `test_poller.py`: the tests.
+- **`fixtures/`:** trimmed real API responses for each job board. The contract tests use them to prove that a changed
+  API shape is reported as a failure, never mistaken for "no new jobs".
+- **`fixtures/title_corpus.json` and `location_corpus.json`:** real and future-employer titles and locations, each
+  with the decision it must get. They are the guard against over-filtering.
+- **`state.json`:** the ids already seen per board, committed by the workflow. Delete a board's entry to re-seed it,
+  or the whole file to start over.
+- **Workflows:**
+  - `poll.yml` runs only on `workflow_dispatch`;
+  - `validate.yml` runs on pushes to `main` that touch `targets.json`, or by hand;
+  - `test.yml` runs the tests on pull requests.
+- **`CLAUDE.md`:** the project's rules for coding agents. Changes go in one PR with tests, then `/simplify` and
+  `/code-review`. **This README is updated in the same PR** whenever behaviour, messages, boards or settings change,
+  and the screenshots are re-rendered when a message changes.

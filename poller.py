@@ -1321,7 +1321,9 @@ def format_age(posted_at, now, day_only=False):
 
 def short_age(posted_at, now, day_only=False):
     age = _age(posted_at, now, day_only)
-    return "?" if age is None else f"{age[0]}{age[1]}"
+    if age is None:
+        return "?"
+    return "today" if day_only and age[0] == 0 else f"{age[0]}{age[1]}"
 
 
 def is_http_url(url):
@@ -1524,6 +1526,19 @@ def boards_to_fetch(cfg, state, now):
     return [c for c in cfg.companies if c["ats"] != "workday"] + due
 
 
+def failed_text(name, key, error):
+    hint = " — board moved? check the ATS and slug" if error.status == 404 else ""
+    return f"⚠️ <b>{esc(name)}</b> ({esc(key)}) failed {FAIL_ALERT_AT} runs in a row: {esc(error)}{hint}"
+
+
+def recovered_text(name, key):
+    return f"✅ <b>{esc(name)}</b> ({esc(key)}) is reachable again"
+
+
+def empty_text(name, key):
+    return f"⚠️ Health Check: <b>{esc(name)}</b> ({esc(key)}) returned 0 jobs"
+
+
 def track_workday_limit(state, notifier, refused, answered):
     """Count runs in a row in which Workday refused (429) and answered nothing; say so after a few, and on recovery.
 
@@ -1555,7 +1570,7 @@ def poll_once(cfg, state, notifier, now):
     seeded, new_jobs = [], []  # [(company, board, jobs)] boards seen for the first time; [(job, board)] the rest
     refused = answered = False  # Workday this run: an HTTP 429 / a board that answered
     for company in cfg.companies:
-        key, name = board_key(company), esc(company["name"])
+        key, name = board_key(company), company["name"]
         board = boards.setdefault(key, new_board())
         if key not in results:
             continue  # a Workday board that is not due (or did not fit in this run): nothing about it changes
@@ -1576,11 +1591,10 @@ def poll_once(cfg, state, notifier, now):
             board["last_error"] = str(outcome)
             print(f"{key}: {outcome} (failure {board['fails']})")
             if board["fails"] == FAIL_ALERT_AT:
-                hint = " — board moved? check the ATS and slug" if outcome.status == 404 else ""
-                notifier.send(f"⚠️ <b>{name}</b> ({esc(key)}) failed {FAIL_ALERT_AT} runs in a row: {esc(outcome)}{hint}")
+                notifier.send(failed_text(name, key, outcome))
             continue
         if board["fails"] >= FAIL_ALERT_AT:
-            notifier.send(f"✅ <b>{name}</b> ({esc(key)}) is reachable again")
+            notifier.send(recovered_text(name, key))
         board["fails"], board["last_error"] = 0, None
         if board["seeded"] is None:  # first sight of this board: alert on nothing; the digest remembers it
             seeded.append((company, board, outcome))
@@ -1588,7 +1602,7 @@ def poll_once(cfg, state, notifier, now):
         if outcome.listed == 0:
             if board["jobs"] and not board["empty_warned"]:
                 board["empty_warned"] = True
-                notifier.send(f"⚠️ Health Check: <b>{name}</b> ({esc(key)}) returned 0 jobs")
+                notifier.send(empty_text(name, key))
             continue
         board["empty_warned"] = False
         ids = {job.id for job in outcome}
