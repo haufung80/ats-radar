@@ -71,8 +71,8 @@ Prefer loose: when unsure, use a penalty rather than `never`, so a role lands in
   `digest_days` sets how far back a new board's first digest looks, `checkin_hour` is the daily check-in hour.
 
 Every push that touches `targets.json` runs a validation and reports on Telegram: board health, config warnings,
-**how the change altered the matches** ("+N now match / -M no longer match", with links), and any known title or
-location in the corpus that is now decided differently.
+**how the change altered the matches** ("+N now match / -M no longer match", with links), which boards were added or
+removed, and any known title or location in the corpus that is now decided differently.
 
 To see the whole funnel (what each rule rejects, and the 30-day tier mix):
 

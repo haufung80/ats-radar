@@ -113,7 +113,7 @@ REMOTE = word_regex(REMOTE_WORDS)
 WORKPLACE = word_regex(WORKPLACE_WORDS)
 HOME = word_regex(HOME_REGIONS)
 WIDE = word_regex(WIDE_REGIONS)
-PROVINCE = re.compile(r"(?<![\w-])ON(?![\w-])")  # Ontario's code; case-sensitive so the word "on" never counts
+HOME_CODE = re.compile(r"(?<![\w-])(ON|CAN)(?![\w-])")  # Ontario / Canada codes; case-sensitive: "on", "can" never count
 NEUTRAL = word_regex((*WORKPLACE_WORDS, *HOME_REGIONS, *WIDE_REGIONS, *US_WORDS))
 ELEMENT_SPLIT = re.compile(r"\s*[|;/&]\s*|\s+(?:and|or)\s+")  # case-sensitive: "Remote - OR" is Oregon
 
@@ -649,11 +649,11 @@ def _label(text):
 
 def _only_region_words(text):
     """Nothing but workplace, region and country words ("Canada (Hybrid)", "US, Canada", "Remote - ON")."""
-    return not LETTER.search(NEUTRAL.sub("", PROVINCE.sub("", text)))
+    return not LETTER.search(NEUTRAL.sub("", HOME_CODE.sub("", text)))
 
 
 def _in_home(text):
-    return bool(HOME.search(text) or PROVINCE.search(text))
+    return bool(HOME.search(text) or HOME_CODE.search(text))
 
 
 def judge_element(cfg, element):
@@ -664,7 +664,7 @@ def judge_element(cfg, element):
         return Where("place", _label(place.group(0)))
     remote = REMOTE.search(element)
     if _in_home(element) and (remote or _only_region_words(element)):
-        region = "Canada" if re.search("canada", element, re.I) else "Ontario"
+        region = "Canada" if re.search("canada", element, re.I) or "CAN" in HOME_CODE.findall(element) else "Ontario"
         return Where("home", f"Remote · {region}" if remote else region)
     wide = WIDE.search(element)
     if wide and remote:
@@ -1244,6 +1244,19 @@ def corpus_problems(cfg, directory=FIXTURES):
     return problems
 
 
+def board_changes(previous, current):
+    """Lines naming the boards added and removed since the previous targets.json."""
+    lines = []
+    for mark, these, others, note in (("➕", current, previous, " Their first poll sends a 👀 digest."),
+                                      ("➖", previous, current, "")):
+        keys = {board_key(c) for c in others}
+        names = [c["name"] for c in these if board_key(c) not in keys]
+        if names:
+            lines.append(f"{mark} {plural(len(names), 'board')} {'added' if mark == '➕' else 'removed'}: "
+                         f"{esc(', '.join(names))}.{note}")
+    return lines
+
+
 def compare_report(cfg, previous_path, jobs, offices, now):
     """Lines saying how the matches differ from the previous targets.json (the file before this push)."""
     try:
@@ -1260,6 +1273,7 @@ def compare_report(cfg, previous_path, jobs, offices, now):
         return [header, *job_lines(recent, now, DIGEST_MAX)]
     if validate_config(raw):
         return ["ℹ️ No comparison: the previous targets.json was not valid."]
+    board_lines = board_changes(raw["companies"], cfg.companies)
     before, _ = select_matches(build_config(raw), jobs, offices)
     before_where = {job: job.where for job in before}
     after, _ = select_matches(cfg, jobs, offices)  # second, so each job keeps the new config's location verdict
@@ -1269,8 +1283,9 @@ def compare_report(cfg, previous_path, jobs, offices, now):
     for job in removed:
         job.where = before_where[job]  # show where it matched before
     if not added and not removed:
-        return ["🔁 Compared with the previous targets.json: the same roles match."]
-    lines = [f"🔁 Compared with the previous targets.json: +{len(added)} now match, -{len(removed)} no longer match."]
+        return ["🔁 Compared with the previous targets.json: the rules match the same roles.", *board_lines]
+    lines = [f"🔁 Compared with the previous targets.json: +{len(added)} now match, -{len(removed)} no longer match.",
+             *board_lines]
     for heading, items in (("Now matching", added), ("No longer matching", removed)):
         if items:
             lines += [f"{heading}, newest first:", *job_lines(newest_first(items), now, 10)]
