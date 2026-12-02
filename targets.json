@@ -3,7 +3,7 @@
     "role": ["engineer", "engineers", "engineering", "developer", "developers", "development", "programmer", "architect", "sre", "devops", "swe", "sde", "sdet", "technical staff", "technologist", "tech lead", "technical lead", "technology lead", "technology analyst"],
     "never": ["intern", "interns", "internship", "internships", "co op", "coop", "new grad", "new grads", "new graduate", "graduate", "early career", "early careers", "entry level", "apprentice", "apprenticeship", "business development", "sales development", "partner development", "account development", "corporate development", "development representative", "recruiter", "executive assistant", "coordinator", "learning and development", "learning & development", "organizational development"],
     "junior": ["junior", "jr", "i"],
-    "senior": ["senior", "sr", "staff", "principal", "lead", "distinguished"],
+    "senior": ["senior", "sr", "staff", "principal", "lead", "distinguished", "ii", "iii"],
     "places": ["toronto", "gta", "greater toronto", "mississauga", "markham", "vaughan", "brampton", "etobicoke", "scarborough", "north york"],
     "places_in_ontario": ["oakville", "burlington", "milton", "aurora", "concord", "woodbridge", "newmarket", "richmond hill", "pickering", "ajax", "whitby", "oshawa", "thornhill"]
   },

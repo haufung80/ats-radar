@@ -338,5 +338,10 @@
  {"title": "Product Designer, Treasury", "expect": "no role word"},
  {"title": "Account Executive", "expect": "no role word"},
  {"title": "Staff Product Manager, Infrastructure", "expect": "no role word"},
- {"title": "Indirect Tax Systems Specialist", "expect": "no role word"}
+ {"title": "Indirect Tax Systems Specialist", "expect": "no role word"},
+ {"title": "Software Engineer I / II", "expect": "match", "penalized": true},
+ {"title": "Software Developer I-II, Payments", "expect": "match", "penalized": true},
+ {"title": "Backend Developer (I or II)", "expect": "match", "penalized": true},
+ {"title": "Software Engineer I, II or III", "expect": "match", "penalized": true},
+ {"title": "Software Engineer I - Platform", "expect": "junior"}
 ]

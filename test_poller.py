@@ -277,6 +277,7 @@ class ParsingTests(PollerTestCase):
         self.assertEqual(poller.judge_location(cfg, jobs[0].location).label, "Toronto")
         self.assertEqual(jobs[1].location, "North America, United States (Remote)")
         self.assertEqual(poller.judge_location(cfg, jobs[1].location).kind, "wide")
+        self.assertEqual(jobs[2].location, "Remote, United States")  # not "Remote, United States (Remote)"
         self.assertIsNone(poller.judge_location(cfg, jobs[2].location))  # remote, but in the US
         self.assertEqual(jobs[0].apply_url, "https://jobs.ashbyhq.com/initech/a1/application")
         self.assertEqual(jobs[1].description, "Java role")
@@ -785,7 +786,8 @@ class CheckTests(PollerTestCase):
         broken["filters"]["role"] = "engineer"
         broken["scoring"]["skills"] = {"java": "two"}
         broken["alerts"]["max_per_run"] = 0
-        self.assertEqual(len(poller.validate_config(broken)), 3)
+        broken["filters"]["never"] = ["intern", "-"]  # a lone hyphen would match every hyphenated title
+        self.assertEqual(len(poller.validate_config(broken)), 4)
 
     def test_success_reports_counts_and_sends_a_sample_alert(self):
         self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend"), gh_job(2, "Account Executive")]}
@@ -826,6 +828,14 @@ class CheckTests(PollerTestCase):
         self.assertIn("+1 now match, -0 no longer match", comparison)
         self.assertIn("Senior Backend Developer", comparison)
         self.assertNotIn("Senior Software Engineer, Backend", comparison)
+
+    def test_compare_shows_where_a_removed_role_matched_before(self):
+        previous = self.write_previous(filters={**BASE_CONFIG["filters"], "places": ["toronto", "vaughan"]})
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend", location="Vaughan, ON")]}
+        self.assertEqual(self.check(previous=previous), 0)
+        comparison = self.texts()[1]
+        self.assertIn("+0 now match, -1 no longer match", comparison)
+        self.assertIn("Senior Software Engineer, Backend</a> · Acme · Vaughan ·", comparison)
 
     def test_compare_with_the_old_layout_lists_every_recent_match_once(self):
         previous = self.write_previous(filters={"role": ["engineer"], "exclude": ["sales"]})

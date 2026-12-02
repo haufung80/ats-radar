@@ -153,7 +153,7 @@ def _is_int(value):
 
 
 def _word_list(value):
-    return isinstance(value, list) and all(isinstance(w, str) and w.strip() for w in value)
+    return isinstance(value, list) and all(isinstance(w, str) and re.search(r"[^\W_]", w) for w in value)
 
 
 def validate_config(raw):
@@ -175,7 +175,7 @@ def validate_config(raw):
                         'words for weaker fits go in scoring.penalties (for example "-3": ["frontend"])')
     for key in FILTER_KEYS:
         if not _word_list(filters.get(key)):
-            problems.append(f"filters.{key} must be a list of non-empty strings")
+            problems.append(f"filters.{key} must be a list of words (each with a letter or digit)")
     scoring = section("scoring")
     skills = scoring.get("skills")
     if not isinstance(skills, dict) or not all(k.strip() and _is_int(v) for k, v in skills.items()):
@@ -394,7 +394,7 @@ def location_element(name, country="", remote=False):
     """
     name, country = clean(name), clean(country)
     text = name if not country or country.lower() in name.lower() else ", ".join(filter(None, (name, country)))
-    if remote:
+    if remote and not REMOTE.search(text):
         return f"{text} (Remote)" if text else "Remote"
     return text
 
@@ -1261,10 +1261,13 @@ def compare_report(cfg, previous_path, jobs, offices, now):
     if validate_config(raw):
         return ["ℹ️ No comparison: the previous targets.json was not valid."]
     before, _ = select_matches(build_config(raw), jobs, offices)
+    before_where = {job: job.where for job in before}
     after, _ = select_matches(cfg, jobs, offices)  # second, so each job keeps the new config's location verdict
-    before_set, after_set = set(before), set(after)
-    added = [job for job in after if job not in before_set]
+    after_set = set(after)
+    added = [job for job in after if job not in before_where]
     removed = [job for job in before if job not in after_set]
+    for job in removed:
+        job.where = before_where[job]  # show where it matched before
     if not added and not removed:
         return ["🔁 Compared with the previous targets.json: the same roles match."]
     lines = [f"🔁 Compared with the previous targets.json: +{len(added)} now match, -{len(removed)} no longer match."]
