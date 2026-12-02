@@ -348,6 +348,6 @@
  {"title": "Software Engineer, Talent Development Platform", "expect": "match", "penalized": true},
  {"title": "Lead, Software Development, DevOps", "expect": "match", "penalized": false},
  {"title": "Manager I, Engineering - Language Platform", "expect": "match", "penalized": true},
- {"title": "Engineering Manager I, Commercial Audit", "expect": "match", "penalized": true},
+ {"title": "Junior Engineering Manager", "expect": "match", "penalized": true},
  {"title": "Technical Account Manager I", "expect": "no role word"}
 ]
