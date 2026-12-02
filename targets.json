@@ -142,6 +142,8 @@
     {"name": "PayPal", "ats": "workday", "slug": "paypal.wd1/jobs"},
     {"name": "Thomson Reuters", "ats": "workday", "slug": "thomsonreuters.wd5/External_Career_Site"},
     {"name": "NVIDIA", "ats": "workday", "slug": "nvidia.wd5/NVIDIAExternalCareerSite"},
-    {"name": "Workday", "ats": "workday", "slug": "workday.wd5/Workday"}
+    {"name": "Workday", "ats": "workday", "slug": "workday.wd5/Workday"},
+    {"name": "Equinix", "ats": "workday", "slug": "equinix.wd1/External"},
+    {"name": "Morningstar", "ats": "workday", "slug": "morningstar.wd5/Morningstar"}
   ]
 }

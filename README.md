@@ -2,7 +2,7 @@
 
 Get a Telegram alert within minutes of a matching job going live, then apply from your phone.
 
-ATS Radar watches the public job boards of **117 companies**: banks, capital-markets firms, insurers, payment
+ATS Radar watches the public job boards of **119 companies**: banks, capital-markets firms, insurers, payment
 networks, fintech, crypto and big tech. It sends you every new engineering role in the **Greater Toronto Area** or
 **open to Canada**, scored against your skills, so the best fits ring and the rest wait quietly.
 
@@ -297,20 +297,20 @@ Identical postings (same company, title and description, e.g. one requisition po
 
 ## Companies watched
 
-**117 boards:** 58 Greenhouse, 32 Workday, 23 Ashby and 4 Lever. ★ marks a priority company (+2 fit); (W) marks a
+**119 boards:** 58 Greenhouse, 34 Workday, 23 Ashby and 4 Lever. ★ marks a priority company (+2 fit); (W) marks a
 Workday board. `targets.json` is the source of truth; this table is updated with it.
 
 | Sector | Companies |
 |---|---|
 | **Banks** (6) | ★ TD (W), ★ RBC (W), ★ BMO (W), ★ CIBC (W), ★ Capital One (W), Citi (W) |
-| **Capital markets, exchanges and pensions** (12) | ★ Questrade, ★ TMX Group (W), Nasdaq (W), CPP Investments (W), Ontario Teachers' (W), HOOPP (W), OMERS (W), State Street (W), Northern Trust (W), Broadridge (W), Fidelity Canada (W), Synechron (W) |
+| **Capital markets, exchanges and pensions** (13) | ★ Questrade, ★ TMX Group (W), Nasdaq (W), CPP Investments (W), Ontario Teachers' (W), HOOPP (W), OMERS (W), State Street (W), Northern Trust (W), Broadridge (W), Fidelity Canada (W), Synechron (W), Morningstar (W) |
 | **Trading firms** (9) | Jane Street, Hudson River Trading, Jump Trading, Optiver, IMC Trading, DRW, Tower Research Capital, Five Rings, Virtu Financial |
 | **Insurers** (4) | Manulife (W), Sun Life (W), Intact (W), Aviva (W) |
 | **Payment networks and processors** (13) | ★ Interac (W), ★ Moneris (W), Mastercard (W), Visa (W), Global Payments (W), FIS (W), Fiserv (W), PayPal (W), ★ Stripe, Adyen, ★ Block, Airwallex, Toast |
 | **Fintech** (19) | ★ Affirm, ★ Brex, ★ Mercury, ★ Ramp, ★ Wealthsimple, ★ Float, ★ Neo Financial, ★ KOHO, ★ Wave, ★ Carta, ★ Upgrade, Chime, SoFi, Monzo, Plaid, Lightspeed, Trulioo, Super.com, Hopper |
 | **Crypto** (9) | ★ Coinbase, ★ Robinhood, ★ Kraken, ★ BitGo, ★ Ripple, Consensys, Gemini, Fireblocks, Phantom |
 | **Security and identity** (2) | ★ Okta, ★ 1Password |
-| **Infrastructure, developer tools and data** (23) | ★ Elastic, Cloudflare, Tailscale, GitLab, Databricks, Snowflake, Sentry, Temporal, Linear, MongoDB, Grafana Labs, Fivetran, PagerDuty, Twilio, Datadog, Figma, Notion, Mozilla, Ashby, Klaviyo, Workday (W), Thomson Reuters (W), NVIDIA (W) |
+| **Infrastructure, developer tools and data** (24) | ★ Elastic, Cloudflare, Tailscale, GitLab, Databricks, Snowflake, Sentry, Temporal, Linear, MongoDB, Grafana Labs, Fivetran, PagerDuty, Twilio, Datadog, Figma, Notion, Mozilla, Ashby, Klaviyo, Workday (W), Thomson Reuters (W), NVIDIA (W), Equinix (W) |
 | **AI** (3) | Anthropic, OpenAI, Cohere |
 | **Consumer and other tech** (17) | Instacart, Dropbox, DoorDash, Pinterest, Reddit, Lyft, Spotify, Airbnb, Faire, Samsara, Geotab, Jobber, StackAdapt, PointClickCare, Hootsuite, Gusto, Achievers |
 
