@@ -569,7 +569,7 @@ def _parse_workday(company, postings, now):
     host, _, site = workday_parts(company["slug"])
     base, _ = workday_api(company["slug"])
     placeholders = [p for p in postings if not p.get("externalPath")]
-    if placeholders and len(placeholders) * 2 >= len(postings):
+    if len(placeholders) >= 3 and len(placeholders) * 2 > len(postings):
         raise FetchError(f"unexpected payload: {len(placeholders)} of {len(postings)} Workday postings have no externalPath")
     jobs = []
     for p in postings:
@@ -818,9 +818,15 @@ def workday_listing(url, headers, applied, max_pages=WORKDAY_MAX_PAGES, cap=None
         fresh = [p for p in batch if not p.get("externalPath") or p["externalPath"] not in paths]
         paths.update(p.get("externalPath") for p in fresh)
         postings += fresh
-        if len(batch) < WORKDAY_PAGE or len(postings) >= total or not fresh:
+        if len(batch) < WORKDAY_PAGE or len(postings) >= total or not any(p.get("externalPath") for p in fresh):
             break
     return postings, total, facets
+
+
+def complete_workday(postings, total):
+    """A listing that came back short of its total is an error, never a partial board."""
+    if len(postings) < total - max(2, total // 20):
+        raise FetchError(f"unexpected payload: Workday listed {len(postings)} of {total} postings")
 
 
 def fetch_workday(company, cfg=None, now=None, plans=None, known=None):
@@ -834,9 +840,11 @@ def fetch_workday(company, cfg=None, now=None, plans=None, known=None):
     if known is not None:
         try:
             listing = workday_listing(url, headers, known, cap=WORKDAY_MAX_POSTINGS)
+            complete_workday(*listing[:2])
         except FetchError as e:
-            if e.status != 400:
-                raise  # a 400 means the cached facet ids went stale: read the facets again
+            if e.status == 429:
+                raise
+            listing = None  # the cached facet ids went stale (refused, or ignored): read the facets again
     if listing is None:
         first = get_json(url, workday_query({}, limit=1), headers)
         if not isinstance(first, dict) or not isinstance(first.get("facets"), list) or not _is_int(first.get("total")):
@@ -847,10 +855,9 @@ def fetch_workday(company, cfg=None, now=None, plans=None, known=None):
         if plans is not None:
             plans[board_key(company)] = plan
     postings, total, facets = listing
+    complete_workday(postings, total)
     if listed is None:  # with cached filters: page 1's facet counts are 0 only when the whole board is empty
         listed = total or sum(v.count for v in facet_values(facets))
-    if len(postings) < total - max(2, total // 20):
-        raise FetchError(f"unexpected payload: Workday listed {len(postings)} of {total} postings")
     return Board(_parse_workday(company, postings, now or datetime.now(timezone.utc)), listed)
 
 
@@ -1528,8 +1535,9 @@ def poll_once(cfg, state, notifier, now):
     for key in [k for k in boards if k not in wanted]:
         del boards[key]  # removed from targets.json; re-adding it later re-seeds it
 
+    places = f"{cfg.places.pattern}|{cfg.places_in_ontario.pattern}"  # the Workday filters depend on them too
     plans, known = {}, {key: b["workday_plan"]["applied"] for key, b in boards.items()
-                        if (b.get("workday_plan") or {}).get("day") == today}  # Workday filters, re-read daily
+                        if (b.get("workday_plan") or {}).get("for") == [today, places]}  # re-read daily, or on an edit
     results = fetch_boards(boards_to_fetch(cfg, state, now), cfg, now, plans, polling=True, known=known)
     seeded, new_jobs = [], []  # [(company, board, jobs)] boards seen for the first time; [(job, board)] the rest
     refused = answered = False  # Workday this run: an HTTP 429 / a board that answered
@@ -1540,7 +1548,7 @@ def poll_once(cfg, state, notifier, now):
             continue  # a Workday board that is not due (or did not fit in this run): nothing about it changes
         outcome = results[key]
         if key in plans:
-            board["workday_plan"] = {"applied": plans[key].applied, "day": today}
+            board["workday_plan"] = {"applied": plans[key].applied, "for": [today, places]}
         if company["ats"] == "workday":
             board["fetched"] = now.isoformat(timespec="minutes")
             if isinstance(outcome, FetchError) and outcome.status == 429:
@@ -1825,8 +1833,8 @@ def run_check(config_path, notifier, now=None, previous=None, corpus_dir=None):
     if refused or unchecked:
         names = refused + unchecked
         print(f"Workday boards not checked this time: {', '.join(names)}")
-        notes.append(f"ℹ️ Workday did not answer for {plural(len(names), 'board')} this time (HTTP 429): "
-                     f"{esc(', '.join(names))}. Not a config problem: the poller keeps trying them.")
+        notes.append(f"ℹ️ Not checked this time ({plural(len(names), 'Workday board')}: refused with HTTP 429, or out "
+                     f"of time): {esc(', '.join(names))}. Not a config problem: the poller keeps trying them.")
     notes += workday_notes(cfg, plans)
     notes += [f"⚠️ {esc(w)}" for w in cfg.warnings]
     problems = corpus_problems(cfg, corpus_dir) if corpus_dir else []

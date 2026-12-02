@@ -1524,8 +1524,9 @@ class WorkdayParsingTests(unittest.TestCase):
         postings = fixture("workday_jobs.json")["jobPostings"]
         jobs = poller._parse_workday(WD, [*postings, {"bulletFields": ["R_1491204"]}], NOW)  # seen on TD's board
         self.assertEqual(len(jobs), len(postings))
+        self.assertEqual(len(poller._parse_workday(WD, [{"bulletFields": ["R1"]}], NOW)), 0)  # a tiny board: skipped
         with self.assertRaisesRegex(poller.FetchError, "have no externalPath"):
-            poller._parse_workday(WD, [postings[0], {"bulletFields": ["R1"]}, {"bulletFields": ["R2"]}], NOW)
+            poller._parse_workday(WD, [postings[0], *({"bulletFields": [f"R{i}"]} for i in range(3))], NOW)
 
     def test_a_multi_location_posting_keeps_the_first_location_from_its_path(self):
         job = self.jobs[1]  # "Senior Quality Engineer", "2 Locations", path /job/Waterloo-Ontario/...
@@ -1585,12 +1586,32 @@ class WorkdayFetchTests(PollerTestCase):
         discoveries = lambda: sum(1 for url, body, _ in self.web.requests if url == WD_LIST and body["limit"] == 1)
         self.poll()
         plan = self.board("workday/manulife.wd3/MFCJH_Jobs")["workday_plan"]
-        self.assertEqual(plan["day"], "2026-12-01")
+        self.assertEqual(plan["for"][0], "2026-12-01")
         self.assertIn([poller.CANADA_ID], plan["applied"].values())
         self.poll(NOW + timedelta(hours=1))
         self.assertEqual(discoveries(), 1)  # the cached filters saved the request for the facets
         self.poll(NOW + timedelta(days=1))
         self.assertEqual(discoveries(), 2)  # a new day: read them again
+
+    def test_cached_filters_that_no_longer_filter_are_read_again(self):
+        self.web.routes[WD_LIST] = wd_listing(self.postings[:3])
+        self.poll()
+        state = self.state()
+        state["boards"]["workday/manulife.wd3/MFCJH_Jobs"]["workday_plan"]["applied"] = {"gone": ["x"]}
+        self.state_path.write_text(json.dumps(state), encoding="utf-8")
+        fresh = wd_listing(self.postings[:3])
+        self.web.routes[WD_LIST] = lambda body: (wd_listing(self.postings, total=900)(body)  # ignored ids: unfiltered
+                                                 if body["appliedFacets"] == {"gone": ["x"]} else fresh(body))
+        self.poll(NOW + timedelta(hours=1))
+        self.assertEqual(self.board("workday/manulife.wd3/MFCJH_Jobs")["fails"], 0)
+
+    def test_editing_places_reads_the_filters_again(self):
+        self.web.routes[WD_LIST] = wd_listing(self.postings[:3])
+        discoveries = lambda: sum(1 for url, body, _ in self.web.requests if url == WD_LIST and body["limit"] == 1)
+        self.poll()
+        self.write_config(companies=[WD], filters={**BASE_CONFIG["filters"], "places": ["toronto", "burlington"]})
+        self.poll(NOW + timedelta(hours=1))
+        self.assertEqual(discoveries(), 2)
 
     def test_stale_cached_filters_are_read_again(self):
         self.web.routes[WD_LIST] = wd_listing(self.postings[:3])
@@ -1753,7 +1774,7 @@ class WorkdayCheckTests(PollerTestCase):
         self.web.routes[WD_LIST] = poller.FetchError("HTTP 429", 429)
         self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 0)
         self.assertTrue(self.texts()[0].startswith("✅ targets.json OK"))
-        self.assertIn("Workday did not answer for 1 board this time (HTTP 429): Manulife", self.texts()[0])
+        self.assertIn("refused with HTTP 429, or out of time): Manulife", self.texts()[0])
 
     def test_workday_boards_past_the_budget_are_reported_not_failed(self):
         self.write_config(companies=[ACME, WD])
@@ -1762,7 +1783,7 @@ class WorkdayCheckTests(PollerTestCase):
         with mock.patch.object(poller, "WORKDAY_CHECK_BUDGET", -1):
             self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 0)
         self.assertNotIn(WD_LIST, self.web.calls)
-        self.assertIn("did not answer for 1 board this time", self.texts()[0])
+        self.assertIn("Not checked this time (1 Workday board", self.texts()[0])
 
     def test_audit_shows_the_workday_filters_and_what_they_leave_out(self):
         self.write_config(companies=[WD])
