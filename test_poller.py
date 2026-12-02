@@ -1344,15 +1344,13 @@ class HttpTests(unittest.TestCase):
 
     def test_which_failures_are_worth_trying_again(self):
         import socket
+        gai = lambda code: urllib.error.URLError(socket.gaierror(code, "dns"))
         cases = {"timeout": (OSError("timed out"), True), "reset": (ConnectionResetError("reset"), True),
-                 "unknown host": (urllib.error.URLError(socket.gaierror(-2, "Name or service not known")), False)}
+                 "no such host": (gai(socket.EAI_NONAME), False), "resolver hiccup": (gai(socket.EAI_AGAIN), True),
+                 "HTTP 503": (self.http_error(503), True), "HTTP 429": (self.http_error(429), True),
+                 "HTTP 404": (self.http_error(404), False)}
         for name, (error, transient) in cases.items():
             with self.subTest(case=name), mock.patch("urllib.request.urlopen", side_effect=error):
-                with self.assertRaises(poller.FetchError) as caught:
-                    REAL_HTTP_JSON(self.URL)
-                self.assertEqual(caught.exception.transient, transient)
-        for code, transient in ((503, True), (404, False), (429, False)):
-            with self.subTest(code=code), mock.patch("urllib.request.urlopen", side_effect=self.http_error(code)):
                 with self.assertRaises(poller.FetchError) as caught:
                     REAL_HTTP_JSON(self.URL)
                 self.assertEqual(caught.exception.transient, transient)
@@ -1800,6 +1798,13 @@ class WorkdayCheckTests(PollerTestCase):
         self.assertEqual(len(calls), 2)
         self.assertNotIn("Not checked", self.texts()[0])
 
+    def test_a_workday_board_that_times_out_is_not_retried_by_the_check(self):
+        self.write_config(companies=[WD])
+        self.web.routes[WD_LIST] = poller.FetchError("TimeoutError: read timed out", transient=True)
+        self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 0)
+        self.assertEqual(self.web.calls.count(WD_LIST), 1)  # get_json and the refusal counter already manage Workday
+        self.assertIn("Not checked this time", self.texts()[0])
+
     def test_a_board_that_keeps_timing_out_is_a_warning_not_a_failure(self):
         down = poller.FetchError("TimeoutError: read timed out", transient=True)
         self.assertEqual(self.check_with(down), 0)
@@ -1807,17 +1812,22 @@ class WorkdayCheckTests(PollerTestCase):
         self.assertIn("Not checked this time (1 board: no answer", self.texts()[0])
         self.assertIn("Globex", self.texts()[0])
 
-    def test_a_wrong_slug_or_unknown_host_still_fails_the_check(self):
-        for error in (poller.FetchError("HTTP 404", 404), poller.FetchError("URLError: unknown host", transient=False)):
-            with self.subTest(error=str(error)):
-                self.tg.sent.clear()
-                self.assertEqual(self.check_with(error), 1)
-                self.assertTrue(self.texts()[0].startswith("⚠️ targets.json validation failed"))
+    def test_a_wrong_slug_still_fails_the_check(self):
+        self.assertEqual(self.check_with(poller.FetchError("HTTP 404", 404)), 1)
+        self.assertTrue(self.texts()[0].startswith("⚠️ targets.json validation failed"))
+
+    def test_a_host_that_ran_out_of_time_is_not_a_config_error(self):
+        self.write_config(companies=[ACME, GLOBEX])
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
+        self.web.routes[LEVER_LIST] = []
+        with mock.patch.object(poller, "FETCH_BUDGET", -1):
+            self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 0)
+        self.assertIn("Not checked this time (2 boards", self.texts()[0])
 
     def test_a_workday_refusal_is_a_warning_not_a_config_error(self):
         self.write_config(companies=[ACME, WD])
         self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
-        self.web.routes[WD_LIST] = poller.FetchError("HTTP 429", 429)
+        self.web.routes[WD_LIST] = poller.FetchError("HTTP 429", 429, transient=True)
         self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 0)
         self.assertTrue(self.texts()[0].startswith("✅ targets.json OK"))
         self.assertIn("Not checked this time (1 board", self.texts()[0])

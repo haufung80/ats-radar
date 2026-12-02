@@ -104,7 +104,7 @@ LINKEDIN_PEOPLE = "https://www.linkedin.com/search/results/people/?keywords={com
 
 
 class FetchError(Exception):
-    """A board could not be read.  `transient`: a timeout, reset or 5xx that may well work on the next try."""
+    """A board could not be read.  `transient`: a timeout, reset, 5xx, 429 or time-out that may well work next time."""
 
     def __init__(self, message, status=None, transient=False):
         super().__init__(message)
@@ -639,14 +639,15 @@ def http_json(url, body=None, headers=None):
                     body = gzip.decompress(body)
             return json.loads(body)
         except urllib.error.HTTPError as e:
-            failure = FetchError(f"HTTP {e.code}", e.code, transient=e.code >= 500)
+            failure = FetchError(f"HTTP {e.code}", e.code, transient=e.code >= 500 or e.code == 429)
             if e.code < 500:
                 raise failure from None
         except ValueError as e:
             raise FetchError(f"bad JSON ({e})") from None
         except (OSError, EOFError, zlib.error, http.client.HTTPException) as e:  # timeouts, resets, bad gzip
-            unknown_host = isinstance(getattr(e, "reason", e), socket.gaierror)  # a typo'd host will not fix itself
-            failure = FetchError(f"{type(e).__name__}: {e}", transient=not unknown_host)
+            reason = getattr(e, "reason", e)  # a typo'd host will not fix itself; a flaky resolver (EAI_AGAIN) will
+            no_such_host = isinstance(reason, socket.gaierror) and reason.errno == socket.EAI_NONAME
+            failure = FetchError(f"{type(e).__name__}: {e}", transient=not no_such_host)
         if attempt == 1:
             time.sleep(2)
     raise failure
@@ -682,7 +683,7 @@ def get_json(url, body=None, headers=None):
     key, gap = pace(url)
     workday = key == WORKDAY_DOMAIN
     if workday and refusing():
-        raise FetchError("skipped: Workday is refusing requests (HTTP 429)", 429)
+        raise FetchError("skipped: Workday is refusing requests (HTTP 429)", 429, transient=True)
     waits = WORKDAY_RETRY_WAITS if workday else ()
     for attempt in range(len(waits) + 1):
         with _host_lock:
@@ -880,12 +881,14 @@ def fetch_board(company, cfg=None, now=None, plans=None, known=None):
     return jobs
 
 
-def fetch_boards(companies, cfg=None, now=None, plans=None, polling=False, known=None):
+def fetch_boards(companies, cfg=None, now=None, plans=None, polling=False, known=None, retry=False):
     """Fetch every board; the ATS hosts run in parallel, each one sequentially.
 
     Returns {board_key: Board | FetchError} so one broken board never aborts the run.  A Workday board that does
     not fit in the time budget (WORKDAY_RUN_BUDGET when `polling`), or comes after Workday stopped answering, is
-    left out of the result: callers pass the oldest first, and the next run takes it first.
+    left out of the result: callers pass the oldest first, and the next run takes it first.  With `retry`, a board
+    that timed out or got a 5xx is tried once more while its host still has time (never a Workday board: its
+    requests are retried already, and its refusals are counted across boards).
     """
     _refused["count"] = 0  # a new run: Workday gets a fresh chance
     by_ats = {}
@@ -901,12 +904,17 @@ def fetch_boards(companies, cfg=None, now=None, plans=None, polling=False, known
             if workday and (late or refusing()):
                 continue  # left out: not fetched this run
             if late:
-                results[key] = FetchError("skipped: host too slow this run")
+                results[key] = FetchError("skipped: host too slow this run", transient=True)
                 continue
             try:
                 results[key] = fetch_board(company, cfg, now, plans, known)
             except FetchError as e:
                 results[key] = e
+                if retry and e.transient and e.status != 429 and not workday and time.monotonic() - started <= budget:
+                    try:
+                        results[key] = fetch_board(company, cfg, now, plans, known)
+                    except FetchError as again:
+                        results[key] = again
             except Exception as e:  # noqa: BLE001 - a bug in one parser must not stop the other boards
                 results[key] = FetchError(f"{type(e).__name__}: {e}")
         return results
@@ -1817,11 +1825,9 @@ def run_check(config_path, notifier, now=None, previous=None, corpus_dir=None):
         notifier.send("⚠️ targets.json validation failed:\n" + bullets(e.problems))
         return 1
     plans = {}
-    results = fetch_boards(cfg.companies, cfg, now, plans)
-    timed_out = [c for c in cfg.companies if getattr(results.get(board_key(c)), "transient", False)]
-    results.update(fetch_boards(timed_out, cfg, now, plans))  # a timeout or 5xx gets one more try
+    results = fetch_boards(cfg.companies, cfg, now, plans, retry=True)
     # a board that did not answer (timeout, 5xx, 429) or was left out for time says nothing about targets.json
-    silent = lambda r: r is None or (isinstance(r, FetchError) and (r.transient or r.status == 429))
+    silent = lambda r: r is None or (isinstance(r, FetchError) and r.transient)
     outcomes = [(company, results.get(board_key(company))) for company in cfg.companies]
     unchecked = [c["name"] for c, r in outcomes if silent(r)]
     errors = [f"{c['name']} ({board_key(c)}): {r}" for c, r in outcomes if isinstance(r, FetchError) and not silent(r)]
