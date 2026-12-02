@@ -90,6 +90,7 @@
     "febe5d7f-25c9-4d77-a184-0f99e748fe7f": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "ashby/cohere": {
@@ -217,6 +218,7 @@
     "fee0951d-8f8a-41ad-a7d5-4b0083bbe777": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "ashby/float": {
@@ -243,6 +245,7 @@
     "fb8e1bd3-b03b-4317-a53f-fcd66e76c013": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "ashby/jobber": {
@@ -285,6 +288,7 @@
     "fe4b3430-46c1-4d8f-9523-b4b7f0fdc8a3": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "ashby/koho": {
@@ -301,6 +305,7 @@
     "c92880e5-aad9-4fe1-8eb8-ba2785061246": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "ashby/lightspeedhq": {
@@ -442,6 +447,7 @@
     "fcc43905-d3b0-4abf-9d6b-edd9b193e8bd": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "ashby/linear": {
@@ -481,6 +487,7 @@
     "fd11f7df-e689-466b-ba02-4634075b3db8": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "ashby/neofinancial": {
@@ -546,6 +553,7 @@
     "fedd2bd7-b567-4a69-b887-ee05cebce11b": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "ashby/ramp": {
@@ -735,6 +743,7 @@
     "fe280d10-4258-420a-b0bb-0dc9021bd803": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "ashby/sentry": {
@@ -783,6 +792,7 @@
     "fa522ac5-fc9f-4ce1-a191-842496a235a2": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "ashby/snowflake": {
@@ -1177,6 +1187,7 @@
     "ffd8c928-c5d1-4fae-8f82-452c4a29ab0c": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "ashby/temporal": {
@@ -1277,6 +1288,7 @@
     "ff415b01-7753-4d32-a0f8-2a530caf0151": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "ashby/trulioo": {
@@ -1307,6 +1319,7 @@
     "f44bab48-072f-4a66-bee7-0d1c9a698993": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "ashby/wealthsimple": {
@@ -1349,6 +1362,7 @@
     "ffa5e79d-f585-428a-a916-930450533fb5": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/affirm": {
@@ -1572,9 +1586,11 @@
     "8208580003": "2026-12-01",
     "8213907003": "2026-12-01",
     "8219412003": "2026-12-01",
-    "8220084003": "2026-12-01"
+    "8220084003": "2026-12-01",
+    "8221921003": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/block": {
@@ -1767,6 +1783,7 @@
     "5498299008": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/brex": {
@@ -2051,6 +2068,7 @@
     "8967972002": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/cloudflare": {
@@ -2601,6 +2619,7 @@
     "8433972": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/coinbase": {
@@ -2869,6 +2888,7 @@
     "8434913": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/databricks": {
@@ -3763,6 +3783,7 @@
     "8967232002": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/doordashcanada": {
@@ -3812,6 +3833,7 @@
     "8432450": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/dropbox": {
@@ -3875,6 +3897,7 @@
     "8412493": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/elastic": {
@@ -4247,6 +4270,7 @@
     "8429139": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/faire": {
@@ -4329,6 +4353,7 @@
     "8967003002": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/geotab": {
@@ -4392,6 +4417,7 @@
     "5492104008": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/gitlab": {
@@ -4643,6 +4669,7 @@
     "8963786002": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/instacart": {
@@ -4743,6 +4770,7 @@
     "8417827": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/lyft": {
@@ -4900,6 +4928,7 @@
     "8967678002": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/mercury": {
@@ -4975,6 +5004,7 @@
     "6275936004": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/mozilla": {
@@ -5129,6 +5159,7 @@
     "8419405": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/okta": {
@@ -5504,6 +5535,7 @@
     "8432323": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/pinterest": {
@@ -5668,6 +5700,7 @@
     "8410813": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/questrade": {
@@ -5742,6 +5775,7 @@
     "4523613009": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/reddit": {
@@ -5899,6 +5933,7 @@
     "8417622": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/robinhood": {
@@ -6086,6 +6121,7 @@
     "8430351": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/samsara": {
@@ -6396,6 +6432,7 @@
     "8435201": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/stripe": {
@@ -7171,6 +7208,7 @@
     "8435342": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/tailscale": {
@@ -7264,6 +7302,7 @@
     "4758795005": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "lever/achievers": {
@@ -7287,6 +7326,7 @@
     "fbcb0714-5365-4f9d-b3ff-d8fb565f10ce": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "lever/spotify": {
@@ -7400,6 +7440,7 @@
     "ffe7380b-8c91-4201-bf60-25273493a1d8": "2026-12-01"
    },
    "last_error": null,
+   "pending": {},
    "seeded": "2026-12-01"
   }
  },
