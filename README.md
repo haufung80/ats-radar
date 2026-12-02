@@ -6,14 +6,15 @@ ATS Radar watches the public job boards of **117 companies**: banks, capital-mar
 networks, fintech, crypto and big tech. It sends you every new engineering role in the **Greater Toronto Area** or
 **open to Canada**, scored against your skills, so the best fits ring and the rest wait quietly.
 
-<p align="center"><img src="docs/screenshots/alerts.png" width="380" alt="Three job alerts in Telegram: a 🔥 TD role, a 🔥 Okta role and a silent ✅ Manulife role, each with Apply, Referrals and Details buttons"></p>
+<p align="center"><img src="docs/screenshots/alerts.png" width="380" alt="Three job alerts in Telegram: a 🔥 TD role, a 🔥 Okta role and a silent ✅ Manulife role, each with buttons to apply, copy the job link, find people for a referral and copy a ready message"></p>
 
 > Every screenshot in this README is rendered from the poller's own message code with sample jobs
 > (`python3 docs/make_screenshots.py`), so what you see is exactly what the bot sends.
 
 **Contents:** [How it works](#how-it-works) ·
 [Telegram messages](#what-you-get-on-telegram) · [Applying from your phone](#applying-from-your-phone) ·
-[How a job is matched](#how-a-job-is-matched) · [Companies](#companies-watched) · [Workday](#workday-boards) ·
+[Getting referrals](#getting-referrals) · [How a job is matched](#how-a-job-is-matched) ·
+[Companies](#companies-watched) · [Workday](#workday-boards) ·
 [Setup](#setup-once) · [Tuning](#tuning-targetsjson-editable-from-github-mobile) ·
 [Commands](#commands) · [Reliability and limits](#reliability-limits-and-cost) ·
 [Troubleshooting](#troubleshooting) · [Develop](#develop)
@@ -64,10 +65,14 @@ Each alert has three lines:
 - **🧩** Your skills found in the title and description, then the fit score and any penalty, e.g. `fit 11 (-1 ii)`.
   `(title only)` means the description couldn't be fetched in that run, so only the title was scored.
 
-Each alert also has three buttons:
-- **Apply ↗:** the bare application form.
-- **Referrals:** a LinkedIn people search at that company (your 1st and 2nd-degree connections).
-- **Details:** the full job page.
+Each alert also has rows of buttons:
+- **The job:** **Apply ↗** (the bare application form), **Details** (the full job page) and **🔗 Job link** (copies
+  the job page's link, to send with a referral request).
+- **The people:** **Referrals** is a LinkedIn people search at that company (your 1st and 2nd-degree connections).
+  After it come your own saved searches, such as alumni, ex-colleagues and recruiters, once you've set them up
+  (see [Getting referrals](#getting-referrals)).
+- **The messages:** **📋 Ask referral** and **📋 Recruiter** copy a ready message, with the job's title and company
+  filled in.
 
 ### A company's first poll: 👀
 
@@ -139,8 +144,97 @@ volume, see [Tuning](#tuning-targetsjson-editable-from-github-mobile).
 - **Greenhouse, Lever and Ashby** forms are one page, so autofill usually completes them in a tap.
 - **Workday** (banks, insurers, payment networks) needs an account with each employer, and its forms run over
   several pages. **Ask for a referral first**: many Workday employers credit a referral only if it is submitted before
-  you apply. OMERS says so on every posting. The **Referrals** button finds your connections there.
+  you apply. OMERS says so on every posting. See [Getting referrals](#getting-referrals).
 - **Applied from your laptop?** The alert still has the Details link. ATS Radar never applies for you.
+
+---
+
+## Getting referrals
+
+A referral often gets an application read that a cold one doesn't, so every alert carries the tools to ask for one
+in a few taps. They're free, and they're buttons under the alert (see [Job alerts](#job-alerts--and-)):
+
+| Button | What it does |
+|---|---|
+| **Referrals** | Opens a LinkedIn search for your 1st and 2nd-degree connections at that company |
+| Your **saved searches** | Open a LinkedIn search you saved once, with that company filled in, for example **🎓 Alumni**, **💼 Ex-colleagues** and **🧑‍💼 Recruiters** |
+| **🔗 Job link** | Copies the link to the job page |
+| **📋 Ask referral** and **📋 Recruiter** | Copy a ready message, with the job's title and company filled in |
+
+### The flow
+
+1. **Choose people.** Tap **Referrals**, then your saved searches. Pick two or three people per role who work in the
+   right team or know your work.
+2. **Connect with no note.** LinkedIn gives free accounts only three to five personalized notes a month (its own
+   help pages differ), each up to 200 characters, and a shared school or employer on your profile is usually reason
+   enough to accept. Keep the notes for cold, high-value people, such as the hiring manager of a 🔥 role.
+3. **When they accept, message them.** Paste **📋 Ask referral** (add their first name), then **🔗 Job link**, and
+   attach your résumé as a PDF. Messaging a 1st-degree connection is free.
+4. **After you apply,** open **🧑‍💼 Recruiters**, connect with the company's technical recruiter in your area, and
+   paste **📋 Recruiter**.
+
+### Who to ask, and when
+
+- **Ask people who know your work first:** your 1st-degree connections, then ex-colleagues, then alumni. A referral
+  from someone who worked with you counts for more. For a 2nd-degree connection, ask your mutual connection for an
+  introduction instead of sending a cold invitation.
+- **Be selective.** Ask for referrals on 🔥 roles and priority companies. Apply to ✅ roles quickly, without one.
+- **Banks and insurers on Workday** often credit a referral only if it is submitted before you apply. Ask first, wait
+  about 3 days at most, then apply anyway.
+- **Tech companies:** apply within a day, then ask your contact to flag your application to the recruiter.
+- **Keep it small:** 2–3 people per role. LinkedIn doesn't publish a weekly invitation limit (reports say about
+  100). It restricts your account, usually for about a week, if you send many invitations quickly or many are
+  ignored, left pending or marked as spam.
+- **Check each profile.** A keyword match can be a past job, and a company name can match similar names.
+
+### Saved searches: `LINKEDIN_SEARCHES`
+
+Your school and past employers are personal, so they never go in this public repo. They live in two optional Actions
+secrets. Only a run that sends to your Telegram chat reads them, so they never appear in the public Actions logs.
+
+1. **Save a search on LinkedIn,** on a computer: search for *People*, choose **All filters**, and set what you want
+   (for example **School**, or **Past company**, plus **Locations**). Copy the link from the address bar.
+2. **Write one line per search,** as `label | link` (a line with just a link is labelled 🔎 LinkedIn):
+   ```
+   🎓 Alumni | https://www.linkedin.com/search/results/people/?schoolFilter=…&geoUrn=…
+   💼 Ex-colleagues | https://www.linkedin.com/search/results/people/?pastCompany=…&geoUrn=…
+   🧑‍💼 Recruiters | https://www.linkedin.com/search/results/people/?keywords=%22{company}%22%20AND%20recruiter&geoUrn=…
+   ```
+3. **Set the secret.** GitHub never shows a secret again, so keep your own copy of the file outside this repo:
+   ```bash
+   gh secret set LINKEDIN_SEARCHES < searches.txt
+   ```
+
+How each link is used:
+- **The company replaces the search words,** and every filter stays. Where the words contain `{company}` (as in the
+  recruiters line above, which searches `"{company}" AND recruiter`), the company goes in its place.
+- **LinkedIn combines different filters with AND.** A link with both a School and a Past company filter finds only
+  people who match both. For "alumni *or* ex-colleagues", save two lines.
+- A line that isn't an `https://…linkedin.com` link is skipped, with a ⚠️ in the config check.
+
+### Messages: `REFERRAL_MESSAGES`
+
+One line per button, as `label | message` (a line with just a message is labelled 📋 Copy message). `{title}` and
+`{company}` are filled in from the job:
+
+```
+📋 Ask referral | Hi! Thanks for connecting. I'm a backend engineer applying for {title} at {company}. Would you be open to referring me, or to a quick chat about the team? Thanks!
+📋 Recruiter | Hi! I've just applied for {title} at {company}. Could you take a look at my application, or point me to the right recruiter? Thanks!
+```
+
+```bash
+gh secret set REFERRAL_MESSAGES < messages.txt
+```
+
+- **256 characters:** that's all a Telegram copy button holds. A long job title is cut at its first comma, dash or
+  bracket, then shortened with "…", so the message always fits. The config check warns when a message leaves fewer
+  than 40 characters for the title and company.
+- **Not set?** Two neutral messages like these are used, with no school or employer in them.
+
+### Try it
+
+Actions → *Validate targets* → Run workflow. The 🧪 sample alert shows every button, and the report lists problems by
+line number (never the text itself).
 
 ---
 
@@ -293,6 +387,8 @@ details. Requests carry the careers page's own `Origin`, `Referer` and `Accept-L
    gh secret set TELEGRAM_BOT_TOKEN
    gh secret set TELEGRAM_CHAT_ID
    ```
+   Two more are optional and personal: `LINKEDIN_SEARCHES` and `REFERRAL_MESSAGES` set up the referral buttons (see
+   [Getting referrals](#getting-referrals)).
 4. **Test.** Actions → *Validate targets* → Run workflow. Expect the ✅ report and a 🧪 sample alert. Tap **Apply**,
    confirm Safari opens the form and your extension fills it in. Don't submit the sample.
 5. **Seed.** Actions → *Poll ATS Feeds* → Run workflow. Expect 👀 summaries. Workday boards seed over the next few
@@ -350,7 +446,8 @@ python3 poller.py --check --compare old-targets.json   # ...and report how the m
 python3 poller.py                         # one real poll (needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID)
 ```
 
-Without Telegram secrets, `--check` prints its messages instead of sending them. `--audit` prints these sections:
+Without Telegram secrets, `--check` prints its messages instead of sending them, and ignores your two referral
+secrets, so they can never end up in a log. `--audit` prints these sections:
 - **0. Workday filters:** per board, the filters and what they skip.
 - **1. Title gate:** what each title rule rejects.
 - **2. Location:** the location verdicts, including rejected locations that mention Canada.
@@ -384,7 +481,9 @@ Without Telegram secrets, `--check` prints its messages instead of sending them.
   when GitHub's pull-request webhooks are delayed. Check [githubstatus.com](https://www.githubstatus.com) if
   something looks stuck.
 - **Public repo, no personal data.** `targets.json` holds companies and words, never a name or a résumé. Commits use
-  the GitHub noreply address, and secrets live only in Actions secrets.
+  the GitHub noreply address, and secrets live only in Actions secrets, including the optional, personal
+  `LINKEDIN_SEARCHES` and `REFERRAL_MESSAGES` (your school, past employers and wording). They are sent only to
+  Telegram and never printed in the public logs.
 
 ---
 
@@ -398,6 +497,8 @@ Without Telegram secrets, `--check` prints its messages instead of sending them.
 | ⚠️ *X failed 3 runs in a row* | The board is down or moved | A 404 means it moved: find the new careers URL and update the slug |
 | ⚠️ *returned 0 jobs* | The company changed its careers site | Find the new board and update the slug |
 | Apply opens inside Telegram | Telegram's in-app browser | Telegram → Settings: open links in Safari |
+| ⚠️ *LINKEDIN_SEARCHES line N …* or *REFERRAL_MESSAGES line N …* in the config check | That line of the secret is wrong: not an `https://…linkedin.com` link, an unknown `{placeholder}`, or no room left for the title | Fix the line and set the secret again |
+| No saved-search buttons on alerts | `LINKEDIN_SEARCHES` isn't set, or every line was skipped | Set it (see [Getting referrals](#getting-referrals)), then run *Validate targets* to check |
 | A role you expected never arrived | It was filtered | `python3 poller.py --audit` shows which rule rejected it; loosen that list and add a corpus example |
 | Too many alerts | Volume | Raise `hot_score`, add penalties, or lower `max_per_run` |
 

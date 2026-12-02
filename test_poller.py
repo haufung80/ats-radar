@@ -10,6 +10,7 @@ import re
 import tempfile
 import unittest
 import urllib.error
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
@@ -19,6 +20,13 @@ import poller
 ROOT = Path(__file__).parent
 REAL_HTTP_JSON = poller.http_json
 REAL_TELEGRAM_POST = poller.telegram_post
+REFERRAL_SECRETS = ("LINKEDIN_SEARCHES", "REFERRAL_MESSAGES")
+
+
+def setUpModule():
+    """The referral secrets belong to whoever runs the tests: they must never change a result."""
+    for name in REFERRAL_SECRETS:
+        os.environ.pop(name, None)
 
 NOW = datetime(2026, 12, 1, 15, 0, tzinfo=timezone.utc)  # 10:00 in Toronto
 
@@ -41,6 +49,14 @@ BASE_CONFIG = {
     "companies": [ACME, GLOBEX, INITECH],
 }
 TORONTO = poller.Where("place", "Toronto")
+# saved LinkedIn searches, made up: a school and a place filter; and the company's recruiters (Boolean search words)
+SEARCH_SCHOOL = "https://www.linkedin.com/search/results/people/?origin=FACETED_SEARCH&geoUrn=%5B%2299%22%5D&schoolFilter=%5B%221%22%5D"
+SEARCH_RECRUITERS = ("https://www.linkedin.com/search/results/people/?geoUrn=%5B%2299%22%5D"
+                     "&keywords=%22%7Bcompany%7D%22%20AND%20%28recruiter%20OR%20%22talent%20acquisition%22%29")
+# made-up personal secrets: they must reach Telegram and nothing else (no console, no log, no committed file)
+CANARY = {"LINKEDIN_SEARCHES": "🎓 Hidden School | " + SEARCH_SCHOOL.replace("schoolFilter", "hiddenFilter"),
+          "REFERRAL_MESSAGES": "📋 Private | A Hidden Alum applying for {title}"}
+HIDDEN = ("Hidden School", "hiddenFilter", "A Hidden Alum")
 
 GH_LIST = "https://boards-api.greenhouse.io/v1/boards/acme/jobs"
 GH_OFFICES = "https://boards-api.greenhouse.io/v1/boards/acme/offices"
@@ -95,6 +111,11 @@ def wd_listing(postings, facets=None, total=None):
                 "facets": fixture("workday_jobs.json")["facets"] if facets is None else facets,
                 "jobPostings": postings[body["offset"]: body["offset"] + body["limit"]]}
     return answer
+
+
+def labels(rows):
+    """The button labels of an inline keyboard, row by row."""
+    return [[button["text"] for button in row] for row in rows]
 
 
 def make_job(**fields):
@@ -486,10 +507,13 @@ class AlertTests(PollerTestCase):
         self.assertEqual(hot["link_preview_options"], {"is_disabled": True})
         self.assertNotIn("disable_web_page_preview", hot)
         rows = hot["reply_markup"]["inline_keyboard"]
-        self.assertEqual(rows[0], [{"text": "Apply ↗", "url": "https://job-boards.greenhouse.io/embed/job_app?for=acme&token=10"}])
+        self.assertEqual(rows[0], [{"text": "Apply ↗", "url": "https://job-boards.greenhouse.io/embed/job_app?for=acme&token=10"},
+                                   {"text": "Details", "url": "https://acme.example/careers/10"},
+                                   {"text": "🔗 Job link", "copy_text": {"text": "https://acme.example/careers/10"}}])
         self.assertEqual(rows[1][0]["text"], "Referrals")
         self.assertTrue(rows[1][0]["url"].startswith("https://www.linkedin.com/search/results/people/?keywords=Acme&network="))
-        self.assertEqual(rows[1][1], {"text": "Details", "url": "https://acme.example/careers/10"})
+        self.assertEqual([b["text"] for b in rows[2]], ["📋 Ask referral", "📋 Recruiter"])
+        self.assertIn("at Acme", rows[2][0]["copy_text"]["text"])
         self.assertIn("📍 Toronto", hot["text"])
 
         self.assertTrue(quiet["text"].startswith("✅ <b>Globex</b>"))
@@ -608,9 +632,29 @@ class DeliveryTests(PollerTestCase):
         self.assertIn("parse_mode", first)
         self.assertNotIn("parse_mode", fallback)
         self.assertNotIn("reply_markup", fallback)
-        self.assertIn("https://job-boards.greenhouse.io/embed/job_app?for=acme&token=1", fallback["text"])
+        self.assertIn("[Apply ↗] https://job-boards.greenhouse.io/embed/job_app?for=acme&token=1", fallback["text"])
+        self.assertIn("[Details] https://acme.example/careers/1", fallback["text"])  # every button, not just each row's first
+        self.assertIn("[📋 Ask referral] Hi! Thanks for connecting. I'm applying for Senior Software Engineer, Backend at Acme.",
+                      fallback["text"])
         self.assertNotIn("<b>", fallback["text"])
         self.assertTrue(self.recorded())
+
+    def test_referral_secrets_reach_telegram_but_never_the_log(self):
+        self.tg.script = [(400, {"description": "Bad Request: wrong HTTP URL"}), (200, {})]  # the plain-text resend too
+        with mock.patch.dict(os.environ, CANARY), mock.patch("sys.stdout", io.StringIO()) as out:
+            self.poll()
+        sent = json.dumps(self.tg.sent, ensure_ascii=False)
+        for private in HIDDEN:
+            self.assertIn(private, sent)
+            self.assertNotIn(private, out.getvalue())
+
+    def test_the_plain_text_resend_stays_under_telegrams_limit(self):
+        buttons = [[{"text": f"b{i}", "url": "https://x.test/" + "a" * 200}] for i in range(40)]  # 8,000+ characters
+        self.tg.script = [(400, {"description": "Bad Request: wrong HTTP URL"}), (200, {})]
+        self.assertEqual(poller.Notifier("TOKEN", "CHAT").send("hello", buttons), poller.SENT)
+        resent = self.tg.sent[1]["text"]
+        self.assertTrue(resent.startswith("hello"))
+        self.assertEqual(len(resent), poller.TELEGRAM_LIMIT)
 
     def test_bad_token_fails_the_run_but_keeps_state(self):
         self.tg.script = [(401, {"description": "Unauthorized"})]
@@ -843,6 +887,25 @@ class CheckTests(PollerTestCase):
         self.assertIn("Staff Engineer", sample["text"])  # the newest match
         self.assertEqual(sample["reply_markup"]["inline_keyboard"][0][0]["text"], "Apply ↗")
         self.assertFalse(self.state_path.exists())
+
+    def test_referral_secrets_show_in_the_sample_and_their_problems_in_the_report(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend")]}
+        secrets = {"LINKEDIN_SEARCHES": f"🎓 School | {SEARCH_SCHOOL}\nbroken | nope", "REFERRAL_MESSAGES": "📋 Ask | Hi {titel}"}
+        with mock.patch.dict(os.environ, secrets):
+            self.assertEqual(self.check(), 0)
+        summary, sample = self.tg.sent
+        self.assertIn("⚠️ LINKEDIN_SEARCHES line 2 is not an https://…linkedin.com link: skipped", summary["text"])
+        self.assertIn("⚠️ REFERRAL_MESSAGES line 1 has a {placeholder} other than {title} and {company}", summary["text"])
+        self.assertEqual([b["text"] for row in sample["reply_markup"]["inline_keyboard"] for b in row],
+                         ["Apply ↗", "Details", "🔗 Job link", "Referrals", "🎓 School", "📋 Ask"])
+
+    def test_without_telegram_the_referral_secrets_are_ignored_not_printed(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend")]}
+        with mock.patch.dict(os.environ, CANARY, clear=True), mock.patch("sys.stdout", io.StringIO()) as out:
+            self.assertEqual(poller.main(["--check", "--config", str(self.config_path)]), 0)
+        self.assertIn("[📋 Ask referral] Hi! Thanks for connecting", out.getvalue())  # the default messages
+        for private in HIDDEN:
+            self.assertNotIn(private, out.getvalue())
 
     def test_unreachable_board_fails_the_check(self):
         self.web.routes[GH_LIST] = poller.FetchError("HTTP 404", 404)
@@ -1428,13 +1491,14 @@ class FormattingTests(unittest.TestCase):
             self.assertEqual(poller.judge_location(cfg, location).label, label, location)
 
     def test_buttons_drop_missing_or_non_http_urls(self):
+        cfg = real_config()
         job = make_job(company="A&B Co", apply_url="", details_url="javascript:alert(1)")
-        rows = poller.alert_buttons(job)
-        self.assertEqual(len(rows), 1)
-        self.assertEqual([b["text"] for b in rows[0]], ["Referrals"])
+        rows = poller.alert_buttons(cfg, job)
+        self.assertEqual(labels(rows), [["Referrals"], ["📋 Ask referral", "📋 Recruiter"]])
         self.assertIn("keywords=A%26B%20Co", rows[0][0]["url"])
         job.apply_url = job.details_url = "https://x.test/1"
-        self.assertEqual([b["text"] for row in poller.alert_buttons(job) for b in row], ["Apply ↗", "Referrals"])
+        self.assertEqual(labels(poller.alert_buttons(cfg, job)),
+                         [["Apply ↗", "🔗 Job link"], ["Referrals"], ["📋 Ask referral", "📋 Recruiter"]])
 
     def test_long_messages_are_split_under_telegram_limit(self):
         lines = [f"• line {i} " + "x" * 90 for i in range(200)]
@@ -1449,6 +1513,161 @@ class FormattingTests(unittest.TestCase):
         [line] = poller.digest_lines([poller.snapshot(job)], NOW)
         self.assertIn('href="https://x.test/?a=&quot;b&quot;&amp;c=d"', line)
         self.assertIn('Say "hi" &lt;now&gt;', line)
+
+
+class ReferralTests(unittest.TestCase):
+    """Saved LinkedIn searches and copy-to-clipboard messages on each alert, set by two optional Actions secrets."""
+
+    def setUp(self):
+        self.cfg = real_config()
+
+    def settings(self, searches="", messages=""):
+        return poller.referral_settings({"LINKEDIN_SEARCHES": searches, "REFERRAL_MESSAGES": messages})
+
+    def query(self, link):
+        return urllib.parse.parse_qs(urllib.parse.urlsplit(link).query)
+
+    def keywords(self, link):
+        return self.query(link)["keywords"]
+
+    def test_unset_secrets_give_nothing_and_the_config_keeps_its_default_messages(self):
+        self.assertEqual(poller.referral_settings({}), ([], [], []))
+        self.assertEqual(self.settings(" \n\n", "\n \n"), ([], [], []))  # a blank secret is unset
+        self.assertEqual((self.cfg.linkedin_searches, self.cfg.referral_messages), ([], list(poller.DEFAULT_MESSAGES)))
+
+    def test_lines_are_label_then_content(self):
+        searches, messages, warnings = self.settings(
+            searches=f"🎓 School | {SEARCH_SCHOOL}\n\n  {SEARCH_RECRUITERS}  \n💼 Past | {SEARCH_SCHOOL}",
+            messages="📋 Ask | Hi {title} at {company} | really\nBare {title}")
+        self.assertEqual([label for label, _ in searches], ["🎓 School", "🔎 LinkedIn", "💼 Past"])
+        self.assertEqual(searches[1][1], SEARCH_RECRUITERS)  # stripped, and a line without a label is still a button
+        self.assertEqual(messages, [("📋 Ask", "Hi {title} at {company} | really"), ("📋 Copy message", "Bare {title}")])
+        self.assertEqual(warnings, [])
+
+    def test_links_that_are_not_https_linkedin_are_skipped_and_never_quoted(self):
+        searches, _, warnings = self.settings(searches="\n".join([
+            "ok | https://www.linkedin.com/in/x", "plain | http://www.linkedin.com/x",
+            "sneaky | https://linkedin.com.evil.test/x", "broken | https://[nope", "bare words"]))
+        self.assertEqual([label for label, _ in searches], ["ok"])
+        self.assertEqual(warnings, [f"LINKEDIN_SEARCHES line {n} is not an https://…linkedin.com link: skipped"
+                                    for n in (2, 3, 4, 5)])
+
+    def test_message_warnings_name_the_line_not_the_text(self):
+        _, messages, warnings = self.settings(messages="📋 A | Hi {titel} at {company}\n📋 B | " + "x" * 230 + " {title}")
+        self.assertEqual(len(messages), 2)  # still used: a warning, not a rejection
+        self.assertEqual(warnings, ["REFERRAL_MESSAGES line 1 has a {placeholder} other than {title} and {company}",
+                                    "REFERRAL_MESSAGES line 2 leaves 25 of 256 characters for the title and company: shorten it"])
+
+    def test_a_label_with_nothing_after_it_is_reported_not_dropped_silently(self):
+        searches, messages, warnings = self.settings(searches="🎓 School |\n|", messages="📋 Ask |\n\n")
+        self.assertEqual((searches, messages), ([], []))
+        self.assertEqual(warnings, ["LINKEDIN_SEARCHES line 1 is not an https://…linkedin.com link: skipped",
+                                    "LINKEDIN_SEARCHES line 2 is not an https://…linkedin.com link: skipped",
+                                    "REFERRAL_MESSAGES line 1 has a label but no message: skipped"])
+
+    def test_the_secrets_are_read_only_for_a_run_that_sends_to_telegram(self):
+        path = str(ROOT / "targets.json")
+        with mock.patch.dict(os.environ, CANARY):
+            ignored, read = poller.load_config(path), poller.load_config(path, private=True)
+        self.assertEqual((ignored.linkedin_searches, ignored.referral_messages), ([], list(poller.DEFAULT_MESSAGES)))
+        self.assertEqual([label for label, _ in read.linkedin_searches], ["🎓 Hidden School"])
+        self.assertEqual([label for label, _ in read.referral_messages], ["📋 Private"])
+
+    def test_search_keeps_every_filter_and_sets_the_keywords(self):
+        link = poller.linkedin_search(SEARCH_SCHOOL, "A&B Co")
+        self.assertTrue(link.startswith("https://www.linkedin.com/search/results/people/?keywords=A%26B%20Co&"))
+        self.assertEqual(self.query(link),
+                         {"keywords": ["A&B Co"], "origin": ["FACETED_SEARCH"], "geoUrn": ['["99"]'], "schoolFilter": ['["1"]']})
+
+    def test_a_placeholder_in_the_search_words_becomes_the_company(self):
+        link = poller.linkedin_search(SEARCH_RECRUITERS, 'Goldman "Sachs"')
+        self.assertEqual(self.keywords(link), ['"Goldman Sachs" AND (recruiter OR "talent acquisition")'])
+        self.assertIn("geoUrn=%5B%2299%22%5D", link)
+
+    def test_search_words_without_a_placeholder_are_replaced(self):
+        link = poller.linkedin_search("https://www.linkedin.com/school/example/people/?keywords=old&x=1", "Acme")
+        self.assertEqual(urllib.parse.urlsplit(link).path, "/school/example/people/")
+        self.assertEqual(self.keywords(link), ["Acme"])
+        self.assertEqual(poller.linkedin_search("https://www.linkedin.com/school/example/people/", "Acme"),
+                         "https://www.linkedin.com/school/example/people/?keywords=Acme")
+
+    def test_message_fills_the_title_and_company_and_keeps_other_braces(self):
+        job = make_job(company="Acme", title="Senior   Engineer")
+        self.assertEqual(poller.fill_message("Hi {title} at {company}; {title}! {there} {", job),
+                         "Hi Senior Engineer at Acme; Senior Engineer! {there} {")
+
+    def test_a_long_title_is_shortened_so_the_message_fits(self):
+        template = poller.DEFAULT_MESSAGES[0][1]
+        job = make_job(company="TD", title="Senior Java Developer, TD Securities")
+        self.assertIn("for Senior Java Developer, TD Securities at TD.", poller.fill_message(template, job))
+        job.title = "Staff Platform Engineer, " + "Reliability " * 30
+        self.assertIn("for Staff Platform Engineer at TD.", poller.fill_message(template, job))  # cut at the first ", "
+        job.title = "Principal Engineer " * 40
+        message = poller.fill_message(template, job)
+        self.assertLessEqual(len(message), poller.COPY_LIMIT)
+        self.assertIn("…", message)
+        self.assertTrue(message.endswith("Thanks!"))  # the title gives way, not the end of the message
+
+    def test_lengths_are_counted_the_way_telegram_may_count_them(self):
+        self.assertEqual(poller.utf16_len("a👋é"), 4)  # an emoji is two UTF-16 units
+        self.assertIsNone(poller.copy_button("📋", "👋" * 129))  # 129 characters, 258 units
+        self.assertEqual(poller.copy_button("📋", "👋" * 128)["copy_text"]["text"], "👋" * 128)
+        job = make_job(company="TD", title="Senior Java Developer 🚀 " + "Platform " * 40)
+        message = poller.fill_message("👋 Hi! I'm applying for {title} at {company}. Thanks! 🙏", job)
+        self.assertLessEqual(poller.utf16_len(message), poller.COPY_LIMIT)  # the emoji in the template are counted too
+        self.assertNotIn("🚀", message)
+        self.assertTrue(message.endswith("Thanks! 🙏"))
+
+    def test_titles_are_cut_at_the_first_separator_or_at_a_word(self):
+        cases = {"Staff Engineer (Hybrid) - Toronto": "Staff Engineer", "Engineer | Payments": "Engineer",
+                 "Engineer - Payments, Core": "Engineer", "Engineer, Payments": "Engineer"}
+        for title, expected in cases.items():
+            self.assertEqual(poller.short_title(title, 15), expected, title)
+        for room, expected in ((20, "Distributed Systems…"), (15, "Distributed…"), (12, "Distributed…"), (5, "…")):
+            self.assertEqual(poller.short_title("Distributed Systems Engineer", room), expected, room)  # no room for a word
+        self.assertEqual(poller.short_title("Engineer", 100), "Engineer")
+
+    def test_copy_buttons_hold_one_to_256_characters(self):
+        self.assertEqual(poller.copy_button("📋", "x" * 256), {"text": "📋", "copy_text": {"text": "x" * 256}})
+        self.assertEqual([poller.copy_button("📋", text) for text in ("", "x" * 257)], [None, None])
+        job = make_job(company="A Company With A Very Long Name " * 8, apply_url="https://x.test/1")
+        copies = [b["text"] for row in poller.alert_buttons(self.cfg, job) for b in row if "copy_text" in b]
+        self.assertEqual(copies, ["🔗 Job link"])  # a message that can't fit is left out, never cut short
+
+    def test_alert_keyboard_has_the_job_the_people_and_the_messages(self):
+        self.cfg.linkedin_searches = [("🎓 School", SEARCH_SCHOOL), ("💼 Past", SEARCH_SCHOOL.replace("school", "past")),
+                                      ("🧑‍💼 Recruiters", SEARCH_RECRUITERS)]
+        job = make_job(apply_url="https://x.test/1/apply", details_url="https://x.test/1")
+        rows = poller.alert_buttons(self.cfg, job)
+        self.assertEqual(labels(rows), [["Apply ↗", "Details", "🔗 Job link"], ["Referrals", "🎓 School"],
+                                        ["💼 Past", "🧑‍💼 Recruiters"], ["📋 Ask referral", "📋 Recruiter"]])
+        self.assertEqual(self.keywords(rows[2][1]["url"]), ['"Acme" AND (recruiter OR "talent acquisition")'])
+
+    def test_buttons_have_the_shape_telegram_accepts(self):
+        job = make_job(apply_url="https://x.test/1/apply", details_url="https://x.test/1")
+        buttons = [button for row in poller.alert_buttons(self.cfg, job) for button in row]
+        for button in buttons:
+            self.assertIn(set(button), ({"text", "url"}, {"text", "copy_text"}))
+        copies = [button["copy_text"] for button in buttons if "copy_text" in button]
+        self.assertEqual(len(copies), 3)  # the job link and the two messages
+        for copy in copies:
+            self.assertEqual(set(copy), {"text"})
+            self.assertTrue(1 <= len(copy["text"]) <= 256)  # the Bot API's copy button limit
+
+    def test_a_job_link_too_long_to_copy_gets_no_copy_button(self):
+        long_link = "https://x.test/" + "a" * 300
+        rows = poller.alert_buttons(self.cfg, make_job(apply_url="https://x.test/apply", details_url=long_link))
+        self.assertEqual(labels(rows[:1]), [["Apply ↗", "Details"]])  # the link buttons still open it
+
+    def test_without_telegram_every_button_is_printed(self):
+        job = make_job(apply_url="https://x.test/1/apply", details_url="https://x.test/1", title="Engineer")
+        with mock.patch("sys.stdout", io.StringIO()) as out:
+            self.assertEqual(poller.Notifier().send("<b>hello</b>", poller.alert_buttons(self.cfg, job)), poller.SENT)
+        printed = out.getvalue()
+        for expected in ("[telegram] hello", "[Apply ↗] https://x.test/1/apply", "[Details] https://x.test/1",
+                         "[🔗 Job link] https://x.test/1", "[Referrals] https://www.linkedin.com/",
+                         "[📋 Recruiter] Hi! I've just applied for Engineer at Acme."):
+            self.assertIn(expected, printed)
 
 
 class WorkdayConfigTests(PollerTestCase):
@@ -1863,6 +2082,9 @@ class ReadmeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        spec = importlib.util.spec_from_file_location("make_screenshots", ROOT / "docs" / "make_screenshots.py")
+        cls.screenshots = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.screenshots)
 
     def test_every_board_is_in_the_company_table(self):
         companies = real_raw()["companies"]
@@ -1873,23 +2095,28 @@ class ReadmeTests(unittest.TestCase):
         self.assertEqual(missing, [], "add them to the README's company table")
 
     def test_screenshots_show_the_messages_the_poller_sends_today(self):
-        spec = importlib.util.spec_from_file_location("make_screenshots", ROOT / "docs" / "make_screenshots.py")
-        screenshots = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(screenshots)
-        saved = json.loads(screenshots.TEXTS.read_text(encoding="utf-8"))
-        self.assertEqual(screenshots.scene_messages(), saved, "messages changed: run python3 docs/make_screenshots.py")
+        saved = json.loads(self.screenshots.TEXTS.read_text(encoding="utf-8"))
+        self.assertEqual(self.screenshots.scene_messages(), saved, "messages changed: run python3 docs/make_screenshots.py")
         for name in saved:
-            self.assertTrue((screenshots.OUT / f"{name}.png").exists(), name)
+            self.assertTrue((self.screenshots.OUT / f"{name}.png").exists(), name)
         for path in re.findall(r"docs/screenshots/[\w-]+\.png", self.readme):
             self.assertTrue((ROOT / path).exists(), path)
+
+    def test_screenshots_never_show_your_own_referral_secrets(self):
+        with mock.patch.dict(os.environ, CANARY):  # what a developer who has them exported would run the script with
+            shown = json.dumps(self.screenshots.scene_messages(), ensure_ascii=False)
+        for private in HIDDEN:
+            self.assertNotIn(private, shown)
 
 
 class RepoGuardTests(unittest.TestCase):
     """Loop prevention from CLAUDE.md, checked mechanically."""
 
+    def workflow(self, name):
+        return (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
+
     def triggers(self, name):
-        text = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
-        return text.split("\njobs:")[0]
+        return self.workflow(name).split("\njobs:")[0]
 
     def test_poll_runs_only_on_workflow_dispatch(self):
         triggers = self.triggers("poll.yml")
@@ -1901,9 +2128,14 @@ class RepoGuardTests(unittest.TestCase):
         triggers = self.triggers("validate.yml")
         self.assertIn("paths: ['targets.json']", triggers)
         self.assertNotIn("pull_request", triggers)
-        workflow = (ROOT / ".github" / "workflows" / "validate.yml").read_text(encoding="utf-8")
+        workflow = self.workflow("validate.yml")
         self.assertIn("github.event.before", workflow)
         self.assertIn("--check $COMPARE", workflow)
+
+    def test_workflows_pass_the_optional_referral_secrets(self):
+        for name in ("poll.yml", "validate.yml"):
+            for secret in REFERRAL_SECRETS:
+                self.assertIn(f"{secret}: ${{{{ secrets.{secret} }}}}", self.workflow(name), f"{name} must pass {secret}")
 
     def test_no_dependency_files(self):
         for name in ("requirements.txt", "pyproject.toml", "setup.py", "Pipfile"):

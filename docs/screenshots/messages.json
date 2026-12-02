@@ -14,6 +14,16 @@
       {
        "text": "Apply ↗",
        "url": "https://example.org/td.wd3/1777455/apply"
+      },
+      {
+       "text": "Details",
+       "url": "https://example.org/td.wd3/1777455"
+      },
+      {
+       "text": "🔗 Job link",
+       "copy_text": {
+        "text": "https://example.org/td.wd3/1777455"
+       }
       }
      ],
      [
@@ -22,8 +32,32 @@
        "url": "https://www.linkedin.com/search/results/people/?keywords=TD&network=%5B%22F%22%2C%22S%22%5D"
       },
       {
-       "text": "Details",
-       "url": "https://example.org/td.wd3/1777455"
+       "text": "🎓 Alumni",
+       "url": "https://www.linkedin.com/school/example-university/people/?keywords=TD"
+      }
+     ],
+     [
+      {
+       "text": "💼 Ex-colleagues",
+       "url": "https://www.linkedin.com/search/results/people/?keywords=TD&pastCompany=%5B%22example%22%5D&geoUrn=%5B%22example%22%5D"
+      },
+      {
+       "text": "🧑‍💼 Recruiters",
+       "url": "https://www.linkedin.com/search/results/people/?keywords=%22TD%22%20AND%20%28recruiter%20OR%20%22talent%20acquisition%22%29&geoUrn=%5B%22example%22%5D"
+      }
+     ],
+     [
+      {
+       "text": "📋 Ask referral",
+       "copy_text": {
+        "text": "Hi! Thanks for connecting. I'm applying for Senior Java Developer, TD Securities at TD. Would you be open to referring me, or to a quick chat about the team? Happy to send my resume. Thanks!"
+       }
+      },
+      {
+       "text": "📋 Recruiter",
+       "copy_text": {
+        "text": "Hi! I've just applied for Senior Java Developer, TD Securities at TD. Could you take a look at my application, or point me to the right recruiter? Thanks!"
+       }
       }
      ]
     ]
@@ -43,6 +77,16 @@
       {
        "text": "Apply ↗",
        "url": "https://example.org/okta/6064547/apply"
+      },
+      {
+       "text": "Details",
+       "url": "https://example.org/okta/6064547"
+      },
+      {
+       "text": "🔗 Job link",
+       "copy_text": {
+        "text": "https://example.org/okta/6064547"
+       }
       }
      ],
      [
@@ -51,8 +95,32 @@
        "url": "https://www.linkedin.com/search/results/people/?keywords=Okta&network=%5B%22F%22%2C%22S%22%5D"
       },
       {
-       "text": "Details",
-       "url": "https://example.org/okta/6064547"
+       "text": "🎓 Alumni",
+       "url": "https://www.linkedin.com/school/example-university/people/?keywords=Okta"
+      }
+     ],
+     [
+      {
+       "text": "💼 Ex-colleagues",
+       "url": "https://www.linkedin.com/search/results/people/?keywords=Okta&pastCompany=%5B%22example%22%5D&geoUrn=%5B%22example%22%5D"
+      },
+      {
+       "text": "🧑‍💼 Recruiters",
+       "url": "https://www.linkedin.com/search/results/people/?keywords=%22Okta%22%20AND%20%28recruiter%20OR%20%22talent%20acquisition%22%29&geoUrn=%5B%22example%22%5D"
+      }
+     ],
+     [
+      {
+       "text": "📋 Ask referral",
+       "copy_text": {
+        "text": "Hi! Thanks for connecting. I'm applying for Senior Software Engineer II, Identity Platform at Okta. Would you be open to referring me, or to a quick chat about the team? Happy to send my resume. Thanks!"
+       }
+      },
+      {
+       "text": "📋 Recruiter",
+       "copy_text": {
+        "text": "Hi! I've just applied for Senior Software Engineer II, Identity Platform at Okta. Could you take a look at my application, or point me to the right recruiter? Thanks!"
+       }
       }
      ]
     ]
@@ -72,6 +140,16 @@
       {
        "text": "Apply ↗",
        "url": "https://example.org/manulife.wd3/7860005/apply"
+      },
+      {
+       "text": "Details",
+       "url": "https://example.org/manulife.wd3/7860005"
+      },
+      {
+       "text": "🔗 Job link",
+       "copy_text": {
+        "text": "https://example.org/manulife.wd3/7860005"
+       }
       }
      ],
      [
@@ -80,8 +158,32 @@
        "url": "https://www.linkedin.com/search/results/people/?keywords=Manulife&network=%5B%22F%22%2C%22S%22%5D"
       },
       {
-       "text": "Details",
-       "url": "https://example.org/manulife.wd3/7860005"
+       "text": "🎓 Alumni",
+       "url": "https://www.linkedin.com/school/example-university/people/?keywords=Manulife"
+      }
+     ],
+     [
+      {
+       "text": "💼 Ex-colleagues",
+       "url": "https://www.linkedin.com/search/results/people/?keywords=Manulife&pastCompany=%5B%22example%22%5D&geoUrn=%5B%22example%22%5D"
+      },
+      {
+       "text": "🧑‍💼 Recruiters",
+       "url": "https://www.linkedin.com/search/results/people/?keywords=%22Manulife%22%20AND%20%28recruiter%20OR%20%22talent%20acquisition%22%29&geoUrn=%5B%22example%22%5D"
+      }
+     ],
+     [
+      {
+       "text": "📋 Ask referral",
+       "copy_text": {
+        "text": "Hi! Thanks for connecting. I'm applying for Senior Quality Engineer at Manulife. Would you be open to referring me, or to a quick chat about the team? Happy to send my resume. Thanks!"
+       }
+      },
+      {
+       "text": "📋 Recruiter",
+       "copy_text": {
+        "text": "Hi! I've just applied for Senior Quality Engineer at Manulife. Could you take a look at my application, or point me to the right recruiter? Thanks!"
+       }
       }
      ]
     ]
@@ -190,6 +292,16 @@
       {
        "text": "Apply ↗",
        "url": "https://example.org/wealthsimple/5191709/apply"
+      },
+      {
+       "text": "Details",
+       "url": "https://example.org/wealthsimple/5191709"
+      },
+      {
+       "text": "🔗 Job link",
+       "copy_text": {
+        "text": "https://example.org/wealthsimple/5191709"
+       }
       }
      ],
      [
@@ -198,8 +310,32 @@
        "url": "https://www.linkedin.com/search/results/people/?keywords=Wealthsimple&network=%5B%22F%22%2C%22S%22%5D"
       },
       {
-       "text": "Details",
-       "url": "https://example.org/wealthsimple/5191709"
+       "text": "🎓 Alumni",
+       "url": "https://www.linkedin.com/school/example-university/people/?keywords=Wealthsimple"
+      }
+     ],
+     [
+      {
+       "text": "💼 Ex-colleagues",
+       "url": "https://www.linkedin.com/search/results/people/?keywords=Wealthsimple&pastCompany=%5B%22example%22%5D&geoUrn=%5B%22example%22%5D"
+      },
+      {
+       "text": "🧑‍💼 Recruiters",
+       "url": "https://www.linkedin.com/search/results/people/?keywords=%22Wealthsimple%22%20AND%20%28recruiter%20OR%20%22talent%20acquisition%22%29&geoUrn=%5B%22example%22%5D"
+      }
+     ],
+     [
+      {
+       "text": "📋 Ask referral",
+       "copy_text": {
+        "text": "Hi! Thanks for connecting. I'm applying for Staff Backend Engineer, Money Movement at Wealthsimple. Would you be open to referring me, or to a quick chat about the team? Happy to send my resume. Thanks!"
+       }
+      },
+      {
+       "text": "📋 Recruiter",
+       "copy_text": {
+        "text": "Hi! I've just applied for Staff Backend Engineer, Money Movement at Wealthsimple. Could you take a look at my application, or point me to the right recruiter? Thanks!"
+       }
       }
      ]
     ]
