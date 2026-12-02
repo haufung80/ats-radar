@@ -1727,6 +1727,7 @@ def run_check(config_path, notifier, now=None, previous=None, corpus_dir=None):
     outcomes = [(company, results[board_key(company)]) for company in cfg.companies]
     errors = [f"{c['name']} ({board_key(c)}): {r}" for c, r in outcomes if isinstance(r, FetchError)]
     if errors:
+        print("validation failed:\n  " + "\n  ".join(errors))  # also in the Actions log, not only on Telegram
         notifier.send("⚠️ targets.json validation failed:\n" + bullets(errors))
         return 1
     jobs = [job for _, r in outcomes for job in r]
