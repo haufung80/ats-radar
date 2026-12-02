@@ -1002,8 +1002,7 @@ class LocationRuleTests(unittest.TestCase):
     def test_a_province_list_counts_only_with_ontario(self):
         where = poller.judge_location(self.cfg, "British Columbia, Ontario, Alberta, Nova Scotia, New Brunswick")
         self.assertEqual((where.kind, where.label), ("home", "Ontario"))  # Hootsuite's style
-        for location in ("Alberta, British Columbia", "Quebec, Canada", "Ontario, California"):
-            self.assertIsNone(poller.judge_location(self.cfg, location), location)
+        self.assertIsNone(poller.judge_location(self.cfg, "Ontario, California"))  # more in location_corpus.json
 
     def test_the_best_element_wins(self):
         where = poller.judge_location(self.cfg, "Remote (United States) | Toronto, Canada")

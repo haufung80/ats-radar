@@ -652,8 +652,13 @@ def _label(text):
     return text.upper() if len(text) <= 3 else text.title()
 
 
-def _only_region_words(text):
-    """Nothing but workplace, region and country words ("Canada (Hybrid)", "US, Canada", "Remote - ON")."""
+def _only_region_words(text, provinces=False):
+    """Nothing but workplace, region and country words ("Canada (Hybrid)", "US, Canada", "Remote - ON").
+
+    With `provinces`, other provinces count as region words too ("British Columbia, Ontario, Alberta").
+    """
+    if provinces:
+        text = PROVINCES.sub("", text)
     return not LETTER.search(NEUTRAL.sub("", HOME_CODE.sub("", text)))
 
 
@@ -661,26 +666,26 @@ def _home_names(text):
     return {name.lower() for name in HOME.findall(text)} | {HOME_CODES[code] for code in HOME_CODE.findall(text)}
 
 
+def _home_label(names):
+    """"Canada" or "Ontario" from the home regions named (Canada wins), else None."""
+    return "Canada" if "canada" in names else "Ontario" if names else None
+
+
 def _home_region(text):
-    """"Canada" or "Ontario" when the text names a home region by name or code (Canada wins), else None."""
-    found = _home_names(text)
-    return "Canada" if "canada" in found else "Ontario" if found else None
-
-
-def _province_list_with_ontario(text):
-    """"British Columbia, Ontario, Alberta": a list of provinces that includes Ontario (a list without it does not count)."""
-    return "ontario" in _home_names(text) and bool(PROVINCES.search(text)) and _only_region_words(PROVINCES.sub("", text))
+    return _home_label(_home_names(text))
 
 
 def judge_element(cfg, element):
     place = cfg.places.search(element)
-    home = _home_region(element)
+    names = _home_names(element)
+    home = _home_label(names)
     if not place and home:  # "Burlington, ON" counts, "Burlington, MA" does not
         place = cfg.places_in_ontario.search(element)
     if place:
         return Where("place", _label(place.group(0)))
     remote = REMOTE.search(element)
-    if home and (remote or _only_region_words(element) or _province_list_with_ontario(element)):
+    # a list of provinces counts only when Ontario is one of them: "Alberta, Canada" stays out
+    if home and (remote or _only_region_words(element, provinces="ontario" in names)):
         return Where("home", f"Remote · {home}" if remote else home)
     wide = WIDE.search(element)
     if wide and remote:
