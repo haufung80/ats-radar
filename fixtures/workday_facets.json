@@ -1,0 +1,1626 @@
+{
+ "td": [
+  {
+   "facetParameter": "timeType",
+   "descriptor": "Full Time or Part Time",
+   "values": [
+    {
+     "descriptor": "Full time",
+     "id": "14c9322ea8e3014f4096d9d2dc025400",
+     "count": 1343
+    },
+    {
+     "descriptor": "Part time",
+     "id": "14c9322ea8e301e83781d9d2dc025300",
+     "count": 286
+    }
+   ]
+  },
+  {
+   "facetParameter": "jobFamilyGroup",
+   "descriptor": "Job Category",
+   "values": [
+    {
+     "descriptor": "Personal & Commercial Banking",
+     "id": "de769652963501507c6225b50704f7ab",
+     "count": 940
+    },
+    {
+     "descriptor": "TD Wealth",
+     "id": "de7696529635010030cb40b5070409ac",
+     "count": 159
+    },
+    {
+     "descriptor": "Technology Solutions",
+     "id": "de769652963501f2001247b507040dac",
+     "count": 136
+    },
+    {
+     "descriptor": "Business Management, Strategy & Support",
+     "id": "de76965296350132873ffab40704dbab",
+     "count": 87
+    },
+    {
+     "descriptor": "Data & Analytics",
+     "id": "de76965296350195765906b50704e3ab",
+     "count": 47
+    },
+    {
+     "descriptor": "Finance",
+     "id": "de76965296350183dadf12b50704ebab",
+     "count": 46
+    },
+    {
+     "descriptor": "Compliance & Financial Crimes",
+     "id": "de769652963501c2bd4200b50704dfab",
+     "count": 42
+    },
+    {
+     "descriptor": "TD Insurance",
+     "id": "de76965296350107017a3ab5070405ac",
+     "count": 37
+    },
+    {
+     "descriptor": "Risk Management",
+     "id": "de769652963501ec556d31b50704ffab",
+     "count": 33
+    },
+    {
+     "descriptor": "TD Securities",
+     "id": "de769652963501d54ac13db5070407ac",
+     "count": 22
+    },
+    {
+     "descriptor": "Audit (Inactive)",
+     "id": "de7696529635017a8255f7b40704d9ab",
+     "count": 22
+    },
+    {
+     "descriptor": "Administration",
+     "id": "de7696529635014f38bef0b40704d5ab",
+     "count": 12
+    },
+    {
+     "descriptor": "Human Resources",
+     "id": "de769652963501ac04031cb50704f1ab",
+     "count": 9
+    },
+    {
+     "descriptor": "Marketing & Communications",
+     "id": "4725ff56919410108d9c1a08fe6d0000",
+     "count": 8
+    },
+    {
+     "descriptor": "Legal",
+     "id": "de76965296350161bd361fb50704f3ab",
+     "count": 8
+    },
+    {
+     "descriptor": "Governance & Control_ (Inactive)",
+     "id": "de769652963501ac759c18b50704efab",
+     "count": 6
+    },
+    {
+     "descriptor": "Enterprise Enabling Functions",
+     "id": "de76965296350124bb7c0cb50704e7ab",
+     "count": 6
+    },
+    {
+     "descriptor": "TD General",
+     "id": "de769652963501c13e4e37b5070403ac",
+     "count": 4
+    },
+    {
+     "descriptor": "Product Management_ (Inactive)",
+     "id": "de7696529635014387912bb50704fbab",
+     "count": 3
+    },
+    {
+     "descriptor": "Corporate Services",
+     "id": "ae6d06a4ad45100ba686528006880000",
+     "count": 2
+    },
+    {
+     "descriptor": "Procurement & Sourcing (Inactive)",
+     "id": "de769652963501c3bbdf28b50704f9ab",
+     "count": 1
+    },
+    {
+     "descriptor": "EPOCH LLC (Inactive)",
+     "id": "de76965296350112b67d0fb50704e9ab",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "facetParameter": "jobFamily",
+   "descriptor": "Job Family",
+   "values": [
+    {
+     "descriptor": "Retail Sales & Service",
+     "id": "de7696529635010d9c77900d070471ab",
+     "count": 898
+    },
+    {
+     "descriptor": "Wealth RM & Sales",
+     "id": "f65f1276dc2910107a155cbc5b760000",
+     "count": 152
+    },
+    {
+     "descriptor": "Engineering",
+     "id": "de769652963501beebbffd0c0704ffaa",
+     "count": 103
+    },
+    {
+     "descriptor": "Internal Audit",
+     "id": "de769652963501b6b966380d07042fab",
+     "count": 45
+    },
+    {
+     "descriptor": "Product Servicing/Customer Operations",
+     "id": "f7777a07badf100ba1ea5a02ec390000",
+     "count": 43
+    },
+    {
+     "descriptor": "Commercial RM & Sales",
+     "id": "72cf88bd26a4101079ca77925bcd0000",
+     "count": 41
+    },
+    {
+     "descriptor": "Insurance Claims Management",
+     "id": "de769652963501bd4509330d07042bab",
+     "count": 36
+    },
+    {
+     "descriptor": "Business Mgmt, Strategy & Governance",
+     "id": "de76965296350151f6b9af0c0704bbaa",
+     "count": 23
+    },
+    {
+     "descriptor": "Underwriting & Portfolio Management",
+     "id": "0a0eaada4e80100ba1ebba67c4400000",
+     "count": 19
+    },
+    {
+     "descriptor": "Information Technology",
+     "id": "1a7ff4b3fd6f103167e64d6ec2870000",
+     "count": 18
+    },
+    {
+     "descriptor": "Compliance Business Oversight",
+     "id": "de7696529635015d3ea7c30c0704cdaa",
+     "count": 17
+    },
+    {
+     "descriptor": "Advanced Analytics & AI",
+     "id": "a43b6f90f37e105030f80c43f8da0000",
+     "count": 16
+    },
+    {
+     "descriptor": "Technology Operations & Support",
+     "id": "704d7f68d61b10548925f310c20c0000",
+     "count": 15
+    },
+    {
+     "descriptor": "Reporting & Insights",
+     "id": "b54479d99dcd105030ee58df4e9f0000",
+     "count": 15
+    },
+    {
+     "descriptor": "Governance & Control",
+     "id": "de769652963501276266b10d07048bab",
+     "count": 14
+    },
+    {
+     "descriptor": "Operational Risk",
+     "id": "dcb5568d022f1057ba9ff6a5ecc00000",
+     "count": 12
+    },
+    {
+     "descriptor": "Business Aligned Finance",
+     "id": "b54479d99dcd105030ed0c5b70a60000",
+     "count": 12
+    },
+    {
+     "descriptor": "Credit Risk Management",
+     "id": "de769652963501fb55bce40c0704e9aa",
+     "count": 11
+    },
+    {
+     "descriptor": "Administrative / Exec Assistant",
+     "id": "de769652963501a1b5b4850c070495aa",
+     "count": 11
+    },
+    {
+     "descriptor": "Artificial Intelligence",
+     "id": "a43b6f90f37e105030f82319cf1f0000",
+     "count": 10
+    },
+    {
+     "descriptor": "Financial Crime Risk Management",
+     "id": "b54479d99dcd105030ed94a6df4b0000",
+     "count": 9
+    },
+    {
+     "descriptor": "Marketing",
+     "id": "1a7ff4b3fd6f103167e699286a250000",
+     "count": 8
+    },
+    {
+     "descriptor": "Market Risk Management",
+     "id": "de7696529635017a5e49530d070443ab",
+     "count": 7
+    },
+    {
+     "descriptor": "TDS Research",
+     "id": "de76965296350189ba75d00d0704a1ab",
+     "count": 7
+    },
+    {
+     "descriptor": "Actuarial Sciences",
+     "id": "de769652963501308855800c070491aa",
+     "count": 7
+    },
+    {
+     "descriptor": "Accounting/Controllership",
+     "id": "2cf9fa9e9f191057ba9f653779700000",
+     "count": 6
+    },
+    {
+     "descriptor": "Legal Counsel",
+     "id": "de7696529635017fb8f24b0d07043dab",
+     "count": 5
+    },
+    {
+     "descriptor": "Global Transaction Banking",
+     "id": "de769652963501f89d411e0d07041bab",
+     "count": 5
+    },
+    {
+     "descriptor": "Compliance Governance and Operations",
+     "id": "de769652963501d26a65c80c0704d1aa",
+     "count": 5
+    },
+    {
+     "descriptor": "Product Management",
+     "id": "de7696529635015c335eb90d070491ab",
+     "count": 5
+    },
+    {
+     "descriptor": "Human Resources Executives",
+     "id": "de7696529635019152d22d0d070427ab",
+     "count": 4
+    },
+    {
+     "descriptor": "Corporate / Investment Banking Origination",
+     "id": "de769652963501797605d60c0704ddaa",
+     "count": 4
+    },
+    {
+     "descriptor": "Campus",
+     "id": "de769652963501ab29a8b80c0704c3aa",
+     "count": 4
+    },
+    {
+     "descriptor": "Sales & Trading",
+     "id": "de769652963501e3618e990d070479ab",
+     "count": 4
+    },
+    {
+     "descriptor": "TD Asset Management",
+     "id": "de7696529635016ae4b6ae0d070489ab",
+     "count": 3
+    },
+    {
+     "descriptor": "Strategic Sourcing & Procurement",
+     "id": "de769652963501a79781a40d070481ab",
+     "count": 3
+    },
+    {
+     "descriptor": "Legal Services",
+     "id": "de76965296350103f2ed500d070441ab",
+     "count": 3
+    },
+    {
+     "descriptor": "Wealth Operations (Inactive)",
+     "id": "de769652963501d307eeed0d0704b9ab",
+     "count": 3
+    },
+    {
+     "descriptor": "Compensation and Benefits",
+     "id": "f7777a07badf100ba1e95d6072160000",
+     "count": 2
+    },
+    {
+     "descriptor": "User Experience Design",
+     "id": "de769652963501a0feb1f60c0704f9aa",
+     "count": 2
+    },
+    {
+     "descriptor": "Treasury-Asset and Liability Management (Inactive)",
+     "id": "085947c59c60100106ecf56b18be0000",
+     "count": 1
+    },
+    {
+     "descriptor": "Compliance Executives",
+     "id": "de76965296350169e61ec60c0704cfaa",
+     "count": 1
+    },
+    {
+     "descriptor": "Commercial Lending (Inactive)",
+     "id": "de76965296350188df33bf0c0704c9aa",
+     "count": 1
+    },
+    {
+     "descriptor": "TD Wealth Executives",
+     "id": "de769652963501f1e6ecc20d070497ab",
+     "count": 1
+    },
+    {
+     "descriptor": "Audit Executives",
+     "id": "de7696529635018286c29b0c0704a9aa",
+     "count": 1
+    },
+    {
+     "descriptor": "Talent Acquisition",
+     "id": "de769652963501189597a90d070485ab",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "facetParameter": "remoteType",
+   "descriptor": "Remote Type",
+   "values": [
+    {
+     "descriptor": "Onsite",
+     "id": "3f9079914dc21000b526dbcf4bd80001",
+     "count": 1229
+    },
+    {
+     "descriptor": "Office Focused",
+     "id": "3f9079914dc21000b526db345d5c0000",
+     "count": 318
+    },
+    {
+     "descriptor": "Remote",
+     "id": "3f9079914dc21000b526dbcf4bd80000",
+     "count": 78
+    },
+    {
+     "descriptor": "Flexible Work Arrangement",
+     "id": "3f9079914dc21000b526dc6965b90000",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "facetParameter": "locationMainGroup",
+   "values": [
+    {
+     "facetParameter": "locationCountry",
+     "descriptor": "Location Country",
+     "values": [
+      {
+       "descriptor": "Canada",
+       "id": "a30a87ed25634629aa6c3958aa2b91ea",
+       "count": 868
+      },
+      {
+       "descriptor": "Hong Kong",
+       "id": "d4afdeb461d446e4babd204bd102dba8",
+       "count": 1
+      },
+      {
+       "descriptor": "Ireland",
+       "id": "04a05835925f45b3a59406a2a6b72c8a",
+       "count": 7
+      },
+      {
+       "descriptor": "Japan",
+       "id": "8b705da2becf43cfaccc091da0988ab2",
+       "count": 2
+      },
+      {
+       "descriptor": "Korea, Republic of",
+       "id": "7a5a2aadf9d34086a2bfbfd408bc28da",
+       "count": 1
+      },
+      {
+       "descriptor": "Singapore",
+       "id": "80938777cac5440fab50d729f9634969",
+       "count": 19
+      },
+      {
+       "descriptor": "United Kingdom",
+       "id": "29247e57dbaf46fb855b224e03170bc7",
+       "count": 20
+      },
+      {
+       "descriptor": "United States of America",
+       "id": "bc33aa3152ec42d4995f4791a106ed09",
+       "count": 715
+      }
+     ]
+    },
+    {
+     "facetParameter": "locations",
+     "descriptor": "Locations",
+     "values": [
+      {
+       "descriptor": "1310 King Street East, Oshawa, Ontario",
+       "id": "de76965296350150712ebcbde8038d53",
+       "count": 1
+      },
+      {
+       "descriptor": "1470 Don Mills Road Corporate, Toronto, Ontario",
+       "id": "de769652963501b3a04e37c4e803215b",
+       "count": 1
+      },
+      {
+       "descriptor": "1595 Telesat Court Corporate, Ottawa, Ontario",
+       "id": "de769652963501bd773ec2cae803b062",
+       "count": 1
+      },
+      {
+       "descriptor": "1595 Telesat Court Insurance, Ottawa, Ontario",
+       "id": "a7a3f86db40a1001090ebe6ca9a50000",
+       "count": 1
+      },
+      {
+       "descriptor": "1966 Yonge Street, Toronto, Ontario",
+       "id": "de7696529635017a995e58bae803a54f",
+       "count": 1
+      },
+      {
+       "descriptor": "220 Commerce Valley Drive West Corporate, Markham, Ontario",
+       "id": "de7696529635015e5a4b82c5e8039d5c",
+       "count": 3
+      },
+      {
+       "descriptor": "250 Wincott Street, Unit 30, Etobicoke, Ontario",
+       "id": "de7696529635013548aba0cce803ef64",
+       "count": 1
+      },
+      {
+       "descriptor": "270 Raglan Street South, Renfrew, Ontario",
+       "id": "de769652963501d9fe9db8a9e8030e3c",
+       "count": 1
+      },
+      {
+       "descriptor": "305 Milner Avenue, Scarborough, Ontario",
+       "id": "de7696529635012b2369aecae8039762",
+       "count": 1
+      },
+      {
+       "descriptor": "3500 Steeles Avenue East, Markham, Ontario",
+       "id": "de7696529635019fe7a6d6c3e803ae5a",
+       "count": 1
+      },
+      {
+       "descriptor": "3500 Steeles Avenue East Insurance, Markham, Ontario",
+       "id": "d58ac98ce8ea1000cc91e203c1770000",
+       "count": 2
+      },
+      {
+       "descriptor": "350 Eramosa Road, Guelph, Ontario",
+       "id": "de76965296350118df187ab8e8037f4d",
+       "count": 1
+      },
+      {
+       "descriptor": "412 Albert Street, Waterloo, Ontario",
+       "id": "de76965296350195d1d950c9e803fd60",
+       "count": 1
+      },
+      {
+       "descriptor": "82 King Street West, Dundas, Ontario",
+       "id": "de76965296350130c84e98b8e803a24d",
+       "count": 1
+      },
+      {
+       "descriptor": "Ajax, Ontario",
+       "id": "dafbf576c2d210009453af560a720000",
+       "count": 4
+      },
+      {
+       "descriptor": "Alliston, Ontario",
+       "id": "dafbf576c2d210009454e04aa4bb0000",
+       "count": 1
+      },
+      {
+       "descriptor": "Amherstburg, Ontario",
+       "id": "dafbf576c2d21000945f1adb92220000",
+       "count": 1
+      },
+      {
+       "descriptor": "Ancaster, Ontario",
+       "id": "dafbf576c2d2100094527c9d284d0000",
+       "count": 1
+      },
+      {
+       "descriptor": "Angus, Ontario",
+       "id": "dafbf576c2d21000945d1f9eabe20000",
+       "count": 1
+      },
+      {
+       "descriptor": "Arnprior, Ontario",
+       "id": "dafbf576c2d210009459d6e5884c0000",
+       "count": 2
+      },
+      {
+       "descriptor": "Arthur, Ontario",
+       "id": "dafbf576c2d210009454010487cf0000",
+       "count": 1
+      },
+      {
+       "descriptor": "Aurora, Ontario",
+       "id": "dafbf576c2d2100094538db4cf280000",
+       "count": 1
+      },
+      {
+       "descriptor": "Bancroft, Ontario",
+       "id": "dafbf576c2d210009457537cc0180000",
+       "count": 1
+      },
+      {
+       "descriptor": "Barrie, Ontario",
+       "id": "dafbf576c2d21000944f8a318c8a0000",
+       "count": 6
+      },
+      {
+       "descriptor": "Beamsville, Ontario",
+       "id": "dafbf576c2d21000945b42d943980000",
+       "count": 1
+      },
+      {
+       "descriptor": "Beaverton, Ontario",
+       "id": "dafbf576c2d210009459ca486cab0000",
+       "count": 1
+      },
+      {
+       "descriptor": "Belleville, Ontario",
+       "id": "dafbf576c2d210009453537eeb9e0000",
+       "count": 2
+      },
+      {
+       "descriptor": "Bowmanville, Ontario",
+       "id": "dafbf576c2d21000945cd5c6ad860000",
+       "count": 1
+      },
+      {
+       "descriptor": "Bracebridge, Ontario",
+       "id": "dafbf576c2d21000945bca9018b10000",
+       "count": 3
+      },
+      {
+       "descriptor": "Bradford, Ontario",
+       "id": "dafbf576c2d21000945b49733dbf0000",
+       "count": 1
+      },
+      {
+       "descriptor": "Brampton, Ontario",
+       "id": "dafbf576c2d21000944f01eff8fe0000",
+       "count": 13
+      },
+      {
+       "descriptor": "Brantford, Ontario",
+       "id": "dafbf576c2d210009456c4a5a86f0000",
+       "count": 1
+      },
+      {
+       "descriptor": "Brockville, Ontario",
+       "id": "dafbf576c2d2100094559454bec30000",
+       "count": 3
+      },
+      {
+       "descriptor": "Brooklin, Ontario",
+       "id": "dafbf576c2d210009451c45c3ef20000",
+       "count": 2
+      },
+      {
+       "descriptor": "Burlington, Ontario",
+       "id": "dafbf576c2d210009453d5c14bf90000",
+       "count": 8
+      },
+      {
+       "descriptor": "Cambridge, Ontario",
+       "id": "dafbf576c2d2100094518abc4d510000",
+       "count": 2
+      },
+      {
+       "descriptor": "Campbellford, Ontario",
+       "id": "dafbf576c2d21000945ad7efc3300000",
+       "count": 1
+      },
+      {
+       "descriptor": "Carleton Place, Ontario",
+       "id": "dafbf576c2d21000945cc7fa34510000",
+       "count": 2
+      },
+      {
+       "descriptor": "Chatham, Ontario",
+       "id": "dafbf576c2d2100094577eb0c4b70000",
+       "count": 2
+      },
+      {
+       "descriptor": "Chesterville, Ontario",
+       "id": "dafbf576c2d21000945c0fb6100e0000",
+       "count": 1
+      },
+      {
+       "descriptor": "101 North Tryon Street, Charlotte, North Carolina",
+       "id": "bfe8ba9dabe610015b6bb8d6a0a50000",
+       "count": 1
+      },
+      {
+       "descriptor": "1060-1068 Stelton Road, Piscataway, New Jersey",
+       "id": "de769652963501b6cbd6bdece803a789",
+       "count": 1
+      },
+      {
+       "descriptor": "1130 King-Georges Street, Longueuil, Quebec",
+       "id": "6a2d4283141101282661ea5f0c1dfc9c",
+       "count": 2
+      },
+      {
+       "descriptor": "11325 North Community House Road, Suite 575, Charlotte, North Carolina",
+       "id": "de769652963501cdd1b376dde9036aa3",
+       "count": 1
+      },
+      {
+       "descriptor": "1140 Johnson Street, Coquitlam, British Columbia",
+       "id": "de76965296350187dd1342b5e803ba49",
+       "count": 1
+      },
+      {
+       "descriptor": "13024 Ballantyne Corporate Place, Charlotte, North Carolina",
+       "id": "7e592fbc65801001b48261e1d1720000",
+       "count": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "facetParameter": "distance",
+   "descriptor": "Distance",
+   "values": [
+    {
+     "descriptor": "10 miles",
+     "id": "a538cdb60a631000078a2c60ed1700f3",
+     "count": 1
+    },
+    {
+     "descriptor": "25 miles",
+     "id": "a538cdb60a631000078a2c6a410300f4",
+     "count": 1
+    },
+    {
+     "descriptor": "50 miles",
+     "id": "a538cdb60a631000078a2c6eadd300f5",
+     "count": 1
+    },
+    {
+     "descriptor": "100 miles",
+     "id": "a538cdb60a631000078a2c71efcc00f6",
+     "count": 1
+    },
+    {
+     "descriptor": "Any Distance",
+     "id": "a538cdb60a631000078a2c74f73b00f7",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "mastercard": [
+  {
+   "facetParameter": "jobFamilyGroup",
+   "descriptor": "Job Category",
+   "values": [
+    {
+     "descriptor": "Engineering",
+     "id": "189119ebe266100103737c3d6a6e0000",
+     "count": 120
+    },
+    {
+     "descriptor": "Advisors & Consulting Services",
+     "id": "04fcfb2e3b294a62813e23ef34d8e6f9",
+     "count": 77
+    },
+    {
+     "descriptor": "Sales Function",
+     "id": "04fe0e372b1b4b48a752fd254d55050f",
+     "count": 58
+    },
+    {
+     "descriptor": "Product",
+     "id": "2008c8ccf9ae4e56b7d0ea7b3d319a98",
+     "count": 56
+    },
+    {
+     "descriptor": "AI & Data",
+     "id": "0ea6171d1dd81001035429e2c6b00000",
+     "count": 38
+    },
+    {
+     "descriptor": "Core Finance",
+     "id": "32c63b91509d103811a310695e3f3146",
+     "count": 31
+    },
+    {
+     "descriptor": "Technology Design and Development",
+     "id": "866c0ed135ff106f00587685e7483440",
+     "count": 28
+    },
+    {
+     "descriptor": "Market Development",
+     "id": "0d55cde3a1344a42980c0c57e3cb2c0d",
+     "count": 22
+    },
+    {
+     "descriptor": "Customer & Product Delivery",
+     "id": "9290e3c013ea406499c856229ef7803a",
+     "count": 15
+    },
+    {
+     "descriptor": "Business Enablers",
+     "id": "32c63b91509d1037cdc1ee728fc05b02",
+     "count": 9
+    },
+    {
+     "descriptor": "Law",
+     "id": "c60a11dae9894e08bbbaafe81ffe802e",
+     "count": 8
+    },
+    {
+     "descriptor": "Corporate Security",
+     "id": "ef682c24739410700797d3388abcc077",
+     "count": 6
+    },
+    {
+     "descriptor": "Franchise",
+     "id": "32c63b91509d1037cc6b302f197541c2",
+     "count": 5
+    },
+    {
+     "descriptor": "Technology Services",
+     "id": "866c0ed135ff106f00a52e9d27783579",
+     "count": 4
+    },
+    {
+     "descriptor": "Customer Solutions Center",
+     "id": "865325d6e168015cf3f934f61401c112",
+     "count": 4
+    },
+    {
+     "descriptor": "SME Finance",
+     "id": "b260be41c1681039ea7c38ed855a0e91",
+     "count": 3
+    },
+    {
+     "descriptor": "People Business Partnership",
+     "id": "ab72ed044cef10bb74823bc0bf9185ab",
+     "count": 3
+    },
+    {
+     "descriptor": "Other",
+     "id": "70c27ec1148d483eb285aaadb278ef42",
+     "count": 3
+    },
+    {
+     "descriptor": "Marketing Function",
+     "id": "8c67e6c96fdb109e5237ff3afb39f2ed",
+     "count": 3
+    },
+    {
+     "descriptor": "HR Centers of Excellence",
+     "id": "ab72ed044cef10bb7489bcbb813585b6",
+     "count": 3
+    },
+    {
+     "descriptor": "Customer Care",
+     "id": "5e264a14ec61415387841f699cd12089",
+     "count": 3
+    },
+    {
+     "descriptor": "Compliance",
+     "id": "32c63b91509d1037cd5d601cd83e54c4",
+     "count": 3
+    },
+    {
+     "descriptor": "Communications Function",
+     "id": "8c67e6c96fdb109e5232983f2c61f2dc",
+     "count": 3
+    },
+    {
+     "descriptor": "Senior Management Jobs Function",
+     "id": "a3f527fda4f544a680465fc47aa23cfc",
+     "count": 2
+    },
+    {
+     "descriptor": "Public Policy Function",
+     "id": "32c63b91509d1037cd963734aafe57d7",
+     "count": 2
+    },
+    {
+     "descriptor": "GBSC - HR",
+     "id": "ab72ed044cef10bb748e3428ef6985d8",
+     "count": 2
+    },
+    {
+     "descriptor": "Customer Experience Design",
+     "id": "6e89917196f001d33571f584ef4b6e21",
+     "count": 2
+    },
+    {
+     "descriptor": "Corporate Services",
+     "id": "0517b29ebd2d446c852c371da9c82e9c",
+     "count": 2
+    },
+    {
+     "descriptor": "Business Support Function",
+     "id": "accc95513ddc4bb58bafff67ba3c8eeb",
+     "count": 2
+    },
+    {
+     "descriptor": "Strategy",
+     "id": "32c63b91509d1037ce0195a4502c5f43",
+     "count": 1
+    },
+    {
+     "descriptor": "Economists",
+     "id": "399681f4dd701001429476994d0e0000",
+     "count": 1
+    },
+    {
+     "descriptor": "Customer Success",
+     "id": "8256a551a4391001f068799116150000",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "facetParameter": "workerSubType",
+   "descriptor": "Job Type",
+   "values": [
+    {
+     "descriptor": "Regular",
+     "id": "4989ab17f4c24a42a64a54369451fb0b",
+     "count": 518
+    },
+    {
+     "descriptor": "Intern",
+     "id": "cfba33fac07f49c9b6d3d53336c6a291",
+     "count": 1
+    },
+    {
+     "descriptor": "Contractor",
+     "id": "d034e257c279444eb32430e0b7d21875",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "facetParameter": "timeType",
+   "descriptor": "Time Type",
+   "values": [
+    {
+     "descriptor": "Full time",
+     "id": "6580990a12634e01b59be43712d78b21",
+     "count": 520
+    }
+   ]
+  },
+  {
+   "facetParameter": "locationMainGroup",
+   "values": [
+    {
+     "facetParameter": "locations",
+     "descriptor": "Locations",
+     "values": [
+      {
+       "descriptor": "Toronto, Canada",
+       "id": "abb6e89c39b847c49cb2958e421072b3",
+       "count": 26
+      },
+      {
+       "descriptor": "Toronto, Canada (Ethoca)",
+       "id": "bea842055ec0010f8fa2f063710e65dd",
+       "count": 4
+      },
+      {
+       "descriptor": "Vancouver, Canada",
+       "id": "15854e620ab6014e5c345533ce3e0c5d",
+       "count": 4
+      },
+      {
+       "descriptor": "Waterloo, Belgium",
+       "id": "7bf492953b4546a3b87d7c3d3ec8b702",
+       "count": 2
+      },
+      {
+       "descriptor": "Amsterdam, Netherlands",
+       "id": "d06ee6290c35428bbe94c4eeb43f1ec9",
+       "count": 2
+      },
+      {
+       "descriptor": "Arlington, Virginia",
+       "id": "8eab563831bf10acb54f0f21651ed219",
+       "count": 22
+      },
+      {
+       "descriptor": "Arlington, Virginia",
+       "id": "3b2ad45f5eca10bd534be5fa946139c3",
+       "count": 7
+      },
+      {
+       "descriptor": "Athens, Greece",
+       "id": "8eab563831bf10acb58c9e6c3e92d397",
+       "count": 1
+      },
+      {
+       "descriptor": "Atlanta, Georgia",
+       "id": "a52da795b81f100109d635958d730000",
+       "count": 11
+      },
+      {
+       "descriptor": "Atlanta, Georgia (675 Ponce De Leon Ave NE)",
+       "id": "85482cdd21931001b922354af3a90000",
+       "count": 6
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "capitalone": [
+  {
+   "facetParameter": "timeType",
+   "descriptor": "Full/Part-time",
+   "values": [
+    {
+     "descriptor": "Full time",
+     "id": "2ed180e199081055c65d9d6853aa022d",
+     "count": 1989
+    },
+    {
+     "descriptor": "Part time",
+     "id": "2ed180e199081055c65d9d6618d9022c",
+     "count": 43
+    }
+   ]
+  },
+  {
+   "facetParameter": "workerSubType",
+   "descriptor": "Job Type",
+   "values": [
+    {
+     "descriptor": "Defined Term Contractor (Fixed Term)",
+     "id": "a12c70bf789e10572aab95b63d0419b2",
+     "count": 3
+    },
+    {
+     "descriptor": "Intern",
+     "id": "a12c70bf789e10572aab83c4780919ad",
+     "count": 6
+    },
+    {
+     "descriptor": "Regular",
+     "id": "a12c70bf789e10572aab8e8909a619ae",
+     "count": 2023
+    }
+   ]
+  },
+  {
+   "facetParameter": "jobFamilyGroup",
+   "descriptor": "Job Category",
+   "values": [
+    {
+     "descriptor": "AI & ML Engineering and Sciences",
+     "id": "797094e02d441000c3f4fece96e10000",
+     "count": 135
+    },
+    {
+     "descriptor": "Analysis",
+     "id": "a12c70bf789e105802e9caf800542991",
+     "count": 288
+    },
+    {
+     "descriptor": "Branch Distribution",
+     "id": "a12c70bf789e105802e9cf73b4f82995",
+     "count": 99
+    },
+    {
+     "descriptor": "Brand",
+     "id": "a12c70bf789e105802e9d188fa7e2997",
+     "count": 25
+    },
+    {
+     "descriptor": "Business Banking",
+     "id": "a12c70bf789e105802e9d5b44218299b",
+     "count": 4
+    },
+    {
+     "descriptor": "Client-Development",
+     "id": "a12c70bf789e105802e9d9f2a41c299f",
+     "count": 11
+    },
+    {
+     "descriptor": "Commercial",
+     "id": "a12c70bf789e105802e9dc16b1ef29a1",
+     "count": 19
+    },
+    {
+     "descriptor": "Cyber",
+     "id": "a3ffb53edaa61000c3f5dc76643a0000",
+     "count": 16
+    },
+    {
+     "descriptor": "Data-Engineering",
+     "id": "23c40d87cd84100035bd9201b2bf0000",
+     "count": 51
+    },
+    {
+     "descriptor": "Finance",
+     "id": "a12c70bf789e105802e9de2c3b5f29a3",
+     "count": 68
+    },
+    {
+     "descriptor": "Global Payment Network",
+     "id": "30fda0218e6b10018ebf10262f7f0000",
+     "count": 16
+    },
+    {
+     "descriptor": "Global Workplace Services",
+     "id": "a12c70bf789e105802ea070bb56829c9",
+     "count": 6
+    },
+    {
+     "descriptor": "Governance",
+     "id": "a12c70bf789e105802e9e041c73d29a5",
+     "count": 27
+    },
+    {
+     "descriptor": "Human Resources",
+     "id": "a12c70bf789e105802e9cd5dd4a72993",
+     "count": 77
+    },
+    {
+     "descriptor": "Infrastructure Engineering",
+     "id": "c456977f3e611000c3e1be4b227f0000",
+     "count": 14
+    },
+    {
+     "descriptor": "Legal",
+     "id": "a12c70bf789e105802e9ebe1fe7b29af",
+     "count": 31
+    },
+    {
+     "descriptor": "Operations & Call Center",
+     "id": "a12c70bf789e105802e9f01e573d29b3",
+     "count": 21
+    },
+    {
+     "descriptor": "Process/Project Mgmt",
+     "id": "a12c70bf789e105802e9f233f4f829b5",
+     "count": 88
+    },
+    {
+     "descriptor": "Product",
+     "id": "a12c70bf789e105802e9f44b764529b7",
+     "count": 321
+    },
+    {
+     "descriptor": "Risk-Management",
+     "id": "a12c70bf789e105802e9f66cbd7d29b9",
+     "count": 100
+    },
+    {
+     "descriptor": "Sale",
+     "id": "a12c70bf789e105802e9fcad399829bf",
+     "count": 17
+    },
+    {
+     "descriptor": "Shared Support",
+     "id": "a12c70bf789e105802e9feb2e30529c1",
+     "count": 36
+    },
+    {
+     "descriptor": "Software-Engineering",
+     "id": "23c40d87cd84100035bd7d9296540000",
+     "count": 461
+    },
+    {
+     "descriptor": "Special-JC",
+     "id": "a12c70bf789e105802ea00c91dfd29c3",
+     "count": 1
+    },
+    {
+     "descriptor": "Tech Delivery",
+     "id": "797094e02d441000c3f51c4997090000",
+     "count": 10
+    },
+    {
+     "descriptor": "Technology",
+     "id": "a12c70bf789e105802e9e79458dc29ab",
+     "count": 62
+    },
+    {
+     "descriptor": "Tech Operations",
+     "id": "eaacc21c45691000c3e9ee9790cc0000",
+     "count": 22
+    },
+    {
+     "descriptor": "Vendor Management",
+     "id": "a12c70bf789e105802ea0505747429c7",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "facetParameter": "locationMainGroup",
+   "values": [
+    {
+     "facetParameter": "locations",
+     "descriptor": "Locations",
+     "values": [
+      {
+       "descriptor": "Toronto, ON",
+       "id": "5303cb0ddb47102d5fab484784240953",
+       "count": 39
+      },
+      {
+       "descriptor": "Alabang, Muntinlupa City",
+       "id": "5303cb0ddb47102d5fab580903990962",
+       "count": 24
+      },
+      {
+       "descriptor": "Alexandria, LA",
+       "id": "5303cb0ddb47102d5fa921537093073f",
+       "count": 1
+      },
+      {
+       "descriptor": "Alpharetta, GA",
+       "id": "5303cb0ddb47102d5faa8f97795608a1",
+       "count": 3
+      },
+      {
+       "descriptor": "Annapolis, MD",
+       "id": "5303cb0ddb47102d5fa01423890e0180",
+       "count": 1
+      },
+      {
+       "descriptor": "Anytown, IL",
+       "id": "62f0394a62dd014de92ccde309192688",
+       "count": 4
+      },
+      {
+       "descriptor": "Astoria, NY",
+       "id": "5303cb0ddb47102d5fa2bff8ec720438",
+       "count": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "sunlife": [
+  {
+   "facetParameter": "Location_Country",
+   "descriptor": "Country",
+   "values": [
+    {
+     "descriptor": "Canada",
+     "id": "a30a87ed25634629aa6c3958aa2b91ea",
+     "count": 103
+    },
+    {
+     "descriptor": "Philippines",
+     "id": "e56f1daf83e04bacae794ba5c5593560",
+     "count": 60
+    },
+    {
+     "descriptor": "Hong Kong",
+     "id": "d4afdeb461d446e4babd204bd102dba8",
+     "count": 50
+    },
+    {
+     "descriptor": "Indonesia",
+     "id": "b31234dbcdda4da9ba8fa073c5944e36",
+     "count": 10
+    },
+    {
+     "descriptor": "United States of America",
+     "id": "bc33aa3152ec42d4995f4791a106ed09",
+     "count": 10
+    },
+    {
+     "descriptor": "China",
+     "id": "6cb77610a8a543aea2d6bc10457e35d4",
+     "count": 5
+    },
+    {
+     "descriptor": "Ireland",
+     "id": "04a05835925f45b3a59406a2a6b72c8a",
+     "count": 2
+    },
+    {
+     "descriptor": "Singapore",
+     "id": "80938777cac5440fab50d729f9634969",
+     "count": 2
+    },
+    {
+     "descriptor": "India",
+     "id": "c4f78be1a8f14da0ab49ce1162348a5e",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "facetParameter": "jobFamily",
+   "descriptor": "Job Category",
+   "values": [
+    {
+     "descriptor": "Sales - Client Relationship Management",
+     "id": "08789216add04b0cb86c9894cc837e16",
+     "count": 31
+    },
+    {
+     "descriptor": "Call Centre",
+     "id": "1aca6018c5b24dac8086d6c04965d452",
+     "count": 26
+    },
+    {
+     "descriptor": "IT - Technology Services",
+     "id": "fc46f3fb6ab24457be62e0b15c2c0101",
+     "count": 20
+    },
+    {
+     "descriptor": "Actuarial",
+     "id": "fa63dd0792c64e89bd668befe955ec6f",
+     "count": 13
+    },
+    {
+     "descriptor": "Sales - Direct",
+     "id": "bc4829e1660c4e4ab88a538aa5f904af",
+     "count": 12
+    },
+    {
+     "descriptor": "Finance",
+     "id": "53d27f89e8354154af92eafabbce6446",
+     "count": 12
+    },
+    {
+     "descriptor": "Claims - Life & Disability",
+     "id": "91a5f2586cec4adda47565175adaf568",
+     "count": 11
+    },
+    {
+     "descriptor": "Customer Service / Operations",
+     "id": "898fd004d3274292a7533f42ad99c3fb",
+     "count": 10
+    },
+    {
+     "descriptor": "Channel Management",
+     "id": "4c98a13ff1df4ab192e8fbacaf508c89",
+     "count": 9
+    },
+    {
+     "descriptor": "Temporary Employee",
+     "id": "715a3a68003244208bcad9ce50643f83",
+     "count": 9
+    },
+    {
+     "descriptor": "Sales - Distribution Support",
+     "id": "b14808e98f524e4ba85ad041ac5e8d23",
+     "count": 9
+    },
+    {
+     "descriptor": "Marketing",
+     "id": "73ff3d339b2b45178c8c6c04a43a75bd",
+     "count": 9
+    },
+    {
+     "descriptor": "IT - Application Development",
+     "id": "b18e449d87914e8db756066e35d5f247",
+     "count": 8
+    },
+    {
+     "descriptor": "Advanced Analytics",
+     "id": "e3d0150f040210589473d239f729eb8f",
+     "count": 6
+    },
+    {
+     "descriptor": "Risk Management",
+     "id": "29595e71cb5c4de395960e4a75a223eb",
+     "count": 6
+    },
+    {
+     "descriptor": "Project Management - Systems",
+     "id": "8d136aa33c294f83820aac929c70a51c",
+     "count": 6
+    },
+    {
+     "descriptor": "Compliance",
+     "id": "122112fb6d0c4d52b5765fad223ebf23",
+     "count": 5
+    },
+    {
+     "descriptor": "Product Owner",
+     "id": "6815a54f97570183a1ea388d6201977d",
+     "count": 4
+    },
+    {
+     "descriptor": "Product",
+     "id": "af28143d116a4f55aae4623c247dbb96",
+     "count": 4
+    },
+    {
+     "descriptor": "Sales - SIP",
+     "id": "3e5a31cffc454878a8a6540cf47799db",
+     "count": 3
+    },
+    {
+     "descriptor": "IT - Digital Development",
+     "id": "9d42de6b15aa0173c155daaa6201da7f",
+     "count": 2
+    },
+    {
+     "descriptor": "Underwriting - Individual",
+     "id": "a6956d621db947a8ab90c2e22460bfb8",
+     "count": 2
+    },
+    {
+     "descriptor": "Procurement",
+     "id": "9ca38847b3554a24b463545bb78fd164",
+     "count": 2
+    },
+    {
+     "descriptor": "Office Administration",
+     "id": "3e755e3a4f044de19bfa9cf9a2f2316a",
+     "count": 2
+    },
+    {
+     "descriptor": "Investments",
+     "id": "2e6baebd5ca24176b2d84f39b4cfdb71",
+     "count": 2
+    },
+    {
+     "descriptor": "Human Resources",
+     "id": "29beabd0d8d54d169df9d5c59289a2e3",
+     "count": 2
+    },
+    {
+     "descriptor": "Facilities",
+     "id": "d1797da7823948dcb66cdabdc27005a7",
+     "count": 2
+    },
+    {
+     "descriptor": "Sustainability",
+     "id": "532c8c4b0bee1000becd293950bf0000",
+     "count": 1
+    },
+    {
+     "descriptor": "Client / User Experience Design",
+     "id": "6815a54f97570136f62568916201997d",
+     "count": 1
+    },
+    {
+     "descriptor": "Corporate Development & Strategy",
+     "id": "67b1657cacee010fddf4b0ba9e0187d6",
+     "count": 1
+    },
+    {
+     "descriptor": "Claims – Clinical",
+     "id": "d75874e24cb401b0b8b43ab4a70160bc",
+     "count": 1
+    },
+    {
+     "descriptor": "Asset Management",
+     "id": "c5fc1a8b28920121c01af971f13d27bb",
+     "count": 1
+    },
+    {
+     "descriptor": "Business Development - Non Actuarial",
+     "id": "0bf3cd0169574b7ca1b88feb1073438b",
+     "count": 1
+    },
+    {
+     "descriptor": "Underwriting - Group",
+     "id": "6babd81e7bcc4fd7a491354d2e45c3c2",
+     "count": 1
+    },
+    {
+     "descriptor": "Training & Development",
+     "id": "d956f69b506142d787672c636d41941f",
+     "count": 1
+    },
+    {
+     "descriptor": "Sales - Indirect",
+     "id": "3674a9f241db4f7fbd8f550367641646",
+     "count": 1
+    },
+    {
+     "descriptor": "Legal",
+     "id": "075d04c42eec46b7bc12eb32f8c3ef29",
+     "count": 1
+    },
+    {
+     "descriptor": "Internal Audit",
+     "id": "2bc32d720af041b88fac4590497ba725",
+     "count": 1
+    },
+    {
+     "descriptor": "Communications",
+     "id": "a787daed56314a12bbc8fe5e2377dcd6",
+     "count": 1
+    },
+    {
+     "descriptor": "Business Analysis - Systems",
+     "id": "1266de4bd44c4b04b41eb5eff1089126",
+     "count": 1
+    },
+    {
+     "descriptor": "Business Analysis - Process",
+     "id": "a9f6da75f86e4c78a6c3ffd92d0c61c1",
+     "count": 1
+    },
+    {
+     "descriptor": "Administrative Services",
+     "id": "06cd5a445b7d440fb9faed323bdeee46",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "facetParameter": "timeType",
+   "descriptor": "Time Type",
+   "values": [
+    {
+     "descriptor": "Full time",
+     "id": "902e0bbe2cc64592936970c0054c6369",
+     "count": 240
+    },
+    {
+     "descriptor": "Part time",
+     "id": "66f1da8c26eb401798ac7b9677e23f1f",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "facetParameter": "workerSubType",
+   "descriptor": "Job Type",
+   "values": [
+    {
+     "descriptor": "Regular",
+     "id": "43e0be45707e429082a9936c2e7179e9",
+     "count": 195
+    },
+    {
+     "descriptor": "Temporary (Fixed Term)",
+     "id": "dce52c99479747cbae8477f540b1dfa4",
+     "count": 35
+    },
+    {
+     "descriptor": "Fixed Term (Fixed Term)",
+     "id": "fbafde9c07d2465682766b195083aadb",
+     "count": 10
+    },
+    {
+     "descriptor": "Casual (Fixed Term)",
+     "id": "8ed08b990fb94ddcbe7ee8791772a89b",
+     "count": 1
+    },
+    {
+     "descriptor": "Consultant",
+     "id": "8503918d51e81000a7473194c4260000",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "facetParameter": "locationMainGroup",
+   "values": [
+    {
+     "facetParameter": "primaryLocation",
+     "descriptor": "City",
+     "values": [
+      {
+       "descriptor": "Ajax, Ontario",
+       "id": "7fe33f7ef95b100107e0e9dcddd60000",
+       "count": 1
+      },
+      {
+       "descriptor": "Barrie, Ontario",
+       "id": "07092c6e50bc01249f91b708192d7b11",
+       "count": 1
+      },
+      {
+       "descriptor": "London, Ontario",
+       "id": "07092c6e50bc0193d4657c0a192d4013",
+       "count": 1
+      },
+      {
+       "descriptor": "Mississauga, Ontario",
+       "id": "07092c6e50bc01b295d8b90a192d8113",
+       "count": 1
+      },
+      {
+       "descriptor": "North York, Ontario",
+       "id": "07092c6e50bc0127378d190c192de914",
+       "count": 4
+      },
+      {
+       "descriptor": "Oakville, Ontario",
+       "id": "07092c6e50bc01d750f40b0b192dcc13",
+       "count": 1
+      },
+      {
+       "descriptor": "Ottawa, Ontario",
+       "id": "07092c6e50bc01878f13270a192deb12",
+       "count": 1
+      },
+      {
+       "descriptor": "Richmond Hill, Ontario",
+       "id": "07092c6e50bc01ccc3005a0b192d1c14",
+       "count": 1
+      },
+      {
+       "descriptor": "Scarborough, Ontario",
+       "id": "07092c6e50bc01479c68c70b192d8f14",
+       "count": 2
+      },
+      {
+       "descriptor": "Toronto, Ontario",
+       "id": "07092c6e50bc0196a39a9c09192d5a12",
+       "count": 30
+      },
+      {
+       "descriptor": "Waterloo, Ontario",
+       "id": "07092c6e50bc01727d57f10a192db313",
+       "count": 14
+      },
+      {
+       "descriptor": "Windsor, Ontario",
+       "id": "07092c6e50bc01cdf7d96e0c192d4315",
+       "count": 1
+      },
+      {
+       "descriptor": "Bedford, Nova Scotia",
+       "id": "7fe33f7ef95b100108076d0535570000",
+       "count": 3
+      },
+      {
+       "descriptor": "Beijing, Beijing",
+       "id": "07092c6e50bc01918a3c070c192dd514",
+       "count": 5
+      },
+      {
+       "descriptor": "Brossard, Quebec",
+       "id": "07092c6e50bc012488aecb0a192d9013",
+       "count": 1
+      },
+      {
+       "descriptor": "Burnaby, British Columbia",
+       "id": "07092c6e50bc01c68b90e008192da311",
+       "count": 1
+      },
+      {
+       "descriptor": "Calgary, Alberta",
+       "id": "07092c6e50bc01eb4c49ab09192d6912",
+       "count": 3
+      },
+      {
+       "descriptor": "Charlottetown, Prince Edward Island",
+       "id": "07092c6e50bc016093ae0609192dcb11",
+       "count": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "_note": "Workday /jobs facets captured 2026-12-02 (trimmed: every Canadian/GTA location value plus a few others)."
+}

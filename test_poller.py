@@ -15,7 +15,7 @@ from unittest import mock
 import poller
 
 ROOT = Path(__file__).parent
-REAL_HTTP_GET_JSON = poller.http_get_json
+REAL_HTTP_JSON = poller.http_json
 REAL_TELEGRAM_POST = poller.telegram_post
 
 NOW = datetime(2026, 12, 1, 15, 0, tzinfo=timezone.utc)  # 10:00 in Toronto
@@ -84,19 +84,22 @@ def no_sleep(testcase):
 
 
 class Web:
-    """Stands in for poller.http_get_json: URL -> payload (or an exception to raise)."""
+    """Stands in for poller.http_json: URL -> payload, an exception to raise, or a function of the POST body."""
 
     def __init__(self):
-        self.routes, self.calls = {}, []
+        self.routes, self.calls, self.requests = {}, [], []
 
-    def __call__(self, url):
+    def __call__(self, url, body=None, headers=None):
         self.calls.append(url)
+        self.requests.append((url, body, headers))
         value = self.routes.get(url)
+        if callable(value) and not isinstance(value, Exception):
+            value = value(body)
         if isinstance(value, Exception):
             raise value
         if value is None:
             raise poller.FetchError("HTTP 404", 404)
-        return value
+        return copy.deepcopy(value)
 
 
 def fixture(name):
@@ -186,7 +189,7 @@ class PollerTestCase(unittest.TestCase):
         self.dir = Path(tmp.name)
         self.config_path, self.state_path = self.dir / "targets.json", self.dir / "state.json"
         self.web, self.tg = Web(), Telegram()
-        for name, fake in (("http_get_json", self.web), ("telegram_post", self.tg)):
+        for name, fake in (("http_json", self.web), ("telegram_post", self.tg)):
             patcher = mock.patch.object(poller, name, fake)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -775,7 +778,7 @@ class CheckTests(PollerTestCase):
 
     def test_config_problems_are_all_listed(self):
         bad = copy.deepcopy(BASE_CONFIG)
-        bad["companies"] = [{"name": "A", "ats": "workday", "slug": "a"}, ACME, ACME,
+        bad["companies"] = [{"name": "A", "ats": "taleo", "slug": "a"}, ACME, ACME,
                             {"name": "B", "ats": "lever", "slug": "has space"}, {"ats": "ashby", "slug": "x"}]
         problems = poller.validate_config(bad)
         joined = "\n".join(problems)
@@ -1247,7 +1250,7 @@ class HttpTests(unittest.TestCase):
 
     def test_retries_once_after_a_server_error(self):
         with mock.patch("urllib.request.urlopen", side_effect=[self.http_error(503), self.Response(b'{"ok": 1}')]) as urlopen:
-            self.assertEqual(REAL_HTTP_GET_JSON(self.URL), {"ok": 1})
+            self.assertEqual(REAL_HTTP_JSON(self.URL), {"ok": 1})
         self.assertEqual(urlopen.call_count, 2)
         self.sleep.assert_called_once_with(2)
         request = urlopen.call_args.args[0]
@@ -1258,30 +1261,30 @@ class HttpTests(unittest.TestCase):
         body = gzip.compress('{"jobs": ["é"]}'.encode("utf-8"))
         response = self.Response(body, headers={"Content-Encoding": "gzip"})
         with mock.patch("urllib.request.urlopen", return_value=response) as urlopen:
-            self.assertEqual(REAL_HTTP_GET_JSON(self.URL), {"jobs": ["é"]})
+            self.assertEqual(REAL_HTTP_JSON(self.URL), {"jobs": ["é"]})
         self.assertEqual(urlopen.call_args.args[0].get_header("Accept-encoding"), "gzip")
         with mock.patch("urllib.request.urlopen",
                         return_value=self.Response(b"not gzip at all", headers={"Content-Encoding": "gzip"})):
             with self.assertRaises(poller.FetchError):
-                REAL_HTTP_GET_JSON(self.URL)
+                REAL_HTTP_JSON(self.URL)
 
     def test_client_errors_are_not_retried(self):
         with mock.patch("urllib.request.urlopen", side_effect=self.http_error(404)) as urlopen:
             with self.assertRaises(poller.FetchError) as caught:
-                REAL_HTTP_GET_JSON(self.URL)
+                REAL_HTTP_JSON(self.URL)
         self.assertEqual((caught.exception.status, urlopen.call_count), (404, 1))
 
     def test_timeouts_and_bad_json_become_fetch_errors(self):
         with mock.patch("urllib.request.urlopen", side_effect=TimeoutError("slow")) as urlopen:
             with self.assertRaisesRegex(poller.FetchError, "TimeoutError"):
-                REAL_HTTP_GET_JSON(self.URL)
+                REAL_HTTP_JSON(self.URL)
         self.assertEqual(urlopen.call_count, 2)
         with mock.patch("urllib.request.urlopen", return_value=self.Response(b"<html>")):
             with self.assertRaisesRegex(poller.FetchError, "bad JSON"):
-                REAL_HTTP_GET_JSON(self.URL)
+                REAL_HTTP_JSON(self.URL)
 
     def test_requests_to_one_host_are_spaced_out(self):
-        with mock.patch.object(poller, "http_get_json", return_value={}), \
+        with mock.patch.object(poller, "http_json", return_value={}), \
                 mock.patch.object(poller.time, "monotonic", side_effect=[100.0, 100.1, 101.5]):
             poller._host_ready.clear()
             poller.get_json("https://spaced.test/a")
