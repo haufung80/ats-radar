@@ -1060,6 +1060,7 @@
     "fb3139f2-9b13-4015-891c-37ca713c750f": "2026-12-02",
     "fcc71f16-a856-411b-8359-9a23b94acaf8": "2026-12-02",
     "fe077952-7493-42b2-a5d8-e1543c773fba": "2026-12-02",
+    "fe8ccd40-5fcb-4bd1-bc40-3d145d35121c": "2026-12-02",
     "feb54ac3-0bff-44bf-a6a2-b56f6db1fc83": "2026-12-02"
    },
    "last_error": null,
@@ -6813,6 +6814,7 @@
     "8716192002": "2026-12-01",
     "8716713002": "2026-12-01",
     "8716730002": "2026-12-01",
+    "8717004002": "2026-12-02",
     "8717331002": "2026-12-01",
     "8720251002": "2026-12-01",
     "8720252002": "2026-12-01",
@@ -14672,7 +14674,7 @@
   "workday/aviva.wd1/External": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-02T18:10+00:00",
+   "fetched": "2026-12-02T18:50+00:00",
    "jobs": {
     "R-166858": "2026-12-02",
     "R-167934": "2026-12-02",
@@ -15313,7 +15315,7 @@
   "workday/fil.wd3/fidelitycanada": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-02T18:10+00:00",
+   "fetched": "2026-12-02T18:50+00:00",
    "jobs": {
     "J60801": "2026-12-02",
     "J61196": "2026-12-02",
@@ -15464,7 +15466,7 @@
   "workday/fis.wd5/SearchJobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-02T18:20+00:00",
+   "fetched": "2026-12-02T18:50+00:00",
    "jobs": {
     "JR0308003": "2026-12-02",
     "JR0308956": "2026-12-02",
@@ -15507,7 +15509,7 @@
   "workday/fiserv.wd5/EXT": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-02T18:20+00:00",
+   "fetched": "2026-12-02T18:50+00:00",
    "jobs": {
     "R-10404852": "2026-12-02"
    },
@@ -15591,7 +15593,7 @@
   "workday/intactfc.wd3/intactfc": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-02T18:10+00:00",
+   "fetched": "2026-12-02T18:50+00:00",
    "jobs": {
     "R151526": "2026-12-02",
     "R152089": "2026-12-02",
@@ -15703,7 +15705,7 @@
   "workday/interac.wd3/Interac": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-02T18:10+00:00",
+   "fetched": "2026-12-02T18:50+00:00",
    "jobs": {
     "REQ-2030": "2026-12-02",
     "REQ-2163-1": "2026-12-02",
@@ -15906,7 +15908,7 @@
   "workday/mastercard.wd1/CorporateCareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-02T18:10+00:00",
+   "fetched": "2026-12-02T18:50+00:00",
    "jobs": {
     "R-277801": "2026-12-02",
     "R-281296": "2026-12-02",
@@ -15964,7 +15966,7 @@
   "workday/moneris.wd3/Moneris": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-02T18:10+00:00",
+   "fetched": "2026-12-02T18:50+00:00",
    "jobs": {
     "JR105614": "2026-12-02",
     "JR105747": "2026-12-02",
@@ -16472,7 +16474,7 @@
   "workday/nvidia.wd5/NVIDIAExternalCareerSite": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-02T18:20+00:00",
+   "fetched": "2026-12-02T18:50+00:00",
    "jobs": {
     "JR2012546": "2026-12-02",
     "JR2012562": "2026-12-02",
@@ -16618,7 +16620,7 @@
   "workday/paypal.wd1/jobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-02T18:20+00:00",
+   "fetched": "2026-12-02T18:50+00:00",
    "jobs": {},
    "last_error": null,
    "pending": {},
@@ -17459,7 +17461,7 @@
   "workday/thomsonreuters.wd5/External_Career_Site": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-02T18:20+00:00",
+   "fetched": "2026-12-02T18:50+00:00",
    "jobs": {
     "JREQ196458-3": "2026-12-02",
     "JREQ198518-1": "2026-12-02",
@@ -17679,7 +17681,7 @@
   "workday/tsys.wd1/TSYS": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-02T18:20+00:00",
+   "fetched": "2026-12-02T18:50+00:00",
    "jobs": {
     "R0071963": "2026-12-02",
     "R0072082-1": "2026-12-02",
@@ -17732,12 +17734,38 @@
   "workday/visa.wd5/Visa": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-02T18:10+00:00",
-   "jobs": {},
+   "fetched": "2026-12-02T18:50+00:00",
+   "jobs": {
+    "REF088945W-1": "2026-12-02",
+    "REF089265W": "2026-12-02",
+    "REF090160W": "2026-12-02",
+    "REF090225W": "2026-12-02",
+    "REF090588W": "2026-12-02",
+    "REF090878W": "2026-12-02"
+   },
    "last_error": null,
    "pending": {},
-   "refused": 1,
-   "seeded": null
+   "seeded": "2026-12-02",
+   "workday_plan": {
+    "applied": {
+     "jobFamilyGroup": [
+      "e8c806498390105c6260a580252a0363",
+      "2745bc1368021016adc549cafd9a3ba5",
+      "e45df974e3571000b87f22dbd0f40000",
+      "2745bc1368021016adc54ea8b3f23bab",
+      "2745bc1368021016adc5412980b23b9b",
+      "2745bc1368021016adc54b6dc0ba3ba7",
+      "d48eccdc23121000b8a44df0bd370000"
+     ],
+     "locationCountry": [
+      "a30a87ed25634629aa6c3958aa2b91ea"
+     ]
+    },
+    "for": [
+     "2026-12-02",
+     "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
+    ]
+   }
   },
   "workday/workday.wd5/Workday": {
    "empty_warned": false,
