@@ -9,7 +9,8 @@ cron-job.org ──every 10 min──▶ GitHub Actions (poll.yml) ──▶ pol
                                           (jobs already seen)        where a Safari autofill extension fills it in
 ```
 
-- Reads the public job-board APIs of **Greenhouse, Lever and Ashby**: no scraping, no login, standard library only.
+- Reads the public job-board APIs of **Greenhouse, Lever and Ashby**, and the JSON feed behind **Workday** careers
+  sites (most banks, insurers and payment networks): no page scraping, no login, standard library only.
 - Alerts only on **new** postings that match your filters. The first poll of a board stays silent and sends one
   "now watching" digest, so you are not flooded.
 - Matching is deliberately loose: anything that looks like an engineering role in the GTA or open to Canada gets
@@ -62,9 +63,10 @@ Prefer loose: when unsure, use a penalty rather than `never`, so a role lands in
 | make a skill count | `scoring.skills` | adds its weight when found in the title or description |
 | add a GTA place | `filters.places` (or `places_in_ontario` if the name exists elsewhere, e.g. Burlington) | the second kind counts only next to ON / Ontario / Canada |
 
-- `companies`: `{"name", "ats", "slug"}` where `ats` is `greenhouse`, `lever` or `ashby`. The slug is the last part
-  of the company's job-board URL (`boards.greenhouse.io/<slug>`, `jobs.lever.co/<slug>`, `jobs.ashbyhq.com/<slug>`).
-  `"priority": true` adds `priority_bonus` to the fit score.
+- `companies`: `{"name", "ats", "slug"}` where `ats` is `greenhouse`, `lever`, `ashby` or `workday`. The slug is the
+  last part of the company's job-board URL (`boards.greenhouse.io/<slug>`, `jobs.lever.co/<slug>`,
+  `jobs.ashbyhq.com/<slug>`). For Workday it is `tenant.wdN/site` from `https://<tenant>.<wdN>.myworkdayjobs.com/en-US/<site>`
+  (TD: `td.wd3/TD_Bank_Careers`); pasting that whole URL works too. `"priority": true` adds `priority_bonus` to the fit score.
 - Locations: a role matches when one of its locations is in the GTA, or is Canada/Ontario (remote or not), or is remote
   in North America. "Remote US", "Vancouver, BC" and "Hybrid" don't match; a bare "Remote" matches but never rings.
 - `alerts`: `quiet_below_hot` mutes ✅ alerts, `max_per_run` caps alerts per run (the rest go in one digest),
@@ -81,6 +83,22 @@ python3 poller.py --audit
 python3 poller.py --dry-run --days 14    # just the matches, with scores and tiers
 ```
 
+## Workday boards
+
+Workday has no public API, so ATS Radar reads the JSON feed the careers site itself uses, with the same request headers
+the page sends and its own `User-Agent`.
+
+- **Every 30 minutes, not 10:** Workday sits behind Cloudflare, so its boards are spread over the runs (oldest first)
+  and paced together. Bank postings stay open for weeks, so the wait costs little.
+- **Filtered at the source:** each board is fetched for Canada (or its Canadian locations) and its technology job
+  families, so a bank with 2,000 postings costs a few pages. `python3 poller.py --audit` (section 0) lists which
+  families were left out and any engineering titles found in them; if a bank names its offices by building
+  ("16 YORK ST:TORONTO"), the location rules still see the city.
+- **"2 Locations":** the listing shows only the first; when that one doesn't match, the job page is read for the rest.
+- **If Workday refuses (HTTP 429):** the run stops asking Workday, tries one board per run, and tells you after three
+  runs in a row; it tells you again when Workday answers.
+- **Apply:** Workday applications need an account with each employer; your autofill extension can fill the forms.
+
 ## Develop
 
 ```bash
@@ -94,4 +112,4 @@ real and future-employer titles and locations with the decision each must get; a
 word list, so the tests catch over-filtering.
 
 `state.json` records the ids already seen per board and is committed by the workflow. Delete a board's entry to
-re-seed it, or the whole file to start over. Workday employers (most big banks) can't be polled this way.
+re-seed it, or the whole file to start over.

@@ -21,7 +21,7 @@ jobs:
             && git show "$BEFORE:targets.json" > "$RUNNER_TEMP/previous-targets.json"; then
             echo "COMPARE=--compare=$RUNNER_TEMP/previous-targets.json" >> "$GITHUB_ENV"
           fi
-      - run: python3 probe_workday.py  # TEMPORARY probe on feat/workday; restore before merge
+      - run: python3 poller.py --check $COMPARE
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

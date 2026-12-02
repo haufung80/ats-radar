@@ -62,14 +62,16 @@ WORKDAY_CHECK_BUDGET = 360  # seconds of Workday listing for --check, --dry-run 
 WORKDAY_PAGE = 20          # the most postings Workday returns per request (21 or more is an HTTP 400)
 WORKDAY_MAX_PAGES = 20
 WORKDAY_MAX_POSTINGS = 400  # left after the Canada and technology filters; more means the filters did not apply
-WORKDAY_LIMIT_ALERT_AT = 3  # runs in a row with an HTTP 429 from Workday before telling the user
+WORKDAY_RETRY_WAITS = (5, 15)  # seconds before retrying a Workday request answered with HTTP 429 (it often works)
+WORKDAY_REFUSALS_TO_STOP = 2  # boards in a row still refused after retrying: Workday is blocking, stop for this run
+WORKDAY_LIMIT_ALERT_AT = 3  # runs in a row in which Workday refused and answered nothing, before telling the user
 CANADA_ID = "a30a87ed25634629aa6c3958aa2b91ea"  # Workday's id for the country Canada, the same in every tenant
 WORKDAY_FAMILY_WORDS = (   # job families (Workday "Job Category") worth fetching; extra ones only cost a page
     "technology", "technologies", "tech", "information technology", "it", "software", "engineering", "engineer",
     "development", "developer", "data", "analytics", "digital", "architecture", "infrastructure", "cloud", "cyber",
     "cybersecurity", "security", "platform", "systems", "artificial intelligence", "ai", "machine learning",
     "quantitative", "markets", "trading", "innovation", "product")
-REMOTE_WORDS = ("remote", "anywhere", "distributed", "work from home")
+REMOTE_WORDS = ("remote", "virtual", "anywhere", "distributed", "work from home")
 WORKPLACE_WORDS = (*REMOTE_WORDS, "hybrid", "in office", "on site", "onsite", "multiple locations")
 HOME_REGIONS = ("canada", "ontario")         # a role here is open to you
 HOME_CODES = {"ON": "ontario", "CAN": "canada"}  # their codes; matched case-sensitively, so "on" and "can" never count
@@ -633,15 +635,26 @@ def pace(url):
 
 
 def get_json(url, body=None, headers=None):
-    """http_json, spaced out per host (all Workday hosts together); safe across threads."""
+    """http_json, spaced out per host (all Workday hosts together); safe across threads.
+
+    From GitHub's runners Workday's Cloudflare refuses about one request in five (HTTP 429), at any pace; the same
+    request a few seconds later usually works, so Workday requests are retried after WORKDAY_RETRY_WAITS.
+    """
     key, gap = pace(url)
-    with _host_lock:
-        now = time.monotonic()
-        wait = max(0.0, _host_ready.get(key, 0.0) - now)
-        _host_ready[key] = now + wait + gap
-    if wait:
-        time.sleep(wait)
-    return http_json(url, body, headers)
+    waits = WORKDAY_RETRY_WAITS if key == WORKDAY_DOMAIN else ()
+    for attempt in range(len(waits) + 1):
+        with _host_lock:
+            now = time.monotonic()
+            wait = max(0.0, _host_ready.get(key, 0.0) - now)
+            _host_ready[key] = now + wait + gap
+        if wait:
+            time.sleep(wait)
+        try:
+            return http_json(url, body, headers)
+        except FetchError as e:
+            if e.status != 429 or attempt == len(waits):
+                raise
+            time.sleep(waits[attempt])
 
 
 def workday_headers(host, site):
@@ -783,9 +796,10 @@ def fetch_board(company, cfg=None, now=None, plans=None):
 def fetch_boards(companies, cfg=None, now=None, plans=None, polling=False):
     """Fetch every board; the ATS hosts run in parallel, each one sequentially.
 
-    Returns {board_key: Board | FetchError} so one broken board never aborts the run.  When `polling`, Workday
-    boards that do not fit in WORKDAY_RUN_BUDGET, or come after an HTTP 429, are left out (NOT_FETCHED): pass
-    them oldest first and the next run takes them first.
+    Returns {board_key: Board | FetchError} so one broken board never aborts the run.  Workday stops for the run
+    once WORKDAY_REFUSALS_TO_STOP boards in a row are refused (HTTP 429) even after retrying.  When `polling`,
+    Workday boards left out that way, or by WORKDAY_RUN_BUDGET, are NOT_FETCHED: pass them oldest first and the
+    next run takes them first.
     """
     by_ats = {}
     for company in companies:
@@ -794,12 +808,13 @@ def fetch_boards(companies, cfg=None, now=None, plans=None, polling=False):
     def worker(group):
         workday = group[0]["ats"] == "workday"
         budget = (WORKDAY_RUN_BUDGET if polling else WORKDAY_CHECK_BUDGET) if workday else FETCH_BUDGET
-        results, started, limited = {}, time.monotonic(), None
+        results, started, refusals = {}, time.monotonic(), 0
         for company in group:
             key = board_key(company)
-            if workday and polling and (limited or time.monotonic() - started > budget):
+            blocked = refusals >= WORKDAY_REFUSALS_TO_STOP
+            if workday and polling and (blocked or time.monotonic() - started > budget):
                 continue  # NOT_FETCHED: these boards wait for the next run
-            if limited:
+            if blocked:
                 results[key] = FetchError("skipped: Workday is refusing requests (HTTP 429)", 429)
                 continue
             if time.monotonic() - started > budget:
@@ -807,10 +822,10 @@ def fetch_boards(companies, cfg=None, now=None, plans=None, polling=False):
                 continue
             try:
                 results[key] = fetch_board(company, cfg, now, plans)
+                refusals = 0
             except FetchError as e:
                 results[key] = e
-                if workday and e.status == 429:
-                    limited = e  # every tenant sits behind the same Cloudflare: stop asking for this run
+                refusals = refusals + 1 if workday and e.status == 429 else 0
             except Exception as e:  # noqa: BLE001 - a bug in one parser must not stop the other boards
                 results[key] = FetchError(f"{type(e).__name__}: {e}")
         return results
@@ -1438,8 +1453,11 @@ def boards_to_fetch(cfg, state, now):
 
 
 def track_workday_limit(state, notifier, refused, answered):
-    """Count runs in a row in which Workday answered 429; say so after a few, and again once it answers."""
-    if refused:
+    """Count runs in a row in which Workday refused (429) and answered nothing; say so after a few, and on recovery.
+
+    A run where some boards were refused but others answered is normal from GitHub's runners, not a block.
+    """
+    if refused and not answered:
         state["workday_limited"] += 1
         if state["workday_limited"] == WORKDAY_LIMIT_ALERT_AT:
             notifier.send(f"⚠️ Workday has refused requests (HTTP 429) {WORKDAY_LIMIT_ALERT_AT} runs in a row. "
@@ -1471,8 +1489,10 @@ def poll_once(cfg, state, notifier, now):
             board["fetched"] = now.isoformat(timespec="minutes")
             if isinstance(outcome, FetchError) and outcome.status == 429:
                 refused = True
-                print(f"{key}: {outcome}")
-                continue  # Workday-wide, reported by track_workday_limit, not as this board failing
+                board["refused"] = board.get("refused", 0) + 1  # shown in the check-in if it keeps happening
+                print(f"{key}: {outcome} ({board['refused']} in a row)")
+                continue  # not counted as this board failing: track_workday_limit reports Workday-wide refusals
+            board.pop("refused", None)
             answered = answered or not isinstance(outcome, FetchError)
         if isinstance(outcome, FetchError):
             board["fails"] += 1
@@ -1597,6 +1617,8 @@ def send_heartbeat(cfg, state, notifier, now):
             problems.append(f"{company['name']}: {board['last_error']}")
         elif board["empty_warned"]:
             problems.append(f"{company['name']}: returned 0 jobs")
+        elif board.get("refused", 0) >= FAIL_ALERT_AT:
+            problems.append(f"{company['name']}: Workday refused its last {board['refused']} requests (HTTP 429)")
     total, counts = len(cfg.companies), state["since_heartbeat"]
     summary = f"{total - len(problems)}/{total}" if problems else str(total)
     text = f"📡 {summary} boards OK · {plural(counts['alerts'], 'alert')} since last check-in ({counts['hot']} 🔥)"
@@ -1725,17 +1747,23 @@ def run_check(config_path, notifier, now=None, previous=None, corpus_dir=None):
     plans = {}
     results = fetch_boards(cfg.companies, cfg, now, plans)
     outcomes = [(company, results[board_key(company)]) for company in cfg.companies]
-    errors = [f"{c['name']} ({board_key(c)}): {r}" for c, r in outcomes if isinstance(r, FetchError)]
+    refused = [c["name"] for c, r in outcomes if isinstance(r, FetchError) and r.status == 429]  # Workday: not config
+    errors = [f"{c['name']} ({board_key(c)}): {r}" for c, r in outcomes if isinstance(r, FetchError) and r.status != 429]
     if errors:
         print("validation failed:\n  " + "\n  ".join(errors))  # also in the Actions log, not only on Telegram
         notifier.send("⚠️ targets.json validation failed:\n" + bullets(errors))
         return 1
+    outcomes = [(c, r) for c, r in outcomes if not isinstance(r, FetchError)]
     jobs = [job for _, r in outcomes for job in r]
     lookups = Lookups(LOOKUP_DEADLINE)
     comparison = compare_report(cfg, previous, jobs, lookups, now) if previous else []
     matches, _ = select_matches(cfg, jobs, lookups)
     notes = [f"⚠️ 0 jobs: <b>{esc(c['name'])}</b> ({esc(board_key(c))}); wrong slug or ATS?"
              for c, r in outcomes if not r.listed]
+    if refused:
+        print(f"Workday refused (HTTP 429): {', '.join(refused)}")
+        notes.append(f"ℹ️ Workday refused {plural(len(refused), 'board')} this time (HTTP 429): {esc(', '.join(refused))}. "
+                     "Not a config problem: the poller retries them on its next runs.")
     notes += workday_notes(cfg, plans)
     notes += [f"⚠️ {esc(w)}" for w in cfg.warnings]
     problems = corpus_problems(cfg, corpus_dir) if corpus_dir else []
