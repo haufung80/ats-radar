@@ -829,6 +829,15 @@ class CheckTests(PollerTestCase):
         self.assertIn("Senior Backend Developer", comparison)
         self.assertNotIn("Senior Software Engineer, Backend", comparison)
 
+    def test_compare_names_boards_added_and_removed(self):
+        previous = self.write_previous(companies=[ACME, {"name": "Old Co", "ats": "lever", "slug": "oldco"}])
+        self.web.routes[GH_LIST] = {"jobs": []}
+        self.assertEqual(self.check(previous=previous), 0)
+        comparison = self.texts()[1]
+        self.assertIn("the rules match the same roles", comparison)
+        self.assertIn("➕ 2 boards added: Globex, Initech.", comparison)
+        self.assertIn("➖ 1 board removed: Old Co.", comparison)
+
     def test_compare_shows_where_a_removed_role_matched_before(self):
         previous = self.write_previous(filters={**BASE_CONFIG["filters"], "places": ["toronto", "vaughan"]})
         self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend", location="Vaughan, ON")]}
@@ -982,6 +991,12 @@ class LocationRuleTests(unittest.TestCase):
     def test_lookalikes_stay_out(self):
         for location in ("Burlington, MA", "Aurora, CO", "Milton Keynes, UK", "New York, NY", "Remote - OR", "ON-SITE, Austin",
                          "Mexico City | North America", "Remote | US-Remote", "Waterloo, ON", "Calgary, Canada"):
+            self.assertIsNone(poller.judge_location(self.cfg, location), location)
+
+    def test_country_codes_are_case_sensitive(self):
+        self.assertEqual(poller.judge_location(self.cfg, "Ontario, CAN").label, "Canada")  # Anthropic's style
+        self.assertEqual(poller.judge_location(self.cfg, "Remote, ON").label, "Remote · Ontario")
+        for location in ("Alberta, CAN", "Remote - can relocate", "Cancun, Mexico"):
             self.assertIsNone(poller.judge_location(self.cfg, location), location)
 
     def test_the_best_element_wins(self):

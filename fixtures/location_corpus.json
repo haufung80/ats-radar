@@ -98,5 +98,13 @@
  {"location": "ON-SITE, Austin", "expect": "reject"},
  {"location": "Hybrid - North America", "expect": "reject"},
  {"location": "United States", "expect": "reject"},
- {"location": "", "expect": "reject"}
+ {"location": "", "expect": "reject"},
+ {"location": "Ontario, CAN", "expect": "home"},
+ {"location": "London, UK; Ontario, CAN; Remote-Friendly, United States", "expect": "home"},
+ {"location": "Remote, CAN", "expect": "home"},
+ {"location": "Alberta, CAN", "expect": "reject"},
+ {"location": "Toronto, ON, CAN", "expect": "place"},
+ {"location": "Remote-Friendly (Travel Required) | Canada", "expect": "home"},
+ {"location": "Remote - Ontario, Canada (DNU)", "expect": "home"},
+ {"location": "Cancun, Mexico", "expect": "reject"}
 ]
