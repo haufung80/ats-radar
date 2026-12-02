@@ -53,6 +53,9 @@ REMOTE_WORDS = ("remote", "anywhere", "distributed", "work from home")
 WORKPLACE_WORDS = (*REMOTE_WORDS, "hybrid", "in office", "on site", "onsite", "multiple locations")
 HOME_REGIONS = ("canada", "ontario")         # a role here is open to you
 HOME_CODES = {"ON": "ontario", "CAN": "canada"}  # their codes; matched case-sensitively, so "on" and "can" never count
+OTHER_PROVINCES = ("british columbia", "alberta", "saskatchewan", "manitoba", "quebec", "québec", "nova scotia",
+                   "new brunswick", "newfoundland", "labrador", "prince edward island", "yukon", "northwest territories",
+                   "nunavut")
 WIDE_REGIONS = ("north america", "americas")  # only counts when remote: may or may not include Canada
 US_WORDS = ("us", "usa", "u.s.", "united states")
 HOT, ALERT, DIGEST = "hot", "alert", "digest"
@@ -114,6 +117,7 @@ REMOTE = word_regex(REMOTE_WORDS)
 WORKPLACE = word_regex(WORKPLACE_WORDS)
 HOME = word_regex(HOME_REGIONS)
 WIDE = word_regex(WIDE_REGIONS)
+PROVINCES = word_regex(OTHER_PROVINCES)
 HOME_CODE = re.compile(rf"(?<![\w-])(?:{'|'.join(HOME_CODES)})(?![\w-])")
 NEUTRAL = word_regex((*WORKPLACE_WORDS, *HOME_REGIONS, *WIDE_REGIONS, *US_WORDS))
 ELEMENT_SPLIT = re.compile(r"\s*[|;/&]\s*|\s+(?:and|or)\s+")  # case-sensitive: "Remote - OR" is Oregon
@@ -648,26 +652,40 @@ def _label(text):
     return text.upper() if len(text) <= 3 else text.title()
 
 
-def _only_region_words(text):
-    """Nothing but workplace, region and country words ("Canada (Hybrid)", "US, Canada", "Remote - ON")."""
+def _only_region_words(text, provinces=False):
+    """Nothing but workplace, region and country words ("Canada (Hybrid)", "US, Canada", "Remote - ON").
+
+    With `provinces`, other provinces count as region words too ("British Columbia, Ontario, Alberta").
+    """
+    if provinces:
+        text = PROVINCES.sub("", text)
     return not LETTER.search(NEUTRAL.sub("", HOME_CODE.sub("", text)))
 
 
+def _home_names(text):
+    return {name.lower() for name in HOME.findall(text)} | {HOME_CODES[code] for code in HOME_CODE.findall(text)}
+
+
+def _home_label(names):
+    """"Canada" or "Ontario" from the home regions named (Canada wins), else None."""
+    return "Canada" if "canada" in names else "Ontario" if names else None
+
+
 def _home_region(text):
-    """"Canada" or "Ontario" when the text names a home region by name or code (Canada wins), else None."""
-    found = {name.lower() for name in HOME.findall(text)} | {HOME_CODES[code] for code in HOME_CODE.findall(text)}
-    return "Canada" if "canada" in found else "Ontario" if found else None
+    return _home_label(_home_names(text))
 
 
 def judge_element(cfg, element):
     place = cfg.places.search(element)
-    home = _home_region(element)
+    names = _home_names(element)
+    home = _home_label(names)
     if not place and home:  # "Burlington, ON" counts, "Burlington, MA" does not
         place = cfg.places_in_ontario.search(element)
     if place:
         return Where("place", _label(place.group(0)))
     remote = REMOTE.search(element)
-    if home and (remote or _only_region_words(element)):
+    # a list of provinces counts only when Ontario is one of them: "Alberta, Canada" stays out
+    if home and (remote or _only_region_words(element, provinces="ontario" in names)):
         return Where("home", f"Remote · {home}" if remote else home)
     wide = WIDE.search(element)
     if wide and remote:
