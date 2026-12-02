@@ -112,5 +112,17 @@
  {"location": "Alberta, British Columbia", "expect": "reject"},
  {"location": "Alberta, Canada", "expect": "reject"},
  {"location": "Quebec, Canada", "expect": "reject"},
- {"location": "Remote - British Columbia, Saskatchewan", "expect": "reject"}
+ {"location": "Remote - British Columbia, Saskatchewan", "expect": "reject"},
+ {"location": "Toronto, Ontario, Canada", "expect": "place"},
+ {"location": "New York, NY, United States; Toronto, ON, Canada", "expect": "place"},
+ {"location": "ON - Toronto", "expect": "place"},
+ {"location": "New York, NY • Toronto, ON • Canada", "expect": "place"},
+ {"location": "United States • Canada", "expect": "home"},
+ {"location": "Toronto, ON - Hybrid", "expect": "place"},
+ {"location": "Toronto Office, Canada (Remote)", "expect": "place"},
+ {"location": "Canada, Remote", "expect": "home"},
+ {"location": "Remote (Canada)", "expect": "home"},
+ {"location": "Cardiff, London or Remote (UK)", "expect": "reject"},
+ {"location": "Montreal, Quebec, Canada", "expect": "reject"},
+ {"location": "CA - San Francisco", "expect": "reject"}
 ]
