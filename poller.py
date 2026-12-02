@@ -12,6 +12,9 @@ Everything that passes is scored (skills in the description, priority, penalties
 🔥 alert with sound, ✅ silent alert, or 📥 the daily check-in digest.  A location passes when one of its
 elements is in the GTA, or in Canada/Ontario, or remote in North America.
 
+Each alert carries referral tools: a LinkedIn search for your connections at the company, your own saved searches
+(alumni, ex-colleagues, recruiters) and copy-to-clipboard messages, from two optional, personal Actions secrets.
+
 Workday (banks, insurers, payment networks) has no public API, only the JSON feed behind each careers site.
 Its boards are read with the careers page's own request headers (and our own User-Agent), filtered at the source
 to Canada and technology job families, paced together, and fetched about every 30 minutes instead of every run.
@@ -27,6 +30,7 @@ import os
 import re
 import socket
 import sys
+import textwrap
 import threading
 import time
 import urllib.error
@@ -100,7 +104,17 @@ ENDPOINTS = {
     "ashby": "https://api.ashbyhq.com/posting-api/job-board/{slug}",
 }
 GREENHOUSE_APPLY = "https://job-boards.greenhouse.io/embed/job_app?for={slug}&token={id}"
-LINKEDIN_PEOPLE = "https://www.linkedin.com/search/results/people/?keywords={company}&network=%5B%22F%22%2C%22S%22%5D"
+LINKEDIN_PEOPLE = "https://www.linkedin.com/search/results/people/?network=%5B%22F%22%2C%22S%22%5D"  # 1st and 2nd degree
+COPY_LIMIT = 256           # the most text a Telegram copy button can hold
+MESSAGE_ROOM = 40          # characters a referral message should leave for the job title and company
+PLACEHOLDER = re.compile(r"\{(title|company)\}")  # filled in from the job, in a referral message
+TITLE_CUT = re.compile(r",\s| - | \(| \|")       # where a long job title is cut first: "Engineer, Payments" -> "Engineer"
+ASTRAL = re.compile("[\U00010000-\U0010ffff]")    # emoji and the like: 2 UTF-16 units each, which is how Telegram may count
+DEFAULT_MESSAGES = (       # the copy buttons when the REFERRAL_MESSAGES secret is not set: (label, text)
+    ("📋 Ask referral", "Hi! Thanks for connecting. I'm applying for {title} at {company}. Would you be open to "
+                        "referring me, or to a quick chat about the team? Happy to send my resume. Thanks!"),
+    ("📋 Recruiter", "Hi! I've just applied for {title} at {company}. Could you take a look at my application, or "
+                     "point me to the right recruiter? Thanks!"))
 
 
 class FetchError(Exception):
@@ -189,6 +203,8 @@ class Config:
     checkin_hour: int
     companies: list
     warnings: list = field(default_factory=list)
+    linkedin_searches: list = field(default_factory=list)  # [(button label, LinkedIn link)]: the LINKEDIN_SEARCHES secret
+    referral_messages: list = field(default_factory=lambda: list(DEFAULT_MESSAGES))  # [(label, text)]: REFERRAL_MESSAGES
 
 
 def _is_int(value):
@@ -354,7 +370,68 @@ def build_config(raw, warnings=()):
     )
 
 
-def load_config(path):
+def labelled_lines(text, default_label):
+    """[(line number, label, content)] from lines written `label | content`; a line with no `|` has the default label."""
+    found = []
+    for number, line in enumerate((text or "").splitlines(), 1):
+        label, bar, content = line.partition("|")
+        if not bar:
+            label, content = "", line
+        if content.strip() or bar:  # a label with nothing after it is kept, so it can be reported
+            found.append((number, label.strip() or default_label, content.strip()))
+    return found
+
+
+def is_linkedin_url(url):
+    try:
+        parts = urllib.parse.urlsplit(url)
+        host = parts.hostname or ""
+    except ValueError:
+        return False
+    return parts.scheme == "https" and (host == "linkedin.com" or host.endswith(".linkedin.com"))
+
+
+def fill(template, **values):
+    """`template` with each {title} or {company} replaced by its value (empty when not given); other braces stay."""
+    return PLACEHOLDER.sub(lambda match: values.get(match[1], ""), template)
+
+
+def utf16_len(text):
+    """Telegram's length of a text, in UTF-16 units (an emoji counts twice): never under-counts the 256 it allows."""
+    return len(text.encode("utf-16-le")) // 2
+
+
+def referral_settings(env):
+    """(saved LinkedIn searches, copy-button messages, warnings) from the optional LINKEDIN_SEARCHES and REFERRAL_MESSAGES.
+
+    Both hold personal details (your school, past employers, your own words).  The repo and its Actions logs are public,
+    so they live only in Actions secrets, and a warning names a line number, never what is on it.  No messages: empty."""
+    searches, messages, warnings = [], [], []
+    for number, label, link in labelled_lines(env.get("LINKEDIN_SEARCHES"), "🔎 LinkedIn"):
+        if is_linkedin_url(link):
+            searches.append((label, link))
+        else:
+            warnings.append(f"LINKEDIN_SEARCHES line {number} is not an https://…linkedin.com link: skipped")
+    for number, label, text in labelled_lines(env.get("REFERRAL_MESSAGES"), "📋 Copy message"):
+        if not text:
+            warnings.append(f"REFERRAL_MESSAGES line {number} has a label but no message: skipped")
+            continue
+        bare = fill(text)  # without {title} and {company}
+        room = COPY_LIMIT - utf16_len(bare)
+        if re.search(r"\{\w+\}", bare):  # a {name} left over is something else
+            warnings.append(f"REFERRAL_MESSAGES line {number} has a {{placeholder}} other than {{title}} and {{company}}")
+        if room < MESSAGE_ROOM:
+            warnings.append(f"REFERRAL_MESSAGES line {number} leaves {max(room, 0)} of {COPY_LIMIT} characters for the "
+                            "title and company: shorten it")
+        messages.append((label, text))
+    return searches, messages, warnings
+
+
+def load_config(path, private=False):
+    """The compiled targets.json.  `private`: also read the personal referral secrets.
+
+    Only a run with a live Telegram notifier passes it, so those secrets can reach Telegram and nothing else: a
+    console preview or an Actions log never sees them, whichever way a run goes wrong."""
     try:
         raw, duplicates = _parse_json_noting_duplicates(Path(path).read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -365,7 +442,11 @@ def load_config(path):
     if problems:
         raise ConfigError(problems)
     notes = [f'duplicate key "{key}": only the last one is used' for key in duplicates]
-    return build_config(raw, notes + config_warnings(raw))
+    searches, messages, referral_warnings = referral_settings(os.environ if private else {})
+    cfg = build_config(raw, notes + config_warnings(raw) + referral_warnings)
+    cfg.linkedin_searches = searches
+    cfg.referral_messages = messages or cfg.referral_messages  # none of yours: the default messages
+    return cfg
 
 
 def workday_parts(slug):
@@ -1260,8 +1341,8 @@ class Notifier:
         """Returns SENT or RETRY.  Raises TelegramFatal when the bot token or chat is wrong."""
         if not self.live:
             print(f"[telegram{' (silent)' if silent else ''}] {html_to_plain(text)}")
-            for row in buttons or []:
-                print("    " + "   ".join(f"[{b['text']}] {b['url']}" for b in row))
+            for line in button_lines(buttons):
+                print("    " + line)
             return SENT
         payload = {"chat_id": self.chat_id, "text": text, "parse_mode": "HTML",
                    "link_preview_options": {"is_disabled": True}, "disable_notification": silent}
@@ -1273,9 +1354,8 @@ class Notifier:
             status, body = self._post(payload)
         if status == 400:  # Telegram rejected the markup: say it in plain text rather than lose the alert
             print(f"telegram 400 ({body.get('description')}); resending as plain text")
-            urls = "\n".join(row[0]["url"] for row in buttons or [])
             fallback = {k: v for k, v in payload.items() if k not in ("parse_mode", "reply_markup")}
-            fallback["text"] = f"{html_to_plain(text)}\n{urls}".strip()
+            fallback["text"] = "\n".join([html_to_plain(text), *button_lines(buttons)]).strip()[:TELEGRAM_LIMIT]
             status, body = self._post(fallback)
             if status == 400:
                 return SENT  # nothing more to try; do not loop on this one forever
@@ -1330,14 +1410,64 @@ def is_http_url(url):
     return urllib.parse.urlsplit(url or "").scheme in ("http", "https")
 
 
-def alert_buttons(job):
-    rows = []
-    if is_http_url(job.apply_url):
-        rows.append([{"text": "Apply ↗", "url": job.apply_url}])
-    second = [{"text": "Referrals", "url": LINKEDIN_PEOPLE.format(company=urllib.parse.quote(job.company, safe=""))}]
-    if is_http_url(job.details_url) and job.details_url != job.apply_url:
-        second.append({"text": "Details", "url": job.details_url})
-    return [*rows, second]
+def button_lines(buttons):
+    """One text line per button, `[label] link` or `[label] text to copy`: for the console and the plain-text resend."""
+    return [f"[{b['text']}] {b['url'] if 'url' in b else b['copy_text']['text']}" for row in buttons or [] for b in row]
+
+
+def linkedin_search(link, company):
+    """`link` (a LinkedIn people search or school page) searching for `company`, every other filter kept.
+
+    The company becomes the search words, or replaces a `{company}` in them: "{company}" AND recruiter."""
+    parts = urllib.parse.urlsplit(link)
+    query = urllib.parse.parse_qsl(parts.query, keep_blank_values=True)
+    words = next((value for key, value in query if key == "keywords" and "{company}" in value), "{company}")
+    query = [("keywords", words.replace("{company}", company.replace('"', ""))),
+             *((key, value) for key, value in query if key != "keywords")]
+    return urllib.parse.urlunsplit(parts._replace(query=urllib.parse.urlencode(query, quote_via=urllib.parse.quote)))
+
+
+def short_title(title, room):
+    """`title` in at most `room` characters: whole if it fits, else cut at its first ", ", " - ", " (" or " |", else
+    at a word and ended with …"""
+    if len(title) > room:
+        title = TITLE_CUT.split(title, maxsplit=1)[0]
+    return textwrap.shorten(title, max(room, 1), placeholder="…", break_on_hyphens=False)
+
+
+def fill_message(template, job):
+    """A referral message with the job's {title} and {company} filled in: a long title is shortened to make it fit."""
+    room = (COPY_LIMIT - utf16_len(fill(template, company=job.company))) // max(template.count("{title}"), 1)
+    title = short_title(ASTRAL.sub("", job.title), room)  # no emoji in the title: it is the part that grows to fill the room
+    return fill(template, title=title, company=job.company).strip()
+
+
+def link_button(label, url):
+    """A button that opens `url`; None when it is not an http(s) link."""
+    return {"text": label, "url": url} if is_http_url(url) else None
+
+
+def copy_button(label, text):
+    """A Telegram copy-to-clipboard button; None when the text is empty or over the 256 characters it can hold."""
+    return {"text": label, "copy_text": {"text": text}} if 1 <= utf16_len(text) <= COPY_LIMIT else None
+
+
+def button_rows(buttons, size=2):
+    """The buttons in rows of `size`, the None ones left out."""
+    buttons = [button for button in buttons if button]
+    return [buttons[i:i + size] for i in range(0, len(buttons), size)]
+
+
+def alert_buttons(cfg, job):
+    """The inline keyboard: the job (Apply, Details, copy its link), the people (Referrals, your saved searches), the messages."""
+    link = next((url for url in (job.details_url, job.apply_url) if is_http_url(url)), "")
+    jobs = [link_button("Apply ↗", job.apply_url),
+            link_button("Details", "" if job.details_url == job.apply_url else job.details_url),
+            copy_button("🔗 Job link", link)]
+    people = [{"text": label, "url": linkedin_search(url, job.company)}
+              for label, url in [("Referrals", LINKEDIN_PEOPLE), *cfg.linkedin_searches]]
+    messages = [copy_button(label, fill_message(text, job)) for label, text in cfg.referral_messages]
+    return [*button_rows(jobs, 3), *button_rows(people), *button_rows(messages)]
 
 
 def penalty_note(job):
@@ -1358,7 +1488,7 @@ def format_alert(cfg, job, now, prefix=""):
         " · ".join(meta),
         f"🧩 {skills} — {fit}" if skills else f"🧩 {fit}",
     ])
-    return text, alert_buttons(job)
+    return text, alert_buttons(cfg, job)
 
 
 def snapshot(job):
@@ -1730,7 +1860,7 @@ def send_heartbeat(cfg, state, notifier, now):
 
 def run_poll(config_path, state_path, notifier, now=None):
     now = now or datetime.now(timezone.utc)
-    cfg = load_config(config_path)
+    cfg = load_config(config_path, private=notifier.live)
     state = load_state(state_path)
     try:
         poll_once(cfg, state, notifier, now)
@@ -1834,7 +1964,7 @@ def run_check(config_path, notifier, now=None, previous=None, corpus_dir=None):
     """Validate targets.json against the live boards and report on Telegram; 1 on problems or a failed send."""
     now = now or datetime.now(timezone.utc)
     try:
-        cfg = load_config(config_path)
+        cfg = load_config(config_path, private=notifier.live)
     except ConfigError as e:
         notifier.send("⚠️ targets.json validation failed:\n" + bullets(e.problems))
         return 1

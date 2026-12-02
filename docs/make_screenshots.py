@@ -15,6 +15,7 @@ import contextlib
 import html
 import io
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -43,6 +44,12 @@ COMPANIES = [TD, OKTA, WEALTHSIMPLE, MANULIFE]
 
 RAW_CFG = {**RAW, "companies": COMPANIES}
 CFG = poller.build_config(RAW_CFG)
+SEARCHES = """\
+🎓 Alumni | https://www.linkedin.com/school/example-university/people/
+💼 Ex-colleagues | https://www.linkedin.com/search/results/people/?pastCompany=%5B%22example%22%5D&geoUrn=%5B%22example%22%5D
+🧑‍💼 Recruiters | https://www.linkedin.com/search/results/people/?geoUrn=%5B%22example%22%5D&keywords=%22%7Bcompany%7D%22%20AND%20%28recruiter%20OR%20%22talent%20acquisition%22%29
+"""  # made up, like the jobs: yours go in the LINKEDIN_SEARCHES Actions secret, never in this repo
+CFG.linkedin_searches = poller.referral_settings({"LINKEDIN_SEARCHES": SEARCHES})[0]
 
 
 def job(company, title, location, ago, description="", day_only=False, **fields):
@@ -130,7 +137,9 @@ def config_check(notifier, broken=False):
         results = {poller.board_key(company): poller.Board(found, len(found) + 30) for company, found in boards}
         if broken:
             results[poller.board_key(OKTA)] = poller.FetchError("HTTP 404", 404)
-        with mock.patch.object(poller, "fetch_boards", lambda *a, **k: results):
+        # the sample alert reads the secrets like the real check: set both, so a developer's own never reach the repo
+        secrets = {"LINKEDIN_SEARCHES": SEARCHES, "REFERRAL_MESSAGES": ""}
+        with mock.patch.object(poller, "fetch_boards", lambda *a, **k: results), mock.patch.dict(os.environ, secrets):
             poller.run_check(str(path), notifier, now=NOW, previous=None if broken else str(previous))
 
 
