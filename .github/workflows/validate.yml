@@ -9,10 +9,19 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - run: python3 poller.py --check
+      - name: Fetch targets.json as it was before this push
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
+            && git fetch -q --depth=1 origin "$BEFORE" \
+            && git show "$BEFORE:targets.json" > "$RUNNER_TEMP/previous-targets.json"; then
+            echo "COMPARE=--compare=$RUNNER_TEMP/previous-targets.json" >> "$GITHUB_ENV"
+          fi
+      - run: python3 poller.py --check $COMPARE
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
