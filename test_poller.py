@@ -15,7 +15,7 @@ from unittest import mock
 import poller
 
 ROOT = Path(__file__).parent
-REAL_HTTP_GET_JSON = poller.http_get_json
+REAL_HTTP_JSON = poller.http_json
 REAL_TELEGRAM_POST = poller.telegram_post
 
 NOW = datetime(2026, 12, 1, 15, 0, tzinfo=timezone.utc)  # 10:00 in Toronto
@@ -44,6 +44,11 @@ GH_LIST = "https://boards-api.greenhouse.io/v1/boards/acme/jobs"
 GH_OFFICES = "https://boards-api.greenhouse.io/v1/boards/acme/offices"
 LEVER_LIST = "https://api.lever.co/v0/postings/globex?mode=json"
 ASHBY_LIST = "https://api.ashbyhq.com/posting-api/job-board/initech"
+WD = {"name": "Manulife", "ats": "workday", "slug": "manulife.wd3/MFCJH_Jobs"}
+WD2 = {"name": "Moneris", "ats": "workday", "slug": "moneris.wd3/Moneris"}
+WD_BASE = "https://manulife.wd3.myworkdayjobs.com/wday/cxs/manulife/MFCJH_Jobs"
+WD_LIST = WD_BASE + "/jobs"
+WD2_LIST = "https://moneris.wd3.myworkdayjobs.com/wday/cxs/moneris/Moneris/jobs"
 
 
 def gh_detail(job_id):
@@ -69,6 +74,27 @@ def ashby_job(job_id, title, location="Toronto", days=1, **extra):
             "publishedAt": iso(days), "descriptionPlain": "", **extra}
 
 
+def toronto_day(year, month, day):
+    """The start of a day in Toronto, in UTC: how Workday postings are dated."""
+    return datetime(year, month, day, tzinfo=poller.TZ).astimezone(timezone.utc)
+
+
+def wd_posting(req, title, location="Toronto, Ontario", posted="Posted Today", place=None):
+    """A Workday listing entry; `place` is the location slug in its path (what "2 Locations" postings still show)."""
+    place = place or location.replace(", ", "-").replace(" ", "-")
+    return {"title": title, "externalPath": f"/job/{place}/{title.replace(' ', '-').replace(',', '')}_{req}",
+            "locationsText": location, "postedOn": posted, "bulletFields": [req]}
+
+
+def wd_listing(postings, facets=None, total=None):
+    """A Workday /jobs route: each request gets the page its offset and limit ask for."""
+    def answer(body):
+        return {"total": len(postings) if total is None else total,
+                "facets": fixture("workday_jobs.json")["facets"] if facets is None else facets,
+                "jobPostings": postings[body["offset"]: body["offset"] + body["limit"]]}
+    return answer
+
+
 def make_job(**fields):
     defaults = dict(company="Acme", ats="ashby", slug="acme", id="1", title="Senior Engineer",
                     location="Toronto", apply_url="https://x.test/1", where=TORONTO)
@@ -84,19 +110,22 @@ def no_sleep(testcase):
 
 
 class Web:
-    """Stands in for poller.http_get_json: URL -> payload (or an exception to raise)."""
+    """Stands in for poller.http_json: URL -> payload, an exception to raise, or a function of the POST body."""
 
     def __init__(self):
-        self.routes, self.calls = {}, []
+        self.routes, self.calls, self.requests = {}, [], []
 
-    def __call__(self, url):
+    def __call__(self, url, body=None, headers=None):
         self.calls.append(url)
+        self.requests.append((url, body, headers))
         value = self.routes.get(url)
+        if callable(value) and not isinstance(value, Exception):
+            value = value(body)
         if isinstance(value, Exception):
             raise value
         if value is None:
             raise poller.FetchError("HTTP 404", 404)
-        return value
+        return copy.deepcopy(value)
 
 
 def fixture(name):
@@ -113,11 +142,15 @@ BOARDS = {
     "ashby": dict(company=INITECH, url=ASHBY_LIST, fixture="ashby_jobs.json", container="jobs", title="title",
                   location=["location", "secondaryLocations", "isRemote", "workplaceType", "address"],
                   links=["jobUrl", "applyUrl"]),
+    "workday": dict(company=WD, url=WD_LIST, fixture="workday_jobs.json", container="jobPostings", title="title",
+                    location=["locationsText", "externalPath"], links=[], id="externalPath"),
 }
 NEW_POSTING = {  # a fresh Toronto posting that matches the test config, shaped like each ATS's real postings
     "greenhouse": lambda p: {**p, "id": 9001, "title": "Senior Software Engineer, Backend", "location": {"name": "Toronto, ON"}},
     "lever": lambda p: {**p, "id": "new-1", "text": "Senior Software Engineer, Backend", "categories": {"location": "Toronto"}},
     "ashby": lambda p: {**p, "id": "new-1", "title": "Senior Software Engineer, Backend", "location": "Toronto"},
+    "workday": lambda p: {**p, "title": "Senior Software Engineer, Backend", "locationsText": "Toronto, Ontario",
+                          "externalPath": "/job/Toronto-Ontario/Senior-Software-Engineer--Backend_JR9001"},
 }
 
 
@@ -132,13 +165,17 @@ def board_payload(spec, postings=None):
         return payload
     if spec["container"]:
         payload[spec["container"]] = postings
+        if "total" in payload:  # Workday: the listing's count must match, or the board is incomplete
+            payload["total"] = len(postings)
+            if not postings:
+                payload["facets"] = []  # an empty Workday board has nothing to count either
         return payload
     return postings
 
 
-def clone_postings(postings, count):
+def clone_postings(postings, count, key="id"):
     first = postings[0]
-    return [{**first, "id": first["id"] + 1000 * i if isinstance(first["id"], int) else f"{first['id']}-{i}"}
+    return [{**first, key: first[key] + 1000 * i if isinstance(first[key], int) else f"{first[key]}-{i}"}
             for i in range(count)]
 
 
@@ -152,10 +189,10 @@ def renamed(postings, old, new):
 
 def drifted_payloads(spec):
     """Real-looking payloads from an API that changed shape, by what changed."""
-    many = clone_postings(postings_of(spec, board_payload(spec)), 6)
+    many = clone_postings(postings_of(spec, board_payload(spec)), 6, spec.get("id", "id"))
     cases = {
         "title field renamed": board_payload(spec, renamed(many, spec["title"], "headline")),
-        "id field renamed": board_payload(spec, renamed(many, "id", "uid")),
+        "id field renamed": board_payload(spec, renamed(many, spec.get("id", "id"), "uid")),
         "location fields gone": board_payload(spec, without(many, *spec["location"])),
     }
     if spec["links"]:
@@ -186,11 +223,15 @@ class PollerTestCase(unittest.TestCase):
         self.dir = Path(tmp.name)
         self.config_path, self.state_path = self.dir / "targets.json", self.dir / "state.json"
         self.web, self.tg = Web(), Telegram()
-        for name, fake in (("http_get_json", self.web), ("telegram_post", self.tg)):
+        for name, fake in (("http_json", self.web), ("telegram_post", self.tg)):
             patcher = mock.patch.object(poller, name, fake)
             patcher.start()
             self.addCleanup(patcher.stop)
         self.sleep = no_sleep(self)
+        poller._refused["count"] = 0
+        every = mock.patch.object(poller, "WORKDAY_EVERY", timedelta(0))  # tests poll Workday boards every run
+        every.start()
+        self.addCleanup(every.stop)
         quiet = mock.patch("sys.stdout", io.StringIO())  # the poller logs progress; keep test output readable
         quiet.start()
         self.addCleanup(quiet.stop)
@@ -775,7 +816,7 @@ class CheckTests(PollerTestCase):
 
     def test_config_problems_are_all_listed(self):
         bad = copy.deepcopy(BASE_CONFIG)
-        bad["companies"] = [{"name": "A", "ats": "workday", "slug": "a"}, ACME, ACME,
+        bad["companies"] = [{"name": "A", "ats": "taleo", "slug": "a"}, ACME, ACME,
                             {"name": "B", "ats": "lever", "slug": "has space"}, {"ats": "ashby", "slug": "x"}]
         problems = poller.validate_config(bad)
         joined = "\n".join(problems)
@@ -1142,7 +1183,7 @@ class BoardContractTests(PollerTestCase):
                     self.assertTrue(job.id and job.title and job.location, job)
                     self.assertTrue(poller.is_http_url(job.apply_url) and poller.is_http_url(job.details_url), job)
                     self.assertIsNotNone(job.posted_at, job)
-                    if ats != "greenhouse":  # Greenhouse descriptions come from a separate request
+                    if ats not in ("greenhouse", "workday"):  # their descriptions come from a separate request
                         self.assertTrue(job.description, job)
 
     def test_a_changed_api_shape_is_an_error_not_an_empty_board(self):
@@ -1247,7 +1288,7 @@ class HttpTests(unittest.TestCase):
 
     def test_retries_once_after_a_server_error(self):
         with mock.patch("urllib.request.urlopen", side_effect=[self.http_error(503), self.Response(b'{"ok": 1}')]) as urlopen:
-            self.assertEqual(REAL_HTTP_GET_JSON(self.URL), {"ok": 1})
+            self.assertEqual(REAL_HTTP_JSON(self.URL), {"ok": 1})
         self.assertEqual(urlopen.call_count, 2)
         self.sleep.assert_called_once_with(2)
         request = urlopen.call_args.args[0]
@@ -1258,30 +1299,30 @@ class HttpTests(unittest.TestCase):
         body = gzip.compress('{"jobs": ["é"]}'.encode("utf-8"))
         response = self.Response(body, headers={"Content-Encoding": "gzip"})
         with mock.patch("urllib.request.urlopen", return_value=response) as urlopen:
-            self.assertEqual(REAL_HTTP_GET_JSON(self.URL), {"jobs": ["é"]})
+            self.assertEqual(REAL_HTTP_JSON(self.URL), {"jobs": ["é"]})
         self.assertEqual(urlopen.call_args.args[0].get_header("Accept-encoding"), "gzip")
         with mock.patch("urllib.request.urlopen",
                         return_value=self.Response(b"not gzip at all", headers={"Content-Encoding": "gzip"})):
             with self.assertRaises(poller.FetchError):
-                REAL_HTTP_GET_JSON(self.URL)
+                REAL_HTTP_JSON(self.URL)
 
     def test_client_errors_are_not_retried(self):
         with mock.patch("urllib.request.urlopen", side_effect=self.http_error(404)) as urlopen:
             with self.assertRaises(poller.FetchError) as caught:
-                REAL_HTTP_GET_JSON(self.URL)
+                REAL_HTTP_JSON(self.URL)
         self.assertEqual((caught.exception.status, urlopen.call_count), (404, 1))
 
     def test_timeouts_and_bad_json_become_fetch_errors(self):
         with mock.patch("urllib.request.urlopen", side_effect=TimeoutError("slow")) as urlopen:
             with self.assertRaisesRegex(poller.FetchError, "TimeoutError"):
-                REAL_HTTP_GET_JSON(self.URL)
+                REAL_HTTP_JSON(self.URL)
         self.assertEqual(urlopen.call_count, 2)
         with mock.patch("urllib.request.urlopen", return_value=self.Response(b"<html>")):
             with self.assertRaisesRegex(poller.FetchError, "bad JSON"):
-                REAL_HTTP_GET_JSON(self.URL)
+                REAL_HTTP_JSON(self.URL)
 
     def test_requests_to_one_host_are_spaced_out(self):
-        with mock.patch.object(poller, "http_get_json", return_value={}), \
+        with mock.patch.object(poller, "http_json", return_value={}), \
                 mock.patch.object(poller.time, "monotonic", side_effect=[100.0, 100.1, 101.5]):
             poller._host_ready.clear()
             poller.get_json("https://spaced.test/a")
@@ -1291,6 +1332,54 @@ class HttpTests(unittest.TestCase):
             self.sleep.reset_mock()
             poller.get_json("https://spaced.test/c")  # well past the gap: no wait
             self.sleep.assert_not_called()
+
+    def test_posts_json_with_extra_headers_but_keeps_our_user_agent(self):
+        with mock.patch("urllib.request.urlopen", return_value=self.Response(b'{"ok": 1}')) as urlopen:
+            self.assertEqual(REAL_HTTP_JSON(self.URL, {"a": 1}, {"Origin": "https://x.test", "User-Agent": "Mozilla"}), {"ok": 1})
+        request = urlopen.call_args.args[0]
+        self.assertEqual((request.get_method(), json.loads(request.data)), ("POST", {"a": 1}))
+        self.assertEqual(request.get_header("User-agent"), poller.USER_AGENT)
+        self.assertEqual(request.get_header("Origin"), "https://x.test")
+        self.assertEqual(request.get_header("Content-type"), "application/json")
+
+    def test_which_failures_are_worth_trying_again(self):
+        import socket
+        gai = lambda code: urllib.error.URLError(socket.gaierror(code, "dns"))
+        cases = {"timeout": (OSError("timed out"), True), "reset": (ConnectionResetError("reset"), True),
+                 "no such host": (gai(socket.EAI_NONAME), False), "resolver hiccup": (gai(socket.EAI_AGAIN), True),
+                 "HTTP 503": (self.http_error(503), True), "HTTP 429": (self.http_error(429), True),
+                 "HTTP 404": (self.http_error(404), False)}
+        for name, (error, transient) in cases.items():
+            with self.subTest(case=name), mock.patch("urllib.request.urlopen", side_effect=error):
+                with self.assertRaises(poller.FetchError) as caught:
+                    REAL_HTTP_JSON(self.URL)
+                self.assertEqual(caught.exception.transient, transient)
+
+    def test_too_many_requests_is_not_retried(self):
+        with mock.patch("urllib.request.urlopen", side_effect=self.http_error(429)) as urlopen:
+            with self.assertRaises(poller.FetchError) as caught:
+                REAL_HTTP_JSON(self.URL)
+        self.assertEqual((caught.exception.status, urlopen.call_count), (429, 1))
+
+    def test_all_workday_hosts_share_one_pace(self):
+        with mock.patch.object(poller, "http_json", return_value={}), \
+                mock.patch.object(poller.time, "monotonic", side_effect=[100.0, 100.2]):
+            poller._host_ready.clear()
+            poller.get_json("https://td.wd3.myworkdayjobs.com/wday/cxs/td/TD/jobs", {})
+            poller.get_json("https://cibc.wd3.myworkdayjobs.com/wday/cxs/cibc/search/jobs", {})
+        self.assertAlmostEqual(self.sleep.call_args.args[0], poller.WORKDAY_GAP - 0.2)
+
+    def test_a_refused_workday_request_is_retried_after_a_pause(self):
+        refused = poller.FetchError("HTTP 429", 429)
+        with mock.patch.object(poller, "http_json", side_effect=[refused, {"ok": 1}]) as http:
+            poller._host_ready.clear()
+            self.assertEqual(poller.get_json("https://td.wd3.myworkdayjobs.com/wday/cxs/td/TD/jobs", {}), {"ok": 1})
+        self.assertEqual(http.call_count, 2)
+        self.assertIn(mock.call(poller.WORKDAY_RETRY_WAITS[0]), self.sleep.call_args_list)
+        with mock.patch.object(poller, "http_json", side_effect=refused) as http:  # elsewhere a 429 is final
+            with self.assertRaises(poller.FetchError):
+                poller.get_json("https://boards-api.greenhouse.io/v1/boards/acme/jobs")
+        self.assertEqual(http.call_count, 1)
 
     def test_telegram_post_sends_json_and_parses_error_bodies(self):
         with mock.patch("urllib.request.urlopen", return_value=self.Response(b'{"ok": true}')) as urlopen:
@@ -1308,6 +1397,16 @@ class HttpTests(unittest.TestCase):
 
 
 class FormattingTests(unittest.TestCase):
+    def test_day_dated_postings_say_which_day(self):
+        day = lambda days: toronto_day(2026, 12, 1) - timedelta(days=days)  # NOW is 10:00 in Toronto
+        self.assertEqual([poller.format_age(day(d), NOW, day_only=True) for d in (0, 1, 3)], ["today", "yesterday", "3 d ago"])
+        self.assertEqual(poller.short_age(day(3), NOW, day_only=True), "3d")
+        self.assertEqual(poller.format_age(day(0), NOW), "10 h ago")  # without day_only, a day reads as hours
+        job = make_job(posted_at=day(1), day_only=True, title_only=True, tier=poller.ALERT, score=2)
+        text, _ = poller.format_alert(real_config(), job, NOW)
+        self.assertIn("🕒 posted yesterday", text)
+        self.assertIn("fit 2 (title only)", text)
+
     def test_age_wording(self):
         cases = [(timedelta(seconds=30), "just now"), (timedelta(minutes=25), "25 min ago"),
                  (timedelta(hours=5), "5 h ago"), (timedelta(days=3), "3 d ago")]
@@ -1348,6 +1447,412 @@ class FormattingTests(unittest.TestCase):
         [line] = poller.digest_lines([poller.snapshot(job)], NOW)
         self.assertIn('href="https://x.test/?a=&quot;b&quot;&amp;c=d"', line)
         self.assertIn('Say "hi" &lt;now&gt;', line)
+
+
+class WorkdayConfigTests(PollerTestCase):
+    def test_a_slug_or_a_pasted_careers_url_names_the_same_board(self):
+        parts = ("td.wd3.myworkdayjobs.com", "td", "TD_Bank_Careers")
+        self.assertEqual(poller.workday_parts("td.wd3/TD_Bank_Careers"), parts)
+        self.assertEqual(poller.workday_parts("https://td.wd3.myworkdayjobs.com/en-US/TD_Bank_Careers/job/Toronto/X_R1"), parts)
+        self.assertEqual(poller.workday_parts("TD.WD3.myworkdayjobs.com/TD_Bank_Careers"), parts)
+        for bad in ("td/TD_Bank_Careers", "td.wd3", "", "https://example.com/careers"):
+            self.assertIsNone(poller.workday_parts(bad), bad)
+        url_form = {"name": "TD", "ats": "workday", "slug": "https://td.wd3.myworkdayjobs.com/en-US/TD_Bank_Careers"}
+        self.assertEqual(poller.board_key(url_form), "workday/td.wd3/TD_Bank_Careers")
+
+    def test_validation_explains_a_bad_workday_slug_and_spots_duplicates(self):
+        raw = copy.deepcopy(BASE_CONFIG)
+        raw["companies"] = [{"name": "TD", "ats": "workday", "slug": "td/TD_Bank_Careers"},
+                            {"name": "CIBC", "ats": "workday", "slug": "cibc.wd3/search"},
+                            {"name": "CIBC again", "ats": "workday", "slug": "https://cibc.wd3.myworkdayjobs.com/en-US/search"}]
+        problems = "\n".join(poller.validate_config(raw))
+        self.assertIn('company "TD": slug must look like td.wd3/TD_Bank_Careers', problems)
+        self.assertIn("duplicate board workday/cibc.wd3/search", problems)
+
+
+class WorkdayPlanTests(unittest.TestCase):
+    """Choosing a Workday board's filters from real facets (fixtures/workday_facets.json)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cfg, cls.facets = real_config(), fixture("workday_facets.json")
+
+    def test_a_country_facet_gives_canada_and_every_family_but_the_non_technical(self):
+        plan = poller.workday_plan(self.facets["td"], self.cfg)
+        self.assertEqual(plan.applied["locationCountry"], [poller.CANADA_ID])
+        self.assertEqual(plan.where, "Canada [locationCountry]")
+        # TD's coarse groups would keep "Personal & Commercial Banking" (every branch job); its finer families leave fewer
+        self.assertEqual(plan.family_param, "jobFamily")
+        kept, left_out = {v.descriptor for v in plan.families}, {v.descriptor for v in plan.left_out}
+        self.assertTrue({"Engineering", "Information Technology", "TD Asset Management"} <= kept, kept)  # business lines stay
+        self.assertTrue({"Retail Sales & Service", "Wealth RM & Sales", "Legal Counsel"} <= left_out, left_out)
+        self.assertEqual(plan.applied["jobFamily"], [v.id for v in plan.families])
+
+    def test_a_family_with_a_technology_word_is_kept_whatever_else_it_says(self):
+        facets = [{"facetParameter": "jobFamilyGroup", "values": [
+            {"descriptor": "Technology Services", "id": "t", "count": 5}, {"descriptor": "Sales and Trading", "id": "st", "count": 2},
+            {"descriptor": "Customer Care", "id": "c", "count": 9}, {"descriptor": "TD Wealth", "id": "w", "count": 4}]}]
+        plan = poller.workday_plan(facets, self.cfg)
+        self.assertEqual(([v.id for v in plan.families], [v.id for v in plan.left_out]), (["t", "st", "w"], ["c"]))
+
+    def test_without_a_country_facet_the_canadian_location_values_are_used(self):
+        for name in ("mastercard", "capitalone"):
+            with self.subTest(board=name):
+                plan = poller.workday_plan(self.facets[name], self.cfg)
+                self.assertIn("Canadian location", plan.where)
+                self.assertTrue(plan.places and all(poller.near_home(self.cfg, v.descriptor) for v in plan.places))
+                self.assertTrue(any("Toronto" in v.descriptor for v in plan.places))
+                self.assertEqual(plan.applied["locations"], [v.id for v in plan.places])
+
+    def test_a_family_facet_without_group_in_its_name_still_counts(self):
+        plan = poller.workday_plan(self.facets["sunlife"], self.cfg)
+        self.assertEqual(plan.family_param, "jobFamily")
+        self.assertEqual(plan.applied["Location_Country"], [poller.CANADA_ID])
+
+    def test_canada_is_recognized_by_its_id_under_any_name(self):
+        facets = [{"facetParameter": "Country_and_Jurisdiction",
+                   "values": [{"descriptor": "Kanada", "id": poller.CANADA_ID, "count": 5}]}]
+        self.assertEqual(poller.workday_plan(facets, self.cfg).applied, {"Country_and_Jurisdiction": [poller.CANADA_ID]})
+
+    def test_no_usable_facet_means_no_filter_never_an_empty_one(self):
+        sales_only = [{"facetParameter": "jobFamilyGroup", "values": [{"descriptor": "Sales", "id": "s", "count": 3}]}]  # all non-tech: no filter
+        plan = poller.workday_plan(sales_only, self.cfg)
+        self.assertEqual((plan.applied, plan.where, plan.family_param), ({}, "", ""))
+        self.assertEqual(poller.workday_plan([], self.cfg).applied, {})
+
+
+class WorkdayParsingTests(unittest.TestCase):
+    def setUp(self):
+        self.jobs = poller._parse_workday(WD, fixture("workday_jobs.json")["jobPostings"], NOW)
+
+    def test_listing_entries_become_jobs(self):
+        job = self.jobs[0]  # "Workday Platform Engineer", Toronto, "Posted Yesterday", path ..._JR26100211-1
+        self.assertEqual((job.id, job.location, job.partial_location, job.day_only), ("JR26100211-1", "Toronto, Ontario", False, True))
+        self.assertTrue(job.details_url.startswith("https://manulife.wd3.myworkdayjobs.com/en-US/MFCJH_Jobs/job/Toronto-Ontario/"))
+        self.assertEqual(job.apply_url, job.details_url + "/apply")
+        self.assertTrue(job.lookup_url.startswith(WD_BASE + "/job/Toronto-Ontario/"))
+        self.assertEqual(job.posted_at, toronto_day(2026, 11, 30))
+
+    def test_a_placeholder_entry_is_skipped_unless_most_entries_are_placeholders(self):
+        postings = fixture("workday_jobs.json")["jobPostings"]
+        jobs = poller._parse_workday(WD, [*postings, {"bulletFields": ["R_1491204"]}], NOW)  # seen on TD's board
+        self.assertEqual(len(jobs), len(postings))
+        self.assertEqual(len(poller._parse_workday(WD, [{"bulletFields": ["R1"]}], NOW)), 0)  # a tiny board: skipped
+        with self.assertRaisesRegex(poller.FetchError, "have no externalPath"):
+            poller._parse_workday(WD, [postings[0], *({"bulletFields": [f"R{i}"]} for i in range(3))], NOW)
+
+    def test_a_multi_location_posting_keeps_the_first_location_from_its_path(self):
+        job = self.jobs[1]  # "Senior Quality Engineer", "2 Locations", path /job/Waterloo-Ontario/...
+        self.assertEqual((job.location, job.partial_location), ("Waterloo Ontario", True))
+
+    def test_posted_on_wording(self):
+        cases = {"Posted Today": (2026, 12, 1), "Posted Yesterday": (2026, 11, 30), "Posted 3 Days Ago": (2026, 11, 28),
+                 "Posted 30+ Days Ago": (2026, 11, 1)}
+        for text, day in cases.items():
+            self.assertEqual(poller.workday_posted(text, NOW), toronto_day(*day), text)
+        for junk in (None, "", "Recently"):
+            self.assertIsNone(poller.workday_posted(junk, NOW))
+
+    def test_the_job_page_completes_a_posting(self):
+        job = self.jobs[1]
+        poller.apply_workday_page(job, fixture("workday_job_detail.json")["jobPostingInfo"])
+        self.assertEqual(job.location, "Waterloo, Ontario, Canada | Toronto, Ontario")
+        self.assertFalse(job.partial_location)
+        self.assertEqual(job.posted_at, toronto_day(2026, 12, 1))
+        self.assertTrue(job.details_url.endswith("Senior-Quality-Engineer_JR26110306"))
+        self.assertTrue(job.description and "<" not in job.description)
+
+
+class WorkdayFetchTests(PollerTestCase):
+    def setUp(self):
+        super().setUp()
+        self.write_config(companies=[WD])
+        self.postings = [wd_posting(f"JR{i}", f"Senior Engineer {i}") for i in range(45)]
+
+    def test_pages_carry_the_filters_and_cover_every_posting(self):
+        self.web.routes[WD_LIST] = wd_listing(self.postings)
+        jobs = poller.fetch_board(WD, real_config())
+        self.assertEqual((len(jobs), jobs.listed), (45, 45))
+        requests = [(body, headers) for url, body, headers in self.web.requests if url == WD_LIST]
+        self.assertEqual([b["offset"] for b, _ in requests], [0, 0, 20, 40])
+        self.assertEqual((requests[0][0]["limit"], requests[0][0]["appliedFacets"]), (1, {}))  # discovery
+        applied = requests[1][0]["appliedFacets"]
+        self.assertIn([poller.CANADA_ID], applied.values())
+        self.assertTrue(all(b["appliedFacets"] == applied for b, _ in requests[1:]))
+        self.assertTrue(all(h["Origin"] == "https://manulife.wd3.myworkdayjobs.com" and "MFCJH_Jobs" in h["Referer"]
+                            for _, h in requests))
+
+    def test_a_listing_that_cannot_be_read_completely_is_an_error(self):
+        facets = fixture("workday_jobs.json")["facets"]
+        cases = {"over the cap": (wd_listing(self.postings, total=401), "over 400"),
+                 "offset ignored": (lambda body: {"total": 45, "facets": facets, "jobPostings": self.postings[:20]},
+                                    "listed 20 of 45"),
+                 "no facets": ({"total": 3, "jobPostings": []}, "unexpected payload")}
+        for case, (route, message) in cases.items():
+            with self.subTest(case=case):
+                self.web.routes[WD_LIST] = route
+                with self.assertRaisesRegex(poller.FetchError, message):
+                    poller.fetch_board(WD, real_config())
+
+    def test_the_filters_are_read_once_a_day(self):
+        self.web.routes[WD_LIST] = wd_listing(self.postings[:3])
+        discoveries = lambda: sum(1 for url, body, _ in self.web.requests if url == WD_LIST and body["limit"] == 1)
+        self.poll()
+        plan = self.board("workday/manulife.wd3/MFCJH_Jobs")["workday_plan"]
+        self.assertEqual(plan["for"][0], "2026-12-01")
+        self.assertIn([poller.CANADA_ID], plan["applied"].values())
+        self.poll(NOW + timedelta(hours=1))
+        self.assertEqual(discoveries(), 1)  # the cached filters saved the request for the facets
+        self.poll(NOW + timedelta(days=1))
+        self.assertEqual(discoveries(), 2)  # a new day: read them again
+
+    def test_cached_filters_that_no_longer_filter_are_read_again(self):
+        self.web.routes[WD_LIST] = wd_listing(self.postings[:3])
+        self.poll()
+        state = self.state()
+        state["boards"]["workday/manulife.wd3/MFCJH_Jobs"]["workday_plan"]["applied"] = {"gone": ["x"]}
+        self.state_path.write_text(json.dumps(state), encoding="utf-8")
+        fresh = wd_listing(self.postings[:3])
+        self.web.routes[WD_LIST] = lambda body: (wd_listing(self.postings, total=900)(body)  # ignored ids: unfiltered
+                                                 if body["appliedFacets"] == {"gone": ["x"]} else fresh(body))
+        self.poll(NOW + timedelta(hours=1))
+        self.assertEqual(self.board("workday/manulife.wd3/MFCJH_Jobs")["fails"], 0)
+
+    def test_editing_places_reads_the_filters_again(self):
+        self.web.routes[WD_LIST] = wd_listing(self.postings[:3])
+        discoveries = lambda: sum(1 for url, body, _ in self.web.requests if url == WD_LIST and body["limit"] == 1)
+        self.poll()
+        self.write_config(companies=[WD], filters={**BASE_CONFIG["filters"], "places": ["toronto", "burlington"]})
+        self.poll(NOW + timedelta(hours=1))
+        self.assertEqual(discoveries(), 2)
+
+    def test_stale_cached_filters_are_read_again(self):
+        self.web.routes[WD_LIST] = wd_listing(self.postings[:3])
+        self.poll()
+        state = self.state()
+        state["boards"]["workday/manulife.wd3/MFCJH_Jobs"]["workday_plan"]["applied"] = {"gone": ["x"]}
+        self.state_path.write_text(json.dumps(state), encoding="utf-8")
+        fresh = wd_listing(self.postings[:3])
+        self.web.routes[WD_LIST] = lambda body: (poller.FetchError("HTTP 400", 400)
+                                                 if body["appliedFacets"] == {"gone": ["x"]} else fresh(body))
+        self.poll(NOW + timedelta(hours=1))
+        board = self.board("workday/manulife.wd3/MFCJH_Jobs")
+        self.assertEqual(board["fails"], 0)
+        self.assertNotEqual(board["workday_plan"]["applied"], {"gone": ["x"]})
+
+    def test_a_listing_that_ignores_the_offset_is_read_once(self):
+        facets = fixture("workday_jobs.json")["facets"]
+        self.web.routes[WD_LIST] = lambda body: {"total": 45, "facets": facets, "jobPostings": self.postings[:20]}
+        postings, total, _ = poller.workday_listing(WD_LIST, {}, {}, max_pages=5)
+        self.assertEqual((len(postings), total, len(self.web.calls)), (20, 45, 2))
+
+    def test_a_board_empty_after_the_filters_is_not_a_wrong_slug(self):
+        facets = fixture("workday_jobs.json")["facets"]
+        self.web.routes[WD_LIST] = lambda body: {"total": 50 if body["limit"] == 1 else 0, "facets": facets, "jobPostings": []}
+        jobs = poller.fetch_board(WD, real_config())
+        self.assertEqual((jobs, jobs.listed), ([], 50))
+        for _ in range(3):
+            self.poll()
+        self.assertFalse(any("0 jobs" in t for t in self.texts()), self.texts())
+
+
+class WorkdayLookupTests(PollerTestCase):
+    WATERLOO = wd_posting("JR26110306", "Senior Quality Engineer", "2 Locations", place="Waterloo-Ontario")
+
+    def setUp(self):
+        super().setUp()
+        self.write_config(companies=[WD])
+        self.web.routes[WD_LIST] = wd_listing([])
+        self.seed()
+        self.page = WD_BASE + self.WATERLOO["externalPath"]
+
+    def test_a_second_location_on_the_job_page_makes_a_match(self):
+        self.web.routes[WD_LIST] = wd_listing([self.WATERLOO])
+        self.web.routes[self.page] = fixture("workday_job_detail.json")  # Waterloo, plus Toronto
+        self.poll()
+        self.assertEqual(len(self.tg.sent), 1)
+        self.assertIn("📍 Toronto", self.texts()[0])
+        self.assertIn("posted today", self.texts()[0])  # the job page's startDate (2026-12-01)
+        self.assertEqual(self.web.calls.count(self.page), 1)  # one request served the location and the description
+
+    def test_an_unreadable_job_page_leaves_the_posting_for_the_next_run(self):
+        self.web.routes[WD_LIST] = wd_listing([self.WATERLOO])
+        self.poll()
+        self.assertEqual(self.tg.sent, [])
+        self.assertNotIn("JR26110306", self.board("workday/manulife.wd3/MFCJH_Jobs")["jobs"])
+        self.web.routes[self.page] = fixture("workday_job_detail.json")
+        self.poll()
+        self.assertIn("📍 Toronto", self.texts()[0])
+
+    def test_past_the_lookup_deadline_jobs_wait_or_score_on_the_title(self):
+        toronto = wd_posting("JR1", "Senior Java Engineer")
+        self.web.routes[WD_LIST] = wd_listing([toronto, self.WATERLOO])
+        with mock.patch.object(poller, "LOOKUP_DEADLINE", -1):
+            self.poll()
+        self.assertEqual(len(self.tg.sent), 1)
+        self.assertIn("Senior Java Engineer", self.texts()[0])
+        self.assertIn("(title only)", self.texts()[0])
+        self.assertNotIn("JR26110306", self.board("workday/manulife.wd3/MFCJH_Jobs")["jobs"])  # judged next run
+
+    def test_the_first_look_records_old_undecided_postings_but_not_recent_ones(self):
+        self.state_path.unlink()
+        old = wd_posting("JR-OLD", "Senior Engineer Old", "2 Locations", posted="Posted 30+ Days Ago", place="Waterloo-Ontario")
+        new = wd_posting("JR-NEW", "Senior Engineer New", "2 Locations", posted="Posted Today", place="Waterloo-Ontario")
+        self.web.routes[WD_LIST] = wd_listing([old, new])
+        self.poll()
+        seen = self.board("workday/manulife.wd3/MFCJH_Jobs")["jobs"]
+        self.assertIn("JR-OLD", seen)
+        self.assertNotIn("JR-NEW", seen)
+
+
+class WorkdayCadenceTests(PollerTestCase):
+    def setUp(self):
+        super().setUp()
+        every = mock.patch.object(poller, "WORKDAY_EVERY", timedelta(minutes=25))
+        every.start()
+        self.addCleanup(every.stop)
+        self.write_config(companies=[ACME, WD])
+        self.web.routes[WD_LIST] = wd_listing([wd_posting("JR1", "Senior Engineer")])
+
+    def test_a_board_that_is_not_due_is_left_alone(self):
+        self.poll()
+        before = self.board("workday/manulife.wd3/MFCJH_Jobs")
+        self.web.calls.clear()
+        self.poll(NOW + timedelta(minutes=10))
+        self.assertNotIn(WD_LIST, self.web.calls)
+        self.assertIn(GH_LIST, self.web.calls)  # the other boards still run every time
+        self.assertEqual(self.board("workday/manulife.wd3/MFCJH_Jobs"), before)
+        self.poll(NOW + timedelta(minutes=30))
+        self.assertIn(WD_LIST, self.web.calls)
+
+    def test_due_boards_go_oldest_first_and_only_one_while_workday_refuses(self):
+        cfg = poller.build_config({**BASE_CONFIG, "companies": [ACME, WD, WD2]})
+        state = poller.new_state()
+        state["boards"] = {"workday/manulife.wd3/MFCJH_Jobs": {"fetched": (NOW - timedelta(minutes=30)).isoformat()},
+                           "workday/moneris.wd3/Moneris": {"fetched": (NOW - timedelta(minutes=50)).isoformat()}}
+        names = lambda: [c["name"] for c in poller.boards_to_fetch(cfg, state, NOW)]
+        self.assertEqual(names(), ["Acme", "Moneris", "Manulife"])
+        state["workday_limited"] = 1
+        self.assertEqual(names(), ["Acme", "Moneris"])
+
+    def test_boards_beyond_the_run_budget_wait_without_failing(self):
+        with mock.patch.object(poller, "WORKDAY_RUN_BUDGET", -1):
+            self.poll()
+        self.assertNotIn(WD_LIST, self.web.calls)
+        board = self.board("workday/manulife.wd3/MFCJH_Jobs")
+        self.assertEqual((board["fails"], board["seeded"], board.get("fetched")), (0, None, None))
+
+    def test_workday_refusing_everything_pauses_it_and_is_reported_once(self):
+        self.write_config(companies=[WD, WD2])
+        refused = poller.FetchError("HTTP 429", 429)
+        self.web.routes.update({WD_LIST: refused, WD2_LIST: refused})
+        with mock.patch.object(poller, "WORKDAY_EVERY", timedelta(0)):
+            self.poll()
+            self.assertEqual((self.web.calls.count(WD_LIST), self.web.calls.count(WD2_LIST)), (3, 3))  # each retried twice
+            self.poll()
+            self.poll()  # while refused, one board per run
+            self.assertEqual(len(self.tg.sent), 1)
+            self.assertIn("refused requests (HTTP 429) 3 runs in a row", self.texts()[0])
+            self.assertEqual(self.state()["workday_limited"], 3)
+            manulife = self.board("workday/manulife.wd3/MFCJH_Jobs")
+            self.assertEqual((manulife["fails"], manulife["refused"]), (0, 3))  # not counted as this board failing
+            self.web.routes.update({WD_LIST: wd_listing([]), WD2_LIST: wd_listing([])})
+            self.poll()
+        self.assertIn("Workday answers again", self.texts()[1])
+        self.assertEqual(self.state()["workday_limited"], 0)
+        self.assertNotIn("refused", self.board("workday/manulife.wd3/MFCJH_Jobs"))  # this run's probe answered
+        self.assertEqual(self.board("workday/moneris.wd3/Moneris")["refused"], 1)  # not tried again yet
+
+    def test_a_single_refused_board_is_normal_not_a_block(self):
+        self.write_config(companies=[WD, WD2])
+        self.web.routes.update({WD_LIST: poller.FetchError("HTTP 429", 429), WD2_LIST: wd_listing([])})
+        with mock.patch.object(poller, "WORKDAY_EVERY", timedelta(0)):
+            for _ in range(4):
+                self.poll()
+        self.assertEqual(self.state()["workday_limited"], 0)  # another board answered each run
+        self.assertFalse(any("HTTP 429" in t for t in self.texts()), self.texts())
+        self.assertEqual(self.board("workday/manulife.wd3/MFCJH_Jobs")["fails"], 0)
+
+
+class WorkdayCheckTests(PollerTestCase):
+    def test_check_notes_a_workday_board_it_cannot_narrow(self):
+        self.write_config(companies=[WD])
+        self.web.routes[WD_LIST] = wd_listing([wd_posting("JR1", "Senior Engineer")], facets=[])
+        self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 0)
+        self.assertIn("no Canadian location filter", self.texts()[0])
+
+    def check_with(self, route):
+        self.write_config(companies=[ACME, GLOBEX])
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
+        self.web.routes[LEVER_LIST] = route
+        return poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW)
+
+    def test_a_board_that_times_out_once_is_tried_again(self):
+        calls = []
+        def flaky(body):
+            calls.append(1)
+            if len(calls) == 1:
+                raise poller.FetchError("TimeoutError: read timed out", transient=True)
+            return [lever_job("L1", "Senior Engineer")]
+        self.assertEqual(self.check_with(flaky), 0)
+        self.assertEqual(len(calls), 2)
+        self.assertNotIn("Not checked", self.texts()[0])
+
+    def test_a_workday_board_that_times_out_is_not_retried_by_the_check(self):
+        self.write_config(companies=[ACME, WD])
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
+        self.web.routes[WD_LIST] = poller.FetchError("TimeoutError: read timed out", transient=True)
+        self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 0)
+        self.assertEqual(self.web.calls.count(WD_LIST), 1)  # get_json and the refusal counter already manage Workday
+        self.assertIn("Not checked this time", self.texts()[0])
+
+    def test_a_board_that_keeps_timing_out_is_a_warning_not_a_failure(self):
+        down = poller.FetchError("TimeoutError: read timed out", transient=True)
+        self.assertEqual(self.check_with(down), 0)
+        self.assertTrue(self.texts()[0].startswith("✅ targets.json OK"))
+        self.assertIn("Not checked this time (1 board: no answer", self.texts()[0])
+        self.assertIn("Globex", self.texts()[0])
+
+    def test_a_check_where_most_boards_did_not_answer_fails(self):
+        self.write_config(companies=[ACME, GLOBEX, INITECH])
+        down = poller.FetchError("TimeoutError: read timed out", transient=True)
+        self.web.routes.update({GH_LIST: down, LEVER_LIST: down, ASHBY_LIST: {"jobs": []}})
+        self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 1)
+        self.assertIn("2 of 3 boards did not answer", self.texts()[0])
+
+    def test_a_wrong_slug_still_fails_the_check(self):
+        self.assertEqual(self.check_with(poller.FetchError("HTTP 404", 404)), 1)
+        self.assertTrue(self.texts()[0].startswith("⚠️ targets.json validation failed"))
+
+    def test_a_workday_refusal_is_a_warning_not_a_config_error(self):
+        self.write_config(companies=[ACME, WD])
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
+        self.web.routes[WD_LIST] = poller.FetchError("HTTP 429", 429, transient=True)
+        self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 0)
+        self.assertTrue(self.texts()[0].startswith("✅ targets.json OK"))
+        self.assertIn("Not checked this time (1 board", self.texts()[0])
+        self.assertIn("Manulife", self.texts()[0])
+
+    def test_workday_boards_past_the_budget_are_reported_not_failed(self):
+        self.write_config(companies=[ACME, WD])
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
+        self.web.routes[WD_LIST] = wd_listing([wd_posting("JR1", "Senior Engineer")])
+        with mock.patch.object(poller, "WORKDAY_CHECK_BUDGET", -1):
+            self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 0)
+        self.assertNotIn(WD_LIST, self.web.calls)
+        self.assertIn("Not checked this time (1 board: no answer, refused with HTTP 429, or out of time): Manulife", self.texts()[0])
+
+    def test_audit_shows_the_workday_filters_and_what_they_leave_out(self):
+        self.write_config(companies=[WD])
+        self.web.routes[WD_LIST] = wd_listing([wd_posting("JR1", "Senior Engineer"), wd_posting("JR2", "Sales Lead")])
+        out = io.StringIO()
+        with mock.patch("sys.stdout", out):
+            poller.run_audit(str(self.config_path), now=NOW)
+        text = out.getvalue()
+        self.assertIn("0. WORKDAY FILTERS (1 board)", text)
+        self.assertIn("Manulife [workday/manulife.wd3/MFCJH_Jobs]: Canada [Location_Country]", text)
+        self.assertIn("families skipped, with postings: Sales Group (23)", text)  # page 1's counts, within Canada
+        self.assertIn("titles there that pass the title gate", text)
 
 
 class RepoGuardTests(unittest.TestCase):

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ATS Radar: poll public Greenhouse / Lever / Ashby job boards and push new matching roles to Telegram.
+"""ATS Radar: poll public Greenhouse / Lever / Ashby / Workday job boards and push new matching roles to Telegram.
 
 Standard library only (Python 3.11+).  Modes:
     python3 poller.py             poll, alert, update state.json   (what poll.yml runs)
@@ -11,6 +11,10 @@ Matching, loose by design: a title passes when it names a role and has no `never
 Everything that passes is scored (skills in the description, priority, penalties for weaker fits) into a tier:
 🔥 alert with sound, ✅ silent alert, or 📥 the daily check-in digest.  A location passes when one of its
 elements is in the GTA, or in Canada/Ontario, or remote in North America.
+
+Workday (banks, insurers, payment networks) has no public API, only the JSON feed behind each careers site.
+Its boards are read with the careers page's own request headers (and our own User-Agent), filtered at the source
+to Canada and technology job families, paced together, and fetched about every 30 minutes instead of every run.
 """
 from __future__ import annotations
 
@@ -21,6 +25,7 @@ import http.client
 import json
 import os
 import re
+import socket
 import sys
 import threading
 import time
@@ -48,8 +53,31 @@ TELEGRAM_LIMIT = 4096
 DIGEST_MAX = 100           # roles listed in one digest; longer digests are split across messages
 PENDING_MAX = 150          # weaker fits waiting for the check-in, across all boards
 STATE_VERSION = 1
-ATS_NAMES = ("greenhouse", "lever", "ashby")
-REMOTE_WORDS = ("remote", "anywhere", "distributed", "work from home")
+ATS_NAMES = ("greenhouse", "lever", "ashby", "workday")
+LOOKUP_DEADLINE = 120      # seconds per run for follow-up requests (Greenhouse offices/descriptions, Workday job pages)
+WORKDAY_DOMAIN = "myworkdayjobs.com"
+WORKDAY_GAP = 1.5          # seconds between any two Workday requests: every tenant sits behind the same Cloudflare
+WORKDAY_EVERY = timedelta(minutes=25)  # a Workday board is fetched again after this: about every third 10-minute run
+WORKDAY_RUN_BUDGET = 75    # seconds of Workday listing per poll; boards not reached go first next run
+WORKDAY_CHECK_BUDGET = 360  # seconds of Workday listing for --check, --dry-run and --audit
+WORKDAY_PAGE = 20          # the most postings Workday returns per request (21 or more is an HTTP 400)
+WORKDAY_MAX_POSTINGS = 400  # left after the Canada and job-family filters; more means the filters did not apply
+WORKDAY_MAX_PAGES = WORKDAY_MAX_POSTINGS // WORKDAY_PAGE
+WORKDAY_RETRY_WAITS = (5, 15)  # seconds before retrying a Workday request answered with HTTP 429 (it often works)
+WORKDAY_REFUSALS_TO_STOP = 2  # Workday requests in a row refused even after retrying: stop asking for this run
+CANADA_ID = "a30a87ed25634629aa6c3958aa2b91ea"  # Workday's id for the country Canada, the same in every tenant
+TECH_FAMILY_WORDS = (      # a Workday job family whose name has one of these is always fetched...
+    "technology", "technologies", "tech", "technical", "information technology", "it", "software", "engineering",
+    "engineer", "development", "developer", "devops", "data", "analytics", "digital", "architecture", "infrastructure",
+    "cloud", "cyber", "cybersecurity", "security", "platform", "systems", "artificial intelligence", "ai",
+    "machine learning", "quantitative", "markets", "trading", "innovation", "product")
+NON_TECH_FAMILY_WORDS = (  # ...and one named with these (and no technology word) is skipped
+    "sales", "retail", "service", "services", "customer", "client relationships", "relationship", "advisor", "advisory",
+    "claims", "underwriting", "call centre", "call center", "contact center", "contact centre", "branch",
+    "human resources", "hr", "talent", "legal", "law", "compliance", "audit", "finance", "accounting", "actuarial",
+    "marketing", "communications", "administration", "administrative", "assistant", "facilities", "procurement",
+    "sourcing", "executives", "brand", "franchise")
+REMOTE_WORDS = ("remote", "virtual", "anywhere", "distributed", "work from home")
 WORKPLACE_WORDS = (*REMOTE_WORDS, "hybrid", "in office", "on site", "onsite", "multiple locations")
 HOME_REGIONS = ("canada", "ontario")         # a role here is open to you
 HOME_CODES = {"ON": "ontario", "CAN": "canada"}  # their codes; matched case-sensitively, so "on" and "can" never count
@@ -76,9 +104,12 @@ LINKEDIN_PEOPLE = "https://www.linkedin.com/search/results/people/?keywords={com
 
 
 class FetchError(Exception):
-    def __init__(self, message, status=None):
+    """A board could not be read.  `transient`: a timeout, reset, 5xx, 429 or time-out that may well work next time."""
+
+    def __init__(self, message, status=None, transient=False):
         super().__init__(message)
         self.status = status
+        self.transient = transient
 
 
 class ConfigError(Exception):
@@ -121,6 +152,13 @@ PROVINCES = word_regex(OTHER_PROVINCES)
 HOME_CODE = re.compile(rf"(?<![\w-])(?:{'|'.join(HOME_CODES)})(?![\w-])")
 NEUTRAL = word_regex((*WORKPLACE_WORDS, *HOME_REGIONS, *WIDE_REGIONS, *US_WORDS))
 ELEMENT_SPLIT = re.compile(r"\s*[|;/&]\s*|\s+(?:and|or)\s+")  # case-sensitive: "Remote - OR" is Oregon
+TECH_FAMILY = word_regex(TECH_FAMILY_WORDS)
+NON_TECH_FAMILY = word_regex(NON_TECH_FAMILY_WORDS)
+WORKDAY_SLUG = re.compile(r"(?P<tenant>[\w-]+)\.(?P<wd>wd\d+)/(?P<site>[\w.-]+)")
+WORKDAY_URL = re.compile(  # a careers URL pasted as the slug: https://td.wd3.myworkdayjobs.com/en-US/TD_Bank_Careers/...
+    r"(?:https?://)?(?P<tenant>[\w-]+)\.(?P<wd>wd\d+)\.myworkdayjobs\.com/(?:[a-z]{2}-[a-z]{2}/)?(?P<site>[\w.-]+)", re.I)
+WORKDAY_MULTI = re.compile(r"\s*(?:\d+|multiple)\s+locations\s*", re.I)  # "2 Locations": the rest is on the job page
+WORKDAY_POSTED = re.compile(r"posted\s+(today|yesterday|(\d+)\+?\s+days?\s+ago)", re.I)
 
 
 # --------------------------------------------------------------------------- config
@@ -219,14 +257,18 @@ def validate_config(raw):
         if company.get("ats") not in ATS_NAMES:
             problems.append(f'{label}: ats must be one of {", ".join(ATS_NAMES)}')
         slug = company.get("slug")
-        if not isinstance(slug, str) or not re.fullmatch(r"[\w.-]+", slug):
-            problems.append(f"{label}: slug must be letters, digits, '.', '_' or '-'")
+        slug_ok = isinstance(slug, str) and (bool(workday_parts(slug)) if company.get("ats") == "workday"
+                                             else bool(re.fullmatch(r"[\w.-]+", slug)))
+        if not slug_ok:
+            problems.append(f"{label}: slug must look like td.wd3/TD_Bank_Careers (or be the careers page URL)"
+                            if company.get("ats") == "workday" else f"{label}: slug must be letters, digits, '.', '_' or '-'")
         if "priority" in company and not isinstance(company["priority"], bool):
             problems.append(f"{label}: priority must be true or false")
-        if isinstance(slug, str) and company.get("ats") in ATS_NAMES:
-            if (company["ats"], slug) in seen:
-                problems.append(f"{label}: duplicate board {company['ats']}/{slug}")
-            seen.add((company["ats"], slug))
+        if slug_ok and company.get("ats") in ATS_NAMES:
+            key = board_key(company)
+            if key in seen:
+                problems.append(f"{label}: duplicate board {key}")
+            seen.add(key)
     return problems
 
 
@@ -326,7 +368,22 @@ def load_config(path):
     return build_config(raw, notes + config_warnings(raw))
 
 
+def workday_parts(slug):
+    """(host, tenant, site) from "td.wd3/TD_Bank_Careers" or a pasted careers URL; None when it is neither."""
+    slug = (slug or "").strip()
+    match = WORKDAY_SLUG.fullmatch(slug) or WORKDAY_URL.match(slug)
+    if not match:
+        return None
+    tenant, wd = match["tenant"].lower(), match["wd"].lower()
+    return f"{tenant}.{wd}.{WORKDAY_DOMAIN}", tenant, match["site"]
+
+
 def board_key(company):
+    """"greenhouse/acme"; a Workday board is "workday/td.wd3/TD_Bank_Careers" however its slug was written."""
+    parts = workday_parts(company["slug"]) if company["ats"] == "workday" else None
+    if parts:
+        host, _, site = parts
+        return f"workday/{host.removesuffix('.' + WORKDAY_DOMAIN)}/{site}"
     return f"{company['ats']}/{company['slug']}"
 
 
@@ -365,6 +422,21 @@ class Job:
     skills: list = field(default_factory=list)
     penalties: tuple = ()    # ((phrase, weight), ...) found in the title
     tier: str = ""
+    lookup_url: str = ""     # Workday: the job page (JSON) with the full locations, description and date
+    partial_location: bool = False  # Workday: the listing showed "2 Locations"; only the first one is known yet
+    day_only: bool = False   # the posting date is a day ("Posted Yesterday"), not a time
+    title_only: bool = False  # scored without its description (the run's lookup budget ran out)
+
+
+class Board(list):
+    """A board's postings, plus how many the board lists before the filters a Workday fetch applies.
+
+    `listed` is None when that is unknown (a Workday board fetched with its cached filters): never "0 jobs" then.
+    """
+
+    def __init__(self, jobs=(), listed=None):
+        super().__init__(jobs)
+        self.listed = listed
 
 
 def clean(text):
@@ -463,35 +535,119 @@ def _parse_ashby(company, payload):
     return jobs
 
 
+def day_start(day):
+    """The start of a calendar day in Toronto, in UTC."""
+    return datetime(day.year, day.month, day.day, tzinfo=TZ).astimezone(timezone.utc)
+
+
+def workday_posted(text, now):
+    """"Posted Today / Yesterday / 3 Days Ago / 30+ Days Ago" -> the start of that day in Toronto; else None."""
+    match = WORKDAY_POSTED.search(text or "")
+    if not match:
+        return None
+    word = match[1].lower()
+    days = 0 if word == "today" else 1 if word == "yesterday" else int(match[2])
+    return day_start(now.astimezone(TZ).date() - timedelta(days=days))
+
+
+def workday_day(value):
+    """A job page's startDate ("2026-11-30") -> the start of that day in Toronto; else None."""
+    try:
+        return day_start(datetime.strptime(str(value or "")[:10], "%Y-%m-%d").date())
+    except ValueError:
+        return None
+
+
+def workday_api(slug):
+    """(the base URL of a Workday site's JSON feed, the headers its careers page sends with each request)."""
+    host, tenant, site = workday_parts(slug)
+    return f"https://{host}/wday/cxs/{tenant}/{site}", workday_headers(host, site)
+
+
+def _parse_workday(company, postings, now):
+    """Workday listing postings -> Jobs.  externalPath is "/job/Toronto-ON/Senior-Java-Developer_R_1505684".
+
+    A listing can hold a placeholder with only a requisition number (a hidden posting): it is skipped, unless most
+    postings look like that, which means the API changed.
+    """
+    host, _, site = workday_parts(company["slug"])
+    base, _ = workday_api(company["slug"])
+    placeholders = [p for p in postings if not p.get("externalPath")]
+    if len(placeholders) >= 3 and len(placeholders) * 2 > len(postings):
+        raise FetchError(f"unexpected payload: {len(placeholders)} of {len(postings)} Workday postings have no externalPath")
+    jobs = []
+    for p in postings:
+        path = p.get("externalPath")
+        if not path:
+            continue
+        segments = [s for s in path.split("/") if s]
+        last = segments[-1]
+        location = clean(p.get("locationsText"))
+        partial = not location or bool(WORKDAY_MULTI.fullmatch(location))
+        if partial:  # the path still names the first location; the job page has them all
+            location = clean(segments[1].replace("-", " ")) if len(segments) >= 3 else ""
+        details = f"https://{host}/en-US/{site}{path}"
+        jobs.append(_job(company, "workday", id=last.split("_", 1)[1] if "_" in last else last,  # the requisition id
+                         title=clean(p.get("title")), location=location, apply_url=details + "/apply",
+                         details_url=details, lookup_url=base + path,
+                         partial_location=partial, posted_at=workday_posted(p.get("postedOn"), now), day_only=True))
+    return jobs
+
+
+def apply_workday_page(job, info):
+    """Fill a Workday job from its job page: every location, the description, the posting day and the real URL."""
+    remote = str(info.get("remoteType") or "").lower() == "remote"
+    country = (info.get("country") or {}).get("descriptor") or ""
+    others = [location_element(name, "", remote) for name in info.get("additionalLocations") or [] if isinstance(name, str)]
+    location = join_parts(location_element(info.get("location"), country, remote), *others)
+    if location:
+        job.location, job.partial_location = location, False
+    job.description = html_to_text(info.get("jobDescription")) or job.description
+    job.posted_at = workday_day(info.get("startDate")) or job.posted_at
+    if is_http_url(info.get("externalUrl")):
+        job.details_url = info["externalUrl"]
+        job.apply_url = job.details_url + "/apply"
+
+
 PARSERS = {"greenhouse": _parse_greenhouse, "lever": _parse_lever, "ashby": _parse_ashby}
 
 
 def parse_jobs(ats, company, payload):
-    """Normalize one board's API payload into Jobs."""
+    """Normalize one board's API payload into Jobs (Workday boards are listed and parsed by fetch_workday)."""
     return PARSERS[ats](company, payload)
 
 
 # --------------------------------------------------------------------------- HTTP
 
-def http_get_json(url):
-    """GET a JSON document (gzip when the server offers it); one retry after 2 s on timeouts and 5xx."""
-    headers = {"User-Agent": USER_AGENT, "Accept": "application/json", "Accept-Encoding": "gzip"}
+def http_json(url, body=None, headers=None):
+    """GET a JSON document, or POST `body` as JSON (gzip when the server offers it).
+
+    One retry after 2 s on timeouts and 5xx; a 4xx (including 429, "too many requests") is raised at once.
+    Extra `headers` never replace our own User-Agent.
+    """
+    headers = {**(headers or {}), "User-Agent": USER_AGENT, "Accept": "application/json", "Accept-Encoding": "gzip"}
+    data = None if body is None else json.dumps(body).encode("utf-8")
+    if data is not None:
+        headers["Content-Type"] = "application/json"
     failure = None
     for attempt in (1, 2):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=HTTP_TIMEOUT) as response:
+            request = urllib.request.Request(url, data=data, headers=headers, method="GET" if data is None else "POST")
+            with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT) as response:
                 body = response.read()
                 if response.headers.get("Content-Encoding") == "gzip":
                     body = gzip.decompress(body)
             return json.loads(body)
         except urllib.error.HTTPError as e:
-            failure = FetchError(f"HTTP {e.code}", e.code)
+            failure = FetchError(f"HTTP {e.code}", e.code, transient=e.code >= 500 or e.code == 429)
             if e.code < 500:
                 raise failure from None
         except ValueError as e:
             raise FetchError(f"bad JSON ({e})") from None
         except (OSError, EOFError, zlib.error, http.client.HTTPException) as e:  # timeouts, resets, bad gzip
-            failure = FetchError(f"{type(e).__name__}: {e}")
+            reason = getattr(e, "reason", e)  # a typo'd host will not fix itself; a flaky resolver (EAI_AGAIN) will
+            no_such_host = isinstance(reason, socket.gaierror) and reason.errno == socket.EAI_NONAME
+            failure = FetchError(f"{type(e).__name__}: {e}", transient=not no_such_host)
         if attempt == 1:
             time.sleep(2)
     raise failure
@@ -501,16 +657,58 @@ _host_lock = threading.Lock()
 _host_ready = {}
 
 
-def get_json(url):
-    """http_get_json, spaced at least HOST_GAP seconds apart per host (safe across threads)."""
-    host = urllib.parse.urlsplit(url).netloc
-    with _host_lock:
-        now = time.monotonic()
-        wait = max(0.0, _host_ready.get(host, 0.0) - now)
-        _host_ready[host] = now + wait + HOST_GAP
-    if wait:
-        time.sleep(wait)
-    return http_get_json(url)
+def pace(url):
+    """(key, gap): requests sharing a key are spaced `gap` seconds apart.  All Workday tenants share one key."""
+    host = urllib.parse.urlsplit(url).netloc.lower()
+    if host.endswith("." + WORKDAY_DOMAIN):
+        return WORKDAY_DOMAIN, WORKDAY_GAP
+    return host, HOST_GAP
+
+
+_refused = {"count": 0}  # Workday requests in a row refused even after retrying; reset when a run starts fetching
+
+
+def refusing():
+    """True once WORKDAY_REFUSALS_TO_STOP Workday requests in a row were refused: ask nothing more this run."""
+    return _refused["count"] >= WORKDAY_REFUSALS_TO_STOP
+
+
+def get_json(url, body=None, headers=None):
+    """http_json, spaced out per host (all Workday hosts together); safe across threads.
+
+    From GitHub's runners Workday's Cloudflare refuses about one request in five (HTTP 429), at any pace; the same
+    request a few seconds later usually works, so Workday requests are retried after WORKDAY_RETRY_WAITS.  Once
+    requests keep being refused even so, Workday is not asked again this run (see `refusing`).
+    """
+    key, gap = pace(url)
+    workday = key == WORKDAY_DOMAIN
+    if workday and refusing():
+        raise FetchError("skipped: Workday is refusing requests (HTTP 429)", 429, transient=True)
+    waits = WORKDAY_RETRY_WAITS if workday else ()
+    for attempt in range(len(waits) + 1):
+        with _host_lock:
+            now = time.monotonic()
+            wait = max(0.0, _host_ready.get(key, 0.0) - now)
+            _host_ready[key] = now + wait + gap
+        if wait:
+            time.sleep(wait)
+        try:
+            answer = http_json(url, body, headers)
+        except FetchError as e:
+            if e.status != 429 or attempt == len(waits):
+                if workday and e.status == 429:
+                    _refused["count"] += 1
+                raise
+            time.sleep(waits[attempt])
+        else:
+            if workday:
+                _refused["count"] = 0
+            return answer
+
+
+def workday_headers(host, site):
+    """The headers a Workday careers page sends with its own requests (Cloudflare refuses requests without them)."""
+    return {"Accept-Language": "en-US", "Origin": f"https://{host}", "Referer": f"https://{host}/en-US/{site}"}
 
 
 def check_parsed(jobs):
@@ -527,36 +725,196 @@ def check_parsed(jobs):
         raise FetchError(f"unexpected payload: {unplaced} of {len(jobs)} postings have no location")
 
 
-def fetch_board(company):
-    payload = get_json(ENDPOINTS[company["ats"]].format(slug=company["slug"]))
+@dataclass(frozen=True)
+class FacetValue:
+    param: str        # the facetParameter to send it under ("locationCountry", "jobFamilyGroup", ...)
+    descriptor: str   # what the careers page shows ("Canada", "Technology Solutions", "Toronto, ON")
+    id: str
+    count: int
+
+
+def facet_values(facets, parent=""):
+    """Every value of a Workday listing's facets, nested groups (locationMainGroup -> locations) flattened."""
+    for facet in facets:
+        param = facet.get("facetParameter") or parent
+        for value in facet.get("values") or []:
+            if "values" in value:
+                yield from facet_values([value], param)
+            elif value.get("id"):
+                yield FacetValue(param, clean(value.get("descriptor")), str(value["id"]), int(value.get("count") or 0))
+
+
+@dataclass
+class WorkdayPlan:
+    """Which facets a Workday board is fetched with, and what they leave out (for --check and --audit)."""
+    applied: dict              # facetParameter -> [value ids]: what every page request sends
+    where: str = ""            # "Canada [locationCountry]" or "3 Canadian locations [locations]"; "" = worldwide
+    places: list = field(default_factory=list)    # [FacetValue] location values applied (when there is no country)
+    families: list = field(default_factory=list)  # [FacetValue] job families fetched
+    left_out: list = field(default_factory=list)  # [FacetValue] job families skipped as non-technical
+    scoped: dict = field(default_factory=dict)    # value id -> postings within the location filter (page 1's facets)
+
+    @property
+    def family_param(self):
+        return self.families[0].param if self.families else ""
+
+
+def near_home(cfg, text):
+    """True for a location value worth fetching: in the GTA, or anywhere in Canada (it may be remote)."""
+    return bool(_home_region(text) or PROVINCES.search(text) or (cfg and (cfg.places.search(text) or
+                                                                         judge_location(cfg, text))))
+
+
+def workday_plan(facets, cfg=None):
+    """Pick a Workday board's filters from its listing's facets: Canada, then the job families worth fetching.
+
+    Loose on purpose.  Location: Canada from a country facet, else every Canadian location value (a remote role
+    can sit in any city).  Job families: all but those named only with non-technical words (sales, claims, HR...),
+    because banks file some engineers under business lines ("TD Asset Management"); of the family facets, the one
+    that leaves the fewest postings is used.  A board without such facets is fetched without that filter.
+    """
+    values = list(facet_values(facets))
+    plan = WorkdayPlan({})
+    canada = next((v for v in values if v.id == CANADA_ID or v.descriptor.lower() == "canada"), None)
+    if canada:
+        plan.applied[canada.param], plan.where = [canada.id], f"Canada [{canada.param}]"
+    else:
+        by_param = {}
+        for v in values:
+            if re.search("location|city|country", v.param, re.I) and near_home(cfg, v.descriptor):
+                by_param.setdefault(v.param, []).append(v)
+        if by_param:
+            param, plan.places = max(by_param.items(), key=lambda item: sum(v.count for v in item[1]))
+            plan.applied[param] = [v.id for v in plan.places]
+            plan.where = f"{plural(len(plan.places), 'Canadian location')} [{param}]"
+    best = None
+    for param in dict.fromkeys(v.param for v in values if "family" in v.param.lower()):
+        families = [v for v in values if v.param == param]
+        kept = [v for v in families if TECH_FAMILY.search(v.descriptor) or not NON_TECH_FAMILY.search(v.descriptor)]
+        if kept and len(kept) < len(families):
+            cost = sum(v.count for v in kept)
+            if best is None or cost < best[0]:
+                best = (cost, kept, [v for v in families if v not in kept])
+    if best:
+        _, plan.families, plan.left_out = best
+        plan.applied[plan.family_param] = [v.id for v in plan.families]
+    return plan
+
+
+def workday_query(applied, offset=0, limit=WORKDAY_PAGE):
+    return {"appliedFacets": applied, "limit": limit, "offset": offset, "searchText": ""}
+
+
+def workday_listing(url, headers, applied, max_pages=WORKDAY_MAX_PAGES, cap=None):
+    """(postings, total, page 1's facets) of a filtered Workday listing, read page by page.
+
+    Stops at a short page, at a page that adds nothing new (a tenant that ignores the offset), or after max_pages.
+    With `cap`, a listing bigger than that is a FetchError: the filters did not apply.
+    """
+    postings, paths, total, facets = [], set(), None, []
+    for page in range(max_pages):
+        data = get_json(url, workday_query(applied, offset=page * WORKDAY_PAGE), headers)
+        batch = data["jobPostings"]
+        if total is None:  # Workday reports the total on the first page only
+            total, facets = data["total"], data.get("facets") or []
+            if not _is_int(total):
+                raise FetchError("unexpected payload: the Workday total is not a number")
+            if cap is not None and total > cap:
+                raise FetchError(f"{total} postings after the Workday filters (over {cap}); run --audit to see them")
+        fresh = [p for p in batch if not p.get("externalPath") or p["externalPath"] not in paths]
+        paths.update(p.get("externalPath") for p in fresh)
+        postings += fresh
+        if len(batch) < WORKDAY_PAGE or len(postings) >= total or not any(p.get("externalPath") for p in fresh):
+            break
+    return postings, total, facets
+
+
+def complete_workday(postings, total):
+    """A listing that came back short of its total is an error, never a partial board."""
+    if len(postings) < total - max(2, total // 20):
+        raise FetchError(f"unexpected payload: Workday listed {len(postings)} of {total} postings")
+
+
+def fetch_workday(company, cfg=None, now=None, plans=None, known=None):
+    """A Workday board's postings within its filters: every page, or a FetchError.
+
+    The filters are `known` (cached in state.json for the day) or read from a first request for the board's
+    facets.  A partial list is never returned: roles missing from it would look closed, and new ones go unseen.
+    """
+    base, headers = workday_api(company["slug"])
+    url, listed, listing = base + "/jobs", None, None
+    if known is not None:
+        try:
+            listing = workday_listing(url, headers, known, cap=WORKDAY_MAX_POSTINGS)
+            complete_workday(*listing[:2])
+        except FetchError as e:
+            if e.status == 429:
+                raise
+            listing = None  # the cached facet ids went stale (refused, or ignored): read the facets again
+    if listing is None:
+        first = get_json(url, workday_query({}, limit=1), headers)
+        if not isinstance(first, dict) or not isinstance(first.get("facets"), list) or not _is_int(first.get("total")):
+            raise FetchError("unexpected payload: the Workday listing has no facets or total")
+        plan, listed = workday_plan(first["facets"], cfg), first["total"]
+        listing = workday_listing(url, headers, plan.applied, cap=WORKDAY_MAX_POSTINGS)
+        plan.scoped = {v.id: v.count for v in facet_values(listing[2])}
+        if plans is not None:
+            plans[board_key(company)] = plan
+    postings, total, facets = listing
+    complete_workday(postings, total)
+    if listed is None:  # with cached filters: page 1's facet counts are 0 only when the whole board is empty
+        listed = total or sum(v.count for v in facet_values(facets))
+    return Board(_parse_workday(company, postings, now or datetime.now(timezone.utc)), listed)
+
+
+def fetch_board(company, cfg=None, now=None, plans=None, known=None):
     try:
-        jobs = parse_jobs(company["ats"], company, payload)
+        if company["ats"] == "workday":
+            jobs = fetch_workday(company, cfg, now, plans, (known or {}).get(board_key(company)))
+        else:
+            payload = get_json(ENDPOINTS[company["ats"]].format(slug=company["slug"]))
+            jobs = parse_jobs(company["ats"], company, payload)
+            jobs = Board(jobs, len(jobs))
     except (KeyError, TypeError, AttributeError, ValueError) as e:
         raise FetchError(f"unexpected payload ({type(e).__name__}: {e})") from None
     check_parsed(jobs)
     return jobs
 
 
-def fetch_boards(companies):
-    """Fetch every board; the three ATS hosts run in parallel, each one sequentially.
+def fetch_boards(companies, cfg=None, now=None, plans=None, polling=False, known=None, retry=False):
+    """Fetch every board; the ATS hosts run in parallel, each one sequentially.
 
-    Returns {board_key: [Job] | FetchError} so one broken board never aborts the run.
+    Returns {board_key: Board | FetchError} so one broken board never aborts the run.  A Workday board that does
+    not fit in the time budget (WORKDAY_RUN_BUDGET when `polling`), or comes after Workday stopped answering, is
+    left out of the result: callers pass the oldest first, and the next run takes it first.  With `retry`, a board
+    that timed out or got a 5xx is tried once more while its host still has time (never a Workday board: its
+    requests are retried already, and its refusals are counted across boards).
     """
+    _refused["count"] = 0  # a new run: Workday gets a fresh chance
     by_ats = {}
     for company in companies:
         by_ats.setdefault(company["ats"], []).append(company)
 
     def worker(group):
+        workday = group[0]["ats"] == "workday"
+        budget = (WORKDAY_RUN_BUDGET if polling else WORKDAY_CHECK_BUDGET) if workday else FETCH_BUDGET
         results, started = {}, time.monotonic()
         for company in group:
-            key = board_key(company)
-            if time.monotonic() - started > FETCH_BUDGET:
-                results[key] = FetchError("skipped: host too slow this run")
+            key, late = board_key(company), time.monotonic() - started > budget
+            if workday and (late or refusing()):
+                continue  # left out: not fetched this run
+            if late:
+                results[key] = FetchError("skipped: host too slow this run", transient=True)
                 continue
             try:
-                results[key] = fetch_board(company)
+                results[key] = fetch_board(company, cfg, now, plans, known)
             except FetchError as e:
                 results[key] = e
+                if retry and e.transient and e.status != 429 and not workday and time.monotonic() - started <= budget:
+                    try:
+                        results[key] = fetch_board(company, cfg, now, plans, known)
+                    except FetchError as again:
+                        results[key] = again
             except Exception as e:  # noqa: BLE001 - a bug in one parser must not stop the other boards
                 results[key] = FetchError(f"{type(e).__name__}: {e}")
         return results
@@ -714,27 +1072,79 @@ def names_a_place(location):
 
 # --------------------------------------------------------------------------- matching, scoring and tiers
 
-def select_matches(cfg, jobs, offices=None):
-    """(matched, undecided): jobs passing the title and location rules, and jobs that could not be judged.
+class Lookups:
+    """One run's follow-up requests, cached and time-boxed: Greenhouse offices and descriptions, Workday job pages.
 
-    A Greenhouse job whose location names no place (Cloudflare lists "Hybrid") gets its office names appended
-    first, one /offices request per board (`offices` caches them across calls).  If that lookup fails the job
-    is undecided: callers must not record it as seen, so the next run judges it again.
+    Past the deadline (or once Workday stops answering) nothing more is fetched: a job whose location is still
+    unknown stays undecided and is judged again next run; a job without its description is scored on its title.
     """
-    offices = {} if offices is None else offices  # board slug -> {job id: [office names]} or None
+
+    def __init__(self, seconds=None):
+        self.deadline = None if seconds is None else time.monotonic() + seconds
+        self.offices = {}  # Greenhouse board slug -> {job id: [office names]}, or None when the lookup failed
+        self.pages = {}    # Workday lookup_url -> jobPostingInfo, or None when the lookup failed
+
+    def open(self):
+        return self.deadline is None or time.monotonic() < self.deadline
+
+
+def workday_page(job, lookups):
+    """The job page behind a Workday posting (cached for the run); None when it cannot be had this run."""
+    if job.lookup_url in lookups.pages:
+        return lookups.pages[job.lookup_url]
+    if refusing() or not lookups.open():
+        return None
+    try:
+        info = get_json(job.lookup_url, headers=workday_api(job.slug)[1])["jobPostingInfo"]
+        info = info if isinstance(info, dict) and info.get("title") else None
+    except (FetchError, KeyError, TypeError):
+        info = None  # unreachable, or a changed shape: undecided, never "no location"
+    lookups.pages[job.lookup_url] = info
+    return info
+
+
+def fill_from_workday_page(cfg, job, lookups):
+    """Complete a Workday job from its job page (locations, description, day, URL); False when there is none."""
+    info = workday_page(job, lookups)
+    if info is None:
+        return False
+    apply_workday_page(job, info)
+    job.where = judge_location(cfg, job.location) or job.where
+    return True
+
+
+def complete_location(cfg, job, lookups):
+    """Judge a title-passing job's location, fetching what the listing left out; False when that has to wait.
+
+    Greenhouse lists some jobs as just "Hybrid": the board's /offices names the place.  Workday lists "2 Locations":
+    the job page has them all, and is fetched only when the first location does not already match.
+    """
+    if job.ats == "greenhouse" and not names_a_place(job.location):
+        if job.slug not in lookups.offices:
+            if not lookups.open():
+                return False
+            lookups.offices[job.slug] = greenhouse_offices(job.slug)
+        if lookups.offices[job.slug] is None:
+            return False
+        job.location = join_parts(job.location, *lookups.offices[job.slug].get(job.id, []))
+    job.where = judge_location(cfg, job.location)
+    return bool(job.where) or not job.partial_location or fill_from_workday_page(cfg, job, lookups)
+
+
+def select_matches(cfg, jobs, lookups=None):
+    """(matched, undecided): jobs passing the title and location rules, and jobs that could not be judged yet.
+
+    Undecided jobs must not be recorded as seen, so the next run judges them again.  Jobs are taken newest first,
+    so a run's lookup budget goes to recent roles.
+    """
+    lookups = lookups or Lookups()
     matched, undecided = [], []
-    for job in jobs:
+    for job in newest_first(jobs):
         if not title_ok(cfg, job.title):
             continue
-        if job.ats == "greenhouse" and not names_a_place(job.location):
-            if job.slug not in offices:
-                offices[job.slug] = greenhouse_offices(job.slug)
-            if offices[job.slug] is None:
-                undecided.append(job)
-                continue
-            job.location = join_parts(job.location, *offices[job.slug].get(job.id, []))
-        job.where = judge_location(cfg, job.location)
-        if job.where:
+        if not complete_location(cfg, job, lookups):
+            undecided.append(job)
+        elif job.where:
             matched.append(job)
     return matched, undecided
 
@@ -772,11 +1182,17 @@ def rank_key(job):
     return (TIER_RANK.get(job.tier, 1), -job.score, -timestamp(job))
 
 
-def score_jobs(cfg, jobs):
-    """Score each job; Greenhouse descriptions are not in the board listing, so fetch them here."""
+def score_jobs(cfg, jobs, lookups=None):
+    """Score each job.  Greenhouse and Workday listings have no descriptions: fetch them, within the run's budget."""
+    lookups = lookups or Lookups()
     for job in jobs:
-        if job.ats == "greenhouse" and not job.description:
-            job.description = greenhouse_description(job.slug, job.id)
+        if not job.description and job.ats == "greenhouse":
+            if lookups.open():
+                job.description = greenhouse_description(job.slug, job.id)
+            else:
+                job.title_only = True
+        elif not job.description and job.ats == "workday" and not fill_from_workday_page(cfg, job, lookups):
+            job.title_only = refusing() or not lookups.open()
         score_job(cfg, job)
 
 
@@ -784,10 +1200,10 @@ def newest_first(jobs):
     return sorted(jobs, key=lambda job: -timestamp(job))
 
 
-def rank_recent(cfg, jobs, now, days):
+def rank_recent(cfg, jobs, now, days, lookups=None):
     """Jobs posted within `days`, scored, best first."""
-    recent = [job for job in jobs if is_recent(job, now, days)]
-    score_jobs(cfg, recent)
+    recent = newest_first(job for job in jobs if is_recent(job, now, days))  # newest first: the budget goes to them
+    score_jobs(cfg, recent, lookups)
     return sorted(recent, key=rank_key)
 
 
@@ -879,10 +1295,12 @@ UNIT_WORDS = {"m": "min", "h": "h", "d": "d"}
 TIER_MARK = {HOT: "🔥", ALERT: "✅", DIGEST: "📥"}
 
 
-def _age(posted_at, now):
-    """(amount, unit) with unit m/h/d, or None when the posting has no date."""
+def _age(posted_at, now, day_only=False):
+    """(amount, unit) with unit m/h/d, or None when the posting has no date.  `day_only`: whole calendar days."""
     if posted_at is None:
         return None
+    if day_only:  # a posting dated to the day ("Posted Yesterday") has no time worth showing
+        return max(0, (now.astimezone(TZ).date() - posted_at.astimezone(TZ).date()).days), "d"
     seconds = max(0, (now - posted_at).total_seconds())
     if seconds < 3600:
         return int(seconds // 60), "m"
@@ -891,16 +1309,18 @@ def _age(posted_at, now):
     return int(seconds // 86400), "d"
 
 
-def format_age(posted_at, now):
-    age = _age(posted_at, now)
+def format_age(posted_at, now, day_only=False):
+    age = _age(posted_at, now, day_only)
     if age is None:
         return ""
     amount, unit = age
+    if day_only and amount < 2:
+        return ("today", "yesterday")[amount]
     return "just now" if unit == "m" and amount < 2 else f"{amount} {UNIT_WORDS[unit]} ago"
 
 
-def short_age(posted_at, now):
-    age = _age(posted_at, now)
+def short_age(posted_at, now, day_only=False):
+    age = _age(posted_at, now, day_only)
     return "?" if age is None else f"{age[0]}{age[1]}"
 
 
@@ -925,10 +1345,11 @@ def penalty_note(job):
 def format_alert(cfg, job, now, prefix=""):
     """(text, inline keyboard) for one job."""
     meta = [f"📍 {esc(job.where.label if job.where else 'location unknown')}"]
-    age = format_age(job.posted_at, now)
+    age = format_age(job.posted_at, now, job.day_only)
     if age:
         meta.append(f"🕒 posted {age}")
-    fit = f"fit {job.score}" + (f" ({esc(penalty_note(job))})" if job.penalties else "")
+    notes = [*(["title only"] if job.title_only else []), *([penalty_note(job)] if job.penalties else [])]
+    fit = f"fit {job.score}" + (f" ({esc(', '.join(notes))})" if notes else "")
     skills = " · ".join(esc(s) for s in job.skills[:5])
     text = "\n".join([
         f"{prefix}{'🔥' if job.tier == HOT else '✅'} <b>{esc(job.company)}</b> · {esc(job.title[:150])}",
@@ -940,9 +1361,10 @@ def format_alert(cfg, job, now, prefix=""):
 
 def snapshot(job):
     """What a digest line needs; also what state.json keeps for roles waiting for the check-in."""
-    return {"title": job.title, "company": job.company, "url": job.apply_url,
+    item = {"title": job.title, "company": job.company, "url": job.apply_url,
             "where": job.where.label if job.where else "", "score": job.score, "tier": job.tier,
             "posted": job.posted_at.isoformat() if job.posted_at else None}
+    return {**item, "day_only": True} if job.day_only else item
 
 
 def digest_lines(items, now):
@@ -951,8 +1373,9 @@ def digest_lines(items, now):
     for item in items:
         where = f" · {esc(item['where'])}" if item.get("where") else ""
         hot = " 🔥" if item.get("tier") == HOT else ""
+        age = short_age(parse_dt(item.get("posted")), now, item.get("day_only", False))
         lines.append(f'• <a href="{esc(item["url"], quote=True)}">{esc(item["title"][:100])}</a> · '
-                     f'{esc(item["company"])}{where} · {short_age(parse_dt(item.get("posted")), now)}{hot}')
+                     f'{esc(item["company"])}{where} · {age}{hot}')
     return lines
 
 
@@ -1006,7 +1429,8 @@ def plural(count, noun, many=None):
 # --------------------------------------------------------------------------- state
 
 def new_state():
-    return {"version": STATE_VERSION, "heartbeat": None, "since_heartbeat": {"alerts": 0, "hot": 0}, "boards": {}}
+    return {"version": STATE_VERSION, "heartbeat": None, "since_heartbeat": {"alerts": 0, "hot": 0}, "boards": {},
+            "workday_limited": 0}
 
 
 def new_board():
@@ -1025,6 +1449,7 @@ def load_state(path):
         raise StateError(f"{path} has an unexpected layout; fix it or delete it to re-seed")
     state.setdefault("heartbeat", None)
     state.setdefault("since_heartbeat", {"alerts": 0, "hot": 0})
+    state.setdefault("workday_limited", 0)  # runs in a row in which Workday answered HTTP 429
     state["boards"] = {key: {**new_board(), **board} for key, board in state["boards"].items()}
     return state
 
@@ -1083,6 +1508,38 @@ def cap_pending(boards):
 
 # --------------------------------------------------------------------------- poll
 
+def workday_due(board, now):
+    """A Workday board is fetched again WORKDAY_EVERY after its last attempt; one never fetched is due now."""
+    fetched = parse_dt((board or {}).get("fetched"))
+    return fetched is None or now - fetched >= WORKDAY_EVERY
+
+
+def boards_to_fetch(cfg, state, now):
+    """Every board except Workday boards fetched recently; due Workday boards oldest first (one probe if limited)."""
+    boards = state["boards"]
+    due = sorted((c for c in cfg.companies if c["ats"] == "workday" and workday_due(boards.get(board_key(c)), now)),
+                 key=lambda c: (boards.get(board_key(c)) or {}).get("fetched") or "")
+    if state["workday_limited"]:
+        due = due[:1]  # Workday has been refusing requests: try a single board until it answers again
+    return [c for c in cfg.companies if c["ats"] != "workday"] + due
+
+
+def track_workday_limit(state, notifier, refused, answered):
+    """Count runs in a row in which Workday refused (429) and answered nothing; say so after a few, and on recovery.
+
+    A run where some boards were refused but others answered is normal from GitHub's runners, not a block.
+    """
+    if refused and not answered:
+        state["workday_limited"] += 1
+        if state["workday_limited"] == FAIL_ALERT_AT:
+            notifier.send(f"⚠️ Workday has refused requests (HTTP 429) {FAIL_ALERT_AT} runs in a row. "
+                          "Its boards are paused, apart from one try per run.")
+    elif answered and state["workday_limited"]:
+        if state["workday_limited"] >= FAIL_ALERT_AT:
+            notifier.send("✅ Workday answers again: its boards are back to every 30 minutes.")
+        state["workday_limited"] = 0
+
+
 def poll_once(cfg, state, notifier, now):
     today = local_date(now)
     prune_before = local_date(now - timedelta(days=PRUNE_DAYS))
@@ -1091,12 +1548,29 @@ def poll_once(cfg, state, notifier, now):
     for key in [k for k in boards if k not in wanted]:
         del boards[key]  # removed from targets.json; re-adding it later re-seeds it
 
-    results = fetch_boards(cfg.companies)
+    places = f"{cfg.places.pattern}|{cfg.places_in_ontario.pattern}"  # the Workday filters depend on them too
+    plans, known = {}, {key: b["workday_plan"]["applied"] for key, b in boards.items()
+                        if (b.get("workday_plan") or {}).get("for") == [today, places]}  # re-read daily, or on an edit
+    results = fetch_boards(boards_to_fetch(cfg, state, now), cfg, now, plans, polling=True, known=known)
     seeded, new_jobs = [], []  # [(company, board, jobs)] boards seen for the first time; [(job, board)] the rest
+    refused = answered = False  # Workday this run: an HTTP 429 / a board that answered
     for company in cfg.companies:
         key, name = board_key(company), esc(company["name"])
         board = boards.setdefault(key, new_board())
+        if key not in results:
+            continue  # a Workday board that is not due (or did not fit in this run): nothing about it changes
         outcome = results[key]
+        if key in plans:
+            board["workday_plan"] = {"applied": plans[key].applied, "for": [today, places]}
+        if company["ats"] == "workday":
+            board["fetched"] = now.isoformat(timespec="minutes")
+            if isinstance(outcome, FetchError) and outcome.status == 429:
+                refused = True
+                board["refused"] = board.get("refused", 0) + 1  # shown in the check-in if it keeps happening
+                print(f"{key}: {outcome} ({board['refused']} in a row)")
+                continue  # not counted as this board failing: track_workday_limit reports Workday-wide refusals
+            board.pop("refused", None)
+            answered = answered or not isinstance(outcome, FetchError)
         if isinstance(outcome, FetchError):
             board["fails"] += 1
             board["last_error"] = str(outcome)
@@ -1111,7 +1585,7 @@ def poll_once(cfg, state, notifier, now):
         if board["seeded"] is None:  # first sight of this board: alert on nothing; the digest remembers it
             seeded.append((company, board, outcome))
             continue
-        if not outcome:
+        if outcome.listed == 0:
             if board["jobs"] and not board["empty_warned"]:
                 board["empty_warned"] = True
                 notifier.send(f"⚠️ Health Check: <b>{name}</b> ({esc(key)}) returned 0 jobs")
@@ -1122,15 +1596,16 @@ def poll_once(cfg, state, notifier, now):
         board["jobs"] = {i: d for i, d in board["jobs"].items() if i in ids or d >= prune_before}
         board["pending"] = {i: e for i, e in board["pending"].items() if i in ids}  # closed roles leave the digest
 
-    offices = {}
-    matched, undecided = map(set, select_matches(cfg, [job for job, _ in new_jobs], offices))
+    track_workday_limit(state, notifier, refused, answered)
+    lookups = Lookups(LOOKUP_DEADLINE)
+    matched, undecided = map(set, select_matches(cfg, [job for job, _ in new_jobs], lookups))
     for job, board in new_jobs:
         if job not in matched and job not in undecided:
             board["jobs"][job.id] = today  # not a match: never alert on it
     if undecided:
-        print(f"{len(undecided)} postings left for the next run: Greenhouse office lookup failed")
+        print(f"{len(undecided)} postings left for the next run: their location could not be looked up this run")
     queue = [(job, board) for job, board in new_jobs if job in matched]
-    score_jobs(cfg, [job for job, _ in queue])
+    score_jobs(cfg, [job for job, _ in queue], lookups)
     groups = group_postings(queue)
 
     queued = queue_pending(today, [g for g in groups if g[0][0].tier == DIGEST])  # first: kept even if Telegram fails
@@ -1140,11 +1615,12 @@ def poll_once(cfg, state, notifier, now):
     counts["alerts"] += sent
     counts["hot"] += hot
     if seeded:
-        send_seed_digest(cfg, notifier, now, today, seeded, offices)
+        send_seed_digest(cfg, notifier, now, today, seeded, lookups)
     send_heartbeat(cfg, state, notifier, now)
     failing = sum(1 for b in boards.values() if b["fails"])
-    print(f"boards: {len(cfg.companies) - failing} ok, {failing} failing · new postings {len(new_jobs)} "
-          f"· matches {len(queue)} · alerts sent {sent} · waiting for the check-in {queued}")
+    workday = sum(1 for c in cfg.companies if c["ats"] == "workday" and board_key(c) in results)
+    print(f"boards: {len(cfg.companies) - failing} ok, {failing} failing · {plural(workday, 'Workday board')} fetched "
+          f"· new postings {len(new_jobs)} · matches {len(queue)} · alerts sent {sent} · waiting for the check-in {queued}")
 
 
 def deliver_alerts(cfg, notifier, now, today, groups):
@@ -1175,11 +1651,18 @@ def deliver_alerts(cfg, notifier, now, today, groups):
     return sent, hot
 
 
-def send_seed_digest(cfg, notifier, now, today, seeded, offices=None):
-    """Announce boards seen for the first time; remember their postings only once Telegram has the message."""
-    matches, undecided = select_matches(cfg, [job for _, _, jobs in seeded for job in jobs], offices)
-    undecided = set(undecided)
-    recent = rank_recent(cfg, matches, now, cfg.digest_days)  # scored, so each has its tier
+def send_seed_digest(cfg, notifier, now, today, seeded, lookups=None):
+    """Announce boards seen for the first time; remember their postings only once Telegram has the message.
+
+    A recent posting whose location could not be looked up yet is left unrecorded, so a later run judges it (and
+    may alert on it); an older one is recorded like the rest: it is not news.
+    """
+    jobs = [job for _, _, board_jobs in seeded for job in board_jobs]
+    recent = [job for job in jobs if is_recent(job, now, cfg.digest_days)]
+    matches, undecided = select_matches(cfg, recent, lookups)  # follow-up requests only where they matter
+    matches += select_matches(cfg, [job for job in jobs if not is_recent(job, now, cfg.digest_days)], Lookups(0))[0]
+    undecided = set(undecided)  # older ones are recorded like the rest: they are not news
+    recent = rank_recent(cfg, matches, now, cfg.digest_days, lookups)  # scored, so each has its tier
     tiers = Counter(job.tier for job in recent)
     listed = newest_first(job for job in recent if job.tier != DIGEST)
     names = [company["name"] for company, _, _ in seeded]
@@ -1194,7 +1677,7 @@ def send_seed_digest(cfg, notifier, now, today, seeded, offices=None):
     else:
         header += f" None posted in the last {cfg.digest_days} days."
     lines += [f"⚠️ <b>{esc(c['name'])}</b> ({esc(board_key(c))}): 0 jobs — wrong slug or ATS?"
-              for c, _, jobs in seeded if not jobs]
+              for c, _, jobs in seeded if jobs.listed == 0]
     if send_chunks(notifier, chunk_message(header, lines)):
         for _, board, jobs in seeded:
             board["jobs"], board["seeded"] = {job.id: today for job in jobs if job not in undecided}, today
@@ -1214,10 +1697,14 @@ def send_heartbeat(cfg, state, notifier, now):
             problems.append(f"{company['name']}: {board['last_error']}")
         elif board["empty_warned"]:
             problems.append(f"{company['name']}: returned 0 jobs")
+        elif board.get("refused", 0) >= FAIL_ALERT_AT and not state["workday_limited"]:
+            problems.append(f"{company['name']}: Workday refused its last {board['refused']} requests (HTTP 429)")
     total, counts = len(cfg.companies), state["since_heartbeat"]
     summary = f"{total - len(problems)}/{total}" if problems else str(total)
     text = f"📡 {summary} boards OK · {plural(counts['alerts'], 'alert')} since last check-in ({counts['hot']} 🔥)"
     text += "".join(f"\n⚠️ {esc(p)}" for p in problems)
+    if state["workday_limited"]:
+        text += f"\n⚠️ Workday has refused requests (HTTP 429) for {plural(state['workday_limited'], 'run')} in a row"
     waiting = pending_entries(cfg, state)
     if waiting:
         text += f"\n📥 {plural(len(waiting), 'weaker match', 'weaker matches')} since the last check-in, newest first:"
@@ -1280,7 +1767,7 @@ def board_changes(previous, current):
     return lines
 
 
-def compare_report(cfg, previous_path, jobs, offices, now):
+def compare_report(cfg, previous_path, jobs, lookups, now):
     """Lines saying how the matches differ from the previous targets.json (the file before this push)."""
     try:
         raw, _ = _parse_json_noting_duplicates(Path(previous_path).read_text(encoding="utf-8"))
@@ -1288,18 +1775,18 @@ def compare_report(cfg, previous_path, jobs, offices, now):
         return ["ℹ️ No comparison: the previous targets.json could not be read."]
     if isinstance(raw, dict) and isinstance(raw.get("filters"), dict) and "exclude" in raw["filters"]:
         # the pre-2026-12 one-list layout: list what the new rules match now (a one-time backfill; safe to delete later)
-        matches, _ = select_matches(cfg, jobs, offices)
+        matches, _ = select_matches(cfg, jobs, lookups)
         recent = newest_first(job for job in matches if is_recent(job, now, cfg.digest_days))
-        score_jobs(cfg, recent[:DIGEST_MAX])  # only the listed ones: for their 🔥, without fetching every description
+        score_jobs(cfg, recent[:DIGEST_MAX], lookups)  # only the listed ones: for their 🔥, not every description
         header = (f"🆕 New matching rules. {plural(len(recent), 'role')} posted in the last {cfg.digest_days} days "
                   "match now (some may have alerted before), newest first:")
         return [header, *job_lines(recent, now, DIGEST_MAX)]
     if validate_config(raw):
         return ["ℹ️ No comparison: the previous targets.json was not valid."]
     board_lines = board_changes(raw["companies"], cfg.companies)
-    before, _ = select_matches(build_config(raw), jobs, offices)
+    before, _ = select_matches(build_config(raw), jobs, lookups)
     before_where = {job: job.where for job in before}
-    after, _ = select_matches(cfg, jobs, offices)  # second, so each job keeps the new config's location verdict
+    after, _ = select_matches(cfg, jobs, lookups)  # second, so each job keeps the new config's location verdict
     after_set = set(after)
     added = [job for job in after if job not in before_where]
     removed = [job for job in before if job not in after_set]
@@ -1315,6 +1802,20 @@ def compare_report(cfg, previous_path, jobs, offices, now):
     return lines
 
 
+def workday_notes(cfg, plans):
+    """--check lines for Workday boards whose filters could not narrow the fetch (it still works, just slower)."""
+    notes = []
+    for company in cfg.companies:
+        plan = plans.get(board_key(company))
+        if plan and not plan.where:
+            notes.append(f"ℹ️ {esc(company['name'])}: no Canadian location filter on its Workday board; "
+                         "all postings are fetched (it may have no Canadian roles today)")
+        elif plan and not plan.family_param:
+            notes.append(f"ℹ️ {esc(company['name'])}: no job families to skip on its Workday board; "
+                         "every family is fetched")
+    return notes
+
+
 def run_check(config_path, notifier, now=None, previous=None, corpus_dir=None):
     """Validate targets.json against the live boards and report on Telegram; 1 on problems or a failed send."""
     now = now or datetime.now(timezone.utc)
@@ -1323,17 +1824,32 @@ def run_check(config_path, notifier, now=None, previous=None, corpus_dir=None):
     except ConfigError as e:
         notifier.send("⚠️ targets.json validation failed:\n" + bullets(e.problems))
         return 1
-    results = fetch_boards(cfg.companies)
-    outcomes = [(company, results[board_key(company)]) for company in cfg.companies]
-    errors = [f"{c['name']} ({board_key(c)}): {r}" for c, r in outcomes if isinstance(r, FetchError)]
+    plans = {}
+    results = fetch_boards(cfg.companies, cfg, now, plans, retry=True)
+    # a board that did not answer (timeout, 5xx, 429) or was left out for time says nothing about targets.json
+    silent = lambda r: r is None or (isinstance(r, FetchError) and r.transient)
+    outcomes = [(company, results.get(board_key(company))) for company in cfg.companies]
+    unchecked = [c["name"] for c, r in outcomes if silent(r)]
+    errors = [f"{c['name']} ({board_key(c)}): {r}" for c, r in outcomes if isinstance(r, FetchError) and not silent(r)]
+    if len(unchecked) * 2 > len(cfg.companies):  # most boards did not answer: nothing was really validated
+        errors.append(f"{len(unchecked)} of {len(cfg.companies)} boards did not answer (timeout, HTTP 429 or out of time); "
+                      "run the check again")
     if errors:
+        print("validation failed:\n  " + "\n  ".join(errors))  # also in the Actions log, not only on Telegram
         notifier.send("⚠️ targets.json validation failed:\n" + bullets(errors))
         return 1
+    outcomes = [(c, r) for c, r in outcomes if r is not None and not isinstance(r, FetchError)]
     jobs = [job for _, r in outcomes for job in r]
-    offices = {}
-    comparison = compare_report(cfg, previous, jobs, offices, now) if previous else []
-    matches, _ = select_matches(cfg, jobs, offices)
-    notes = [f"⚠️ 0 jobs: <b>{esc(c['name'])}</b> ({esc(board_key(c))}); wrong slug or ATS?" for c, r in outcomes if not r]
+    lookups = Lookups(0)  # no follow-up requests: the counts and the comparison need no more than the listings
+    comparison = compare_report(cfg, previous, jobs, lookups, now) if previous else []
+    matches, undecided = select_matches(cfg, jobs, lookups)
+    notes = [f"⚠️ 0 jobs: <b>{esc(c['name'])}</b> ({esc(board_key(c))}); wrong slug or ATS?"
+             for c, r in outcomes if r.listed == 0]
+    if unchecked:
+        print(f"boards not checked this time: {', '.join(unchecked)}")
+        notes.append(f"ℹ️ Not checked this time ({plural(len(unchecked), 'board')}: no answer, refused with HTTP 429, "
+                     f"or out of time): {esc(', '.join(unchecked))}. Not a config problem: the poller keeps trying them.")
+    notes += workday_notes(cfg, plans)
     notes += [f"⚠️ {esc(w)}" for w in cfg.warnings]
     problems = corpus_problems(cfg, corpus_dir) if corpus_dir else []
     if problems:
@@ -1341,13 +1857,14 @@ def run_check(config_path, notifier, now=None, previous=None, corpus_dir=None):
                      "(fix targets.json, or update the corpus if this is intended):")
         notes += bullets(problems).split("\n")
     header = (f"✅ targets.json OK — {plural(len(cfg.companies), 'board')} · {plural(len(jobs), 'posting')} · "
-              f"{plural(len(matches), 'current match', 'current matches')}")
+              f"{plural(len(matches), 'current match', 'current matches')}"
+              + (f" (+{len(undecided)} whose location needs a lookup)" if undecided else ""))
     delivered = send_chunks(notifier, chunk_message(header, notes))
     if comparison:
         delivered &= send_chunks(notifier, chunk_message(comparison[0], comparison[1:]), silent=True)
     unpenalized = [job for job in newest_first(matches) if judge_title(cfg, job.title).adjust >= 0]
     for job in unpenalized[:3]:  # a real 🔥/✅ alert, to test the whole Telegram -> Safari -> autofill path
-        score_jobs(cfg, [job])
+        score_jobs(cfg, [job], Lookups())  # its own lookups: the sample is scored on its description, whatever is left
         if job.tier != DIGEST:
             text, buttons = format_alert(cfg, job, now, prefix="🧪 <i>Sample from the config check: test Apply, but don't submit.</i>\n")
             delivered &= notifier.send(text, buttons, silent=True) == SENT
@@ -1361,27 +1878,65 @@ def run_dry(config_path, days, now=None):
     now = now or datetime.now(timezone.utc)
     cfg = load_config(config_path)
     started = time.monotonic()
-    results = fetch_boards(cfg.companies)
+    results = fetch_boards(cfg.companies, cfg, now)
     print(f"fetched {len(results)} boards in {time.monotonic() - started:.0f}s")
     failed = 0
     for key, outcome in results.items():
         failed += isinstance(outcome, FetchError)
-        print(f"  {key:30} {'ERROR ' + str(outcome) if isinstance(outcome, FetchError) else plural(len(outcome), 'job')}")
+        if isinstance(outcome, FetchError):
+            print(f"  {key:45} ERROR {outcome}")
+        else:
+            listed = f" (of {outcome.listed} listed)" if outcome.listed not in (None, len(outcome)) else ""
+            print(f"  {key:45} {plural(len(outcome), 'job')}{listed}")
     jobs = [job for outcome in results.values() if not isinstance(outcome, FetchError) for job in outcome]
-    matches, _ = select_matches(cfg, jobs)
-    recent = rank_recent(cfg, matches, now, days)
+    lookups = Lookups()
+    matches = select_matches(cfg, [job for job in jobs if is_recent(job, now, days)], lookups)[0]
+    matches += select_matches(cfg, [job for job in jobs if not is_recent(job, now, days)], Lookups(0))[0]
+    recent = rank_recent(cfg, matches, now, days, lookups)
     print(f"\n{len(jobs)} postings · {len(matches)} matches · {len(recent)} posted in the last {days} days\n")
     for job in recent:
-        print(f"{TIER_MARK[job.tier]} [{job.score:3}] {job.company:14} {job.title[:60]:60} {short_age(job.posted_at, now):>4}  "
+        age = short_age(job.posted_at, now, job.day_only)
+        print(f"{TIER_MARK[job.tier]} [{job.score:3}] {job.company:14} {job.title[:60]:60} {age:>4}  "
               f"{job.where.label}\n       {', '.join(job.skills[:6])}  {penalty_note(job)}  {job.apply_url}")
     return 1 if failed else 0
+
+
+AUDIT_PAGES = 5  # pages of a Workday board's left-out job families that --audit reads
+
+
+def workday_audit(cfg, company, plan):
+    """--audit lines for one Workday board: its filters, and engineering titles in the job families it skips."""
+    families = ", ".join(v.descriptor for v in plan.families) if plan.families else "every job family"
+    lines = [f"   {company['name']} [{board_key(company)}]: {plan.where or 'worldwide'}; {families}"]
+    if plan.places:
+        lines.append("     location values: " + ", ".join(
+            f"{'✓' if judge_location(cfg, v.descriptor) else '✗'} {v.descriptor} ({v.count})" for v in plan.places))
+    left = [v for v in plan.left_out if plan.scoped.get(v.id)]  # page 1's counts: within the location filter
+    if not plan.left_out:
+        return lines
+    lines.append("     families skipped, with postings: "
+                 + (", ".join(f"{v.descriptor} ({plan.scoped[v.id]})" for v in left) or "none"))
+    if not left:
+        return lines
+    base, headers = workday_api(company["slug"])
+    query = {param: ids for param, ids in plan.applied.items() if param != plan.family_param}
+    try:
+        postings, total, _ = workday_listing(base + "/jobs", headers, {**query, plan.family_param: [v.id for v in left]},
+                                             max_pages=AUDIT_PAGES)
+    except (FetchError, KeyError, TypeError) as e:
+        return [*lines, f"     could not check the skipped families: {e}"]
+    passing = [clean(p.get("title")) for p in postings if title_ok(cfg, clean(p.get("title")))]
+    lines.append(f"     titles there that pass the title gate (checked {len(postings)} of {total}): "
+                 + ("; ".join(passing[:15]) or "none"))
+    return lines
 
 
 def run_audit(config_path, days=30, now=None):
     """Print every stage of the filtering, with what each rule rejects, so over-filtering is easy to spot."""
     now = now or datetime.now(timezone.utc)
     cfg = load_config(config_path)
-    results = fetch_boards(cfg.companies)
+    plans = {}
+    results = fetch_boards(cfg.companies, cfg, now, plans)
     failed = {key: outcome for key, outcome in results.items() if isinstance(outcome, FetchError)}
     jobs = [job for outcome in results.values() if not isinstance(outcome, FetchError) for job in outcome]
     print(f"AUDIT of {config_path}: {plural(len(jobs), 'posting')} on {plural(len(results), 'board')}"
@@ -1389,15 +1944,22 @@ def run_audit(config_path, days=30, now=None):
     for warning in cfg.warnings:
         print(f"  warning: {warning}")
 
+    workday = [(c, plans[board_key(c)]) for c in cfg.companies if board_key(c) in plans]
+    if workday:
+        print(f"\n0. WORKDAY FILTERS ({plural(len(workday), 'board')}): what each fetch asks for, and what it skips")
+        for company, plan in workday:
+            print("\n".join(workday_audit(cfg, company, plan)))
+
     verdicts = [(job, judge_title(cfg, job.title)) for job in jobs]
     passing = [job for job, verdict in verdicts if verdict.ok]
     reasons = Counter(verdict.rule for _, verdict in verdicts if not verdict.ok)
     print(f"\n1. TITLE GATE: {len(passing)} pass · rejected: "
           + ", ".join(f"{count} {reason}" for reason, count in reasons.most_common()))
-    matches, undecided = select_matches(cfg, passing)
+    lookups = Lookups()
+    matches, undecided = select_matches(cfg, passing, lookups)
     matched, waiting = set(matches), set(undecided)
     rejected = [job for job in passing if job not in matched and job not in waiting]
-    print(f"2. LOCATION: {len(matches)} match · {len(rejected)} rejected · {len(undecided)} undecided (office lookup failed)")
+    print(f"2. LOCATION: {len(matches)} match · {len(rejected)} rejected · {len(undecided)} undecided (lookup failed)")
     print("   matched as: " + ", ".join(f"{n} {kind}" for kind, n in Counter(j.where.kind for j in matches).most_common()))
     canadian = Counter(job.location for job in rejected if _home_region(job.location))
     print(f"   rejected locations that still mention Canada/Ontario ({sum(canadian.values())}):")
@@ -1419,7 +1981,7 @@ def run_audit(config_path, days=30, now=None):
     for job in broad:
         print(f"     {job.company}: {job.title[:100]}")
 
-    recent = rank_recent(cfg, matches, now, days)
+    recent = rank_recent(cfg, matches, now, days, lookups)
     tiers = Counter(job.tier for job in recent)
     print(f"\n5. TIERS for the {len(recent)} matches posted in the last {days} days (about {len(recent) / days:.1f} a day): "
           + " · ".join(f"{TIER_MARK[t]} {tiers[t]}" for t in (HOT, ALERT, DIGEST)))

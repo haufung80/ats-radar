@@ -1,0 +1,416 @@
+{
+ "_note": "Manulife /wday/cxs/manulife/MFCJH_Jobs/jobs, Canada + IT families, captured 2026-12-02 (trimmed to 8 postings)",
+ "total": 8,
+ "facets": [
+  {
+   "facetParameter": "jobFamilyGroup",
+   "descriptor": "Job Category",
+   "values": [
+    {
+     "descriptor": "Information Technology Group",
+     "id": "838ae04677e543c2a0a85dfd1cab030a",
+     "count": 45
+    },
+    {
+     "descriptor": "Business Operations Group",
+     "id": "684a78c1e75210ad0a689cf7b05b0c05",
+     "count": 23
+    },
+    {
+     "descriptor": "Sales Group",
+     "id": "c4dea500cbe04a41aebe7a63f1123529",
+     "count": 23
+    },
+    {
+     "descriptor": "Advanced Analytics - AI Group",
+     "id": "c9e48f22b7a101fbf5caaf76ff1ba9b5",
+     "count": 10
+    },
+    {
+     "descriptor": "Marketing and Communications Group",
+     "id": "ca0687bd4dd74e98aedca269f41f4a9e",
+     "count": 9
+    },
+    {
+     "descriptor": "Finance Group",
+     "id": "38545419893d4206a52647ae2e2e869c",
+     "count": 9
+    },
+    {
+     "descriptor": "Risk Management Group",
+     "id": "684a78c1e75210ad0a68b6ffe3df0c0d",
+     "count": 6
+    },
+    {
+     "descriptor": "Non Functional Job Group",
+     "id": "9e490e8f47e5402c8ef194effc72d497",
+     "count": 6
+    },
+    {
+     "descriptor": "Human Resources Group",
+     "id": "0e8870dec86b45a38dd525db46a21b1f",
+     "count": 4
+    },
+    {
+     "descriptor": "Project Management Group",
+     "id": "32a619fe2f3a48f89a86fcc363916d95",
+     "count": 3
+    },
+    {
+     "descriptor": "Legal & Compliance Group",
+     "id": "504126fc96f3443588eb251a4dfefb31",
+     "count": 3
+    },
+    {
+     "descriptor": "Actuarial Group",
+     "id": "05db0b4f838a45f29c0d413e1f924e7c",
+     "count": 3
+    },
+    {
+     "descriptor": "Strategy and Transformation Group",
+     "id": "da9b24ba945d01341708dd41ae01c781",
+     "count": 3
+    },
+    {
+     "descriptor": "Banking Group",
+     "id": "684a78c1e75210ad0a6889388d780c03",
+     "count": 3
+    },
+    {
+     "descriptor": "Business Agility Group",
+     "id": "99c2129bef6001efbcdd19b90101563f",
+     "count": 2
+    },
+    {
+     "descriptor": "Procurement Group",
+     "id": "863284fc26d646a2b26744d2a9133a35",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "facetParameter": "Location_Country",
+   "descriptor": "Location Country",
+   "values": [
+    {
+     "descriptor": "Canada",
+     "id": "a30a87ed25634629aa6c3958aa2b91ea",
+     "count": 55
+    },
+    {
+     "descriptor": "Philippines",
+     "id": "e56f1daf83e04bacae794ba5c5593560",
+     "count": 47
+    },
+    {
+     "descriptor": "Hong Kong",
+     "id": "d4afdeb461d446e4babd204bd102dba8",
+     "count": 20
+    },
+    {
+     "descriptor": "United States of America",
+     "id": "bc33aa3152ec42d4995f4791a106ed09",
+     "count": 15
+    },
+    {
+     "descriptor": "China",
+     "id": "6cb77610a8a543aea2d6bc10457e35d4",
+     "count": 5
+    },
+    {
+     "descriptor": "Japan",
+     "id": "8b705da2becf43cfaccc091da0988ab2",
+     "count": 5
+    },
+    {
+     "descriptor": "Malaysia",
+     "id": "972dc4ba8d454bc0b893ff84b1529077",
+     "count": 3
+    },
+    {
+     "descriptor": "Vietnam",
+     "id": "db69e8c8446c11de98360015c5e6daf6",
+     "count": 3
+    },
+    {
+     "descriptor": "Indonesia",
+     "id": "b31234dbcdda4da9ba8fa073c5944e36",
+     "count": 2
+    },
+    {
+     "descriptor": "Singapore",
+     "id": "80938777cac5440fab50d729f9634969",
+     "count": 2
+    }
+   ]
+  },
+  {
+   "facetParameter": "Location_Region_State_Province",
+   "descriptor": "Location Region/State/Province",
+   "values": [
+    {
+     "descriptor": "Ontario",
+     "id": "218a720b28a74c67b5c6d42c00bdadfa",
+     "count": 54
+    },
+    {
+     "descriptor": "Massachusetts",
+     "id": "c66d738416b74fb180376cf59cc7ec8f",
+     "count": 12
+    },
+    {
+     "descriptor": "Nova Scotia",
+     "id": "7f87ec5a66494630b4ed3080db17b649",
+     "count": 6
+    },
+    {
+     "descriptor": "Quebec",
+     "id": "ef8a53af14534128b795fd55d75ec08b",
+     "count": 5
+    },
+    {
+     "descriptor": "Saskatchewan",
+     "id": "00e298f324744884830f7eacb196677b",
+     "count": 1
+    },
+    {
+     "descriptor": "Alberta",
+     "id": "588eb24f950e4c5b93d5ad3f37aebad2",
+     "count": 1
+    },
+    {
+     "descriptor": "British Columbia",
+     "id": "cb76ca97a13347548a188f23caa96b17",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "facetParameter": "workerSubType",
+   "descriptor": "Job Type",
+   "values": [
+    {
+     "descriptor": "Regular",
+     "id": "b5a62c26949048dba5f06b8fc2016e79",
+     "count": 55
+    }
+   ]
+  },
+  {
+   "facetParameter": "timeType",
+   "descriptor": "Time Type",
+   "values": [
+    {
+     "descriptor": "Full time",
+     "id": "37bbc660cc294a08b29221afba09224f",
+     "count": 55
+    }
+   ]
+  },
+  {
+   "facetParameter": "locationMainGroup",
+   "values": [
+    {
+     "facetParameter": "locations",
+     "descriptor": "Locations",
+     "values": [
+      {
+       "descriptor": "Toronto, Ontario",
+       "id": "90905028607c019c77b34f1f8257fee2",
+       "count": 42
+      },
+      {
+       "descriptor": "Waterloo, Ontario",
+       "id": "90905028607c0185a9138f1d825724e0",
+       "count": 25
+      },
+      {
+       "descriptor": "Boston, Massachusetts",
+       "id": "90905028607c01acc2f8ef1e82575ee2",
+       "count": 11
+      },
+      {
+       "descriptor": "CAN, Ontario, Waterloo, 500 King Street North",
+       "id": "cf9176b5842f4ceca366b1d8598c6dfb",
+       "count": 8
+      },
+      {
+       "descriptor": "CAN, Ontario, Toronto, 200 Bloor Street East",
+       "id": "f4f0c297dfca4db48066e45d00ca3910",
+       "count": 7
+      },
+      {
+       "descriptor": "Halifax, Nova Scotia",
+       "id": "90905028607c01378009482382572ae9",
+       "count": 4
+      },
+      {
+       "descriptor": "CAN, Ontario, Toronto, 250 Bloor Street East",
+       "id": "1364871c459c4610bd430c7ee48763b7",
+       "count": 3
+      },
+      {
+       "descriptor": "Montreal, Quebec",
+       "id": "90905028607c01d511dc05218257abe5",
+       "count": 3
+      },
+      {
+       "descriptor": "CAN, Quebec, Montreal, 900 Boulevard de Maisonneuve Ouest",
+       "id": "ab0b1ad5f94501c6e5ae3c07da2d1dc8",
+       "count": 2
+      },
+      {
+       "descriptor": "CAN, Nova Scotia, Halifax, 2737 Joseph Howe Drive",
+       "id": "4004283b8fd7015eff4530440c013d6d",
+       "count": 1
+      },
+      {
+       "descriptor": "Regina, Saskatchewan",
+       "id": "90905028607c01ab73cace1f8257cbe3",
+       "count": 1
+      },
+      {
+       "descriptor": "Vancouver, British Columbia",
+       "id": "90905028607c019e32ed731f82573ae3",
+       "count": 1
+      },
+      {
+       "descriptor": "Calgary, Alberta",
+       "id": "90905028607c0165ff8b2f1e82572de1",
+       "count": 1
+      },
+      {
+       "descriptor": "CAN, Ontario - Full Time Remote",
+       "id": "0a7b3e391e784b38a983c4361ecba51c",
+       "count": 1
+      },
+      {
+       "descriptor": "USA, Massachusetts, Boston, 200 Berkeley Street",
+       "id": "cb86eac5c84943cf91c2f46199a2d0f0",
+       "count": 1
+      },
+      {
+       "descriptor": "CAN, Nova Scotia, Halifax, 2727 Joseph Howe Drive",
+       "id": "24ac2749cd794df7ac93dda7902cfce0",
+       "count": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "facetParameter": "distance",
+   "descriptor": "Distance",
+   "values": [
+    {
+     "descriptor": "10 miles",
+     "id": "a538cdb60a631000078a2c60ed1700f3",
+     "count": 1
+    },
+    {
+     "descriptor": "25 miles",
+     "id": "a538cdb60a631000078a2c6a410300f4",
+     "count": 1
+    },
+    {
+     "descriptor": "50 miles",
+     "id": "a538cdb60a631000078a2c6eadd300f5",
+     "count": 1
+    },
+    {
+     "descriptor": "100 miles",
+     "id": "a538cdb60a631000078a2c71efcc00f6",
+     "count": 1
+    },
+    {
+     "descriptor": "Any Distance",
+     "id": "a538cdb60a631000078a2c74f73b00f7",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "jobPostings": [
+  {
+   "title": "Workday Platform Engineer",
+   "externalPath": "/job/Toronto-Ontario/Workday-Platform-Engineer_JR26100211-1",
+   "locationsText": "Toronto, Ontario",
+   "postedOn": "Posted Yesterday",
+   "bulletFields": [
+    "JR26100211",
+    "Toronto"
+   ]
+  },
+  {
+   "title": "Senior Quality Engineer",
+   "externalPath": "/job/Waterloo-Ontario/Senior-Quality-Engineer_JR26110306",
+   "locationsText": "2 Locations",
+   "postedOn": "Posted Yesterday",
+   "bulletFields": [
+    "JR26110306",
+    "Waterloo"
+   ]
+  },
+  {
+   "title": "Agentic Engineer, Innovation",
+   "externalPath": "/job/Montreal-Quebec/Agentic-Engineer--Innovation_JR26120051",
+   "locationsText": "Montreal, Quebec",
+   "postedOn": "Posted Yesterday",
+   "bulletFields": [
+    "JR26120051",
+    "Montreal"
+   ]
+  },
+  {
+   "title": "Lead Architect, AI & Emerging Technologies",
+   "externalPath": "/job/Toronto-Ontario/Lead-Architect--Cloud---AI---Asia_JR26101570-1",
+   "locationsText": "2 Locations",
+   "postedOn": "Posted Yesterday",
+   "bulletFields": [
+    "JR26101570",
+    "Toronto"
+   ]
+  },
+  {
+   "title": "Senior Security Consultant",
+   "externalPath": "/job/Toronto-Ontario/Senior-Security-Consultant_JR26110804",
+   "locationsText": "Toronto, Ontario",
+   "postedOn": "Posted Yesterday",
+   "bulletFields": [
+    "JR26110804",
+    "Toronto"
+   ]
+  },
+  {
+   "title": "Delivery Lead – FIA & Annuities",
+   "externalPath": "/job/Boston-Massachusetts/Delivery-Lead---FIA---Annuities_JR26111050-1",
+   "locationsText": "3 Locations",
+   "postedOn": "Posted Yesterday",
+   "bulletFields": [
+    "JR26111050",
+    "Boston"
+   ]
+  },
+  {
+   "title": "Lead Power Platform Solutions Engineer",
+   "externalPath": "/job/CAN-Ontario---Full-Time-Remote/Lead-Power-Platform-Solutions-Engineer_JR25081344",
+   "locationsText": "CAN, Ontario - Full Time Remote",
+   "postedOn": "Posted Yesterday",
+   "bulletFields": [
+    "JR25081344",
+    "Work At Home"
+   ]
+  },
+  {
+   "title": "Senior Business Systems Analyst",
+   "externalPath": "/job/Waterloo-Ontario/Senior-Business-Systems-Analyst_JR26101502",
+   "locationsText": "2 Locations",
+   "postedOn": "Posted Yesterday",
+   "bulletFields": [
+    "JR26101502",
+    "Waterloo"
+   ]
+  }
+ ],
+ "userAuthenticated": false
+}

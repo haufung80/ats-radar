@@ -1,7 +1,8 @@
 # ATS Radar
 
-Polls public Greenhouse / Lever / Ashby job boards about every 10 minutes (cron-job.org triggers a GitHub Actions
-`workflow_dispatch`) and sends new matching roles to Telegram. **Apply** opens the ATS form in Safari for autofill.
+Polls public Greenhouse / Lever / Ashby job boards about every 10 minutes, and Workday careers sites (banks, insurers,
+payment networks) about every 30 (cron-job.org triggers a GitHub Actions `workflow_dispatch`), and sends new matching
+roles to Telegram. **Apply** opens the ATS form in Safari for autofill.
 The repo is public: no personal data in any file or commit (commit as the GitHub noreply identity).
 
 ## Commands
@@ -17,19 +18,24 @@ The repo is public: no personal data in any file or commit (commit as the GitHub
   commits use `GITHUB_TOKEN` and carry `[skip ci]`. `RepoGuardTests` checks the first two.
 - **HTML safety:** pass every dynamic string through `esc()` / `html.escape()` before it goes into a
   `parse_mode=HTML` Telegram message.
-- **Polite polling:** at least 0.5 s between requests to one host, 12 s timeout, custom `User-Agent`.
+- **Polite polling:** at least 0.5 s between requests to one host, 12 s timeout, custom `User-Agent`. Workday: every
+  `*.myworkdayjobs.com` request shares one pace (`WORKDAY_GAP`), sends the careers page's own `Origin`/`Referer`/
+  `Accept-Language` with our own `User-Agent` (never a browser's), and an HTTP 429 stops Workday for the rest of the run.
+  Mind the free tier: the repo stays public (free Actions minutes); keep a poll well inside its job timeout.
 - **`state.json` is bot-owned.** A 🔥/✅ job is recorded as seen only after Telegram accepts its alert. A 📥 job is
   recorded at once and held in `pending` (newest 150, closed roles dropped) until a check-in delivers it. Never
   re-seed silently: a corrupt state file is an error.
 - **`targets.json` is edited from a phone:** whole-word lists, not regexes. Keep it valid JSON and confirm a new
-  board with `--check` (Lever and Ashby return 200 plus an empty list for unknown slugs).
+  board with `--check` (Lever and Ashby return 200 plus an empty list for unknown slugs; Workday returns 404). A Workday
+  slug is `tenant.wdN/site` (`td.wd3/TD_Bank_Careers`); a pasted careers URL works too.
 - **Loose by design:** prefer `scoring.penalties` over `filters.never`; `never` holds only level and job-function
   words, never team names. Add a `fixtures/title_corpus.json` / `location_corpus.json` entry with every list change.
   If a phone edit makes `--check` report corpus differences, ask the user before changing either side.
-- Tests patch `poller.http_get_json` and `poller.telegram_post`; they never touch the network or a real token.
+- Tests patch `poller.http_json` and `poller.telegram_post`; they never touch the network or a real token.
 - **No silent failures:** each ATS has contract tests (`BoardContractTests`) on trimmed real API responses in
   `fixtures/`. A changed API shape must raise `FetchError` (reported after 3 runs), never parse as "no jobs".
-  When an API really changes, re-capture the fixture and update the parser together.
+  When an API really changes, re-capture the fixture and update the parser together. Workday boards are filtered
+  while fetching (Canada, all but clearly non-technical job families): `--audit` section 0 shows what they skip.
 - Secrets live only in Actions secrets: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
 
 ## Workflow

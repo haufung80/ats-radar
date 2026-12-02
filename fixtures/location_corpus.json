@@ -122,5 +122,20 @@
  {"location": "Canada, Remote", "expect": "home"},
  {"location": "Cardiff, London or Remote (UK)", "expect": "reject"},
  {"location": "Montreal, Quebec, Canada", "expect": "reject"},
- {"location": "CA - San Francisco", "expect": "reject"}
+ {"location": "CA - San Francisco", "expect": "reject"},
+ {"location": "Toronto ON", "expect": "place"},
+ {"location": "Toronto Ontario", "expect": "place"},
+ {"location": "Waterloo Ontario", "expect": "reject"},
+ {"location": "TORONTO, Ontario, Canada", "expect": "place"},
+ {"location": "16 YORK ST:TORONTO", "expect": "place"},
+ {"location": "CAN TRNT Virtual", "expect": "home"},
+ {"location": "CA-Toronto-York St 24/25", "expect": "place"},
+ {"location": "Canada, Toronto", "expect": "place"},
+ {"location": "Remote, Canada Ontario", "expect": "home"},
+ {"location": "Mississauga - Skymark, Canada", "expect": "place"},
+ {"location": "Toronto - 100 Adelaide St W", "expect": "place"},
+ {"location": "CAN, Ontario - Full Time Remote", "expect": "home"},
+ {"location": "Montreal Quebec", "expect": "reject"},
+ {"location": "Virtual - US", "expect": "reject"},
+ {"location": "Waterloo, Ontario, Canada | Toronto, Ontario", "expect": "place"}
 ]

@@ -1,0 +1,43 @@
+{
+ "_note": "Manulife job page for a '2 Locations' posting (primary Waterloo, also Toronto), captured 2026-12-02; description trimmed, similarJobs dropped",
+ "jobPostingInfo": {
+  "id": "bd2b47519238100167e605124c1d0000",
+  "title": "Senior Quality Engineer",
+  "jobDescription": "<p>We are seeking an experienced Senior Quality Engineer to help shape and lead quality strategy across our platforms. In this highly technical role, you will enhance quality management processes, design comprehensive test strategies, develop and scale automated testing frameworks, and support the growth of quality engineering team members.</p><br /><p>You will collaborate with engineering, product management, operations, and other cross-functional partners to embed quality practices throughout the software development lifecycle. Your work will strengthen test coverage, improve release reliability, and help ensure our products deliver strong performance, reliability, and user experiences.</p>",
+  "location": "Waterloo, Ontario",
+  "additionalLocations": [
+   "Toronto, Ontario"
+  ],
+  "postedOn": "Posted Yesterday",
+  "startDate": "2026-12-01",
+  "timeType": "Full time",
+  "jobReqId": "JR26110306",
+  "jobPostingId": "Senior-Quality-Engineer_JR26110306",
+  "jobPostingSiteId": "MFCJH_Jobs",
+  "country": {
+   "descriptor": "Canada",
+   "id": "a30a87ed25634629aa6c3958aa2b91ea"
+  },
+  "canApply": true,
+  "posted": true,
+  "includeResumeParsing": true,
+  "jobRequisitionLocation": {
+   "descriptor": "CAN, Ontario, Waterloo, 500 King Street North",
+   "country": {
+    "descriptor": "Canada",
+    "id": "a30a87ed25634629aa6c3958aa2b91ea",
+    "alpha2Code": "CA"
+   }
+  },
+  "externalUrl": "https://manulife.wd3.myworkdayjobs.com/MFCJH_Jobs/job/Waterloo-Ontario/Senior-Quality-Engineer_JR26110306",
+  "questionnaireId": "55fa963fb74b1000d6764f3ccfa60000",
+  "timeLeftToApply": "15 days left to apply",
+  "endDate": "2026-12-18",
+  "jobPostingEndDateAsText": "End Date: December 18, 2026"
+ },
+ "hiringOrganization": {
+  "name": "Company 1 - The Manufacturers Life Insurance Company",
+  "url": ""
+ },
+ "userAuthenticated": false
+}
