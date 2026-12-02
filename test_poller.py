@@ -2,9 +2,11 @@
 import copy
 import gzip
 import http.client
+import importlib.util
 import io
 import json
 import os
+import re
 import tempfile
 import unittest
 import urllib.error
@@ -1400,7 +1402,7 @@ class FormattingTests(unittest.TestCase):
     def test_day_dated_postings_say_which_day(self):
         day = lambda days: toronto_day(2026, 12, 1) - timedelta(days=days)  # NOW is 10:00 in Toronto
         self.assertEqual([poller.format_age(day(d), NOW, day_only=True) for d in (0, 1, 3)], ["today", "yesterday", "3 d ago"])
-        self.assertEqual(poller.short_age(day(3), NOW, day_only=True), "3d")
+        self.assertEqual([poller.short_age(day(d), NOW, day_only=True) for d in (0, 3)], ["today", "3d"])
         self.assertEqual(poller.format_age(day(0), NOW), "10 h ago")  # without day_only, a day reads as hours
         job = make_job(posted_at=day(1), day_only=True, title_only=True, tier=poller.ALERT, score=2)
         text, _ = poller.format_alert(real_config(), job, NOW)
@@ -1853,6 +1855,33 @@ class WorkdayCheckTests(PollerTestCase):
         self.assertIn("Manulife [workday/manulife.wd3/MFCJH_Jobs]: Canada [Location_Country]", text)
         self.assertIn("families skipped, with postings: Sales Group (23)", text)  # page 1's counts, within Canada
         self.assertIn("titles there that pass the title gate", text)
+
+
+class ReadmeTests(unittest.TestCase):
+    """README.md is the user's manual: every board in its company table, and screenshots of today's messages."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    def test_every_board_is_in_the_company_table(self):
+        companies = real_raw()["companies"]
+        self.assertIn(f"**{len(companies)} boards:**", self.readme)
+        self.assertIn(f"**{len(companies)} companies**", self.readme)  # the opening paragraph
+        table = "\n".join(line for line in self.readme.splitlines() if line.startswith("| **"))
+        missing = [c["name"] for c in companies if not re.search(rf"(?<!\w){re.escape(c['name'])}(?!\w)", table)]
+        self.assertEqual(missing, [], "add them to the README's company table")
+
+    def test_screenshots_show_the_messages_the_poller_sends_today(self):
+        spec = importlib.util.spec_from_file_location("make_screenshots", ROOT / "docs" / "make_screenshots.py")
+        screenshots = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(screenshots)
+        saved = json.loads(screenshots.TEXTS.read_text(encoding="utf-8"))
+        self.assertEqual(screenshots.scene_messages(), saved, "messages changed: run python3 docs/make_screenshots.py")
+        for name in saved:
+            self.assertTrue((screenshots.OUT / f"{name}.png").exists(), name)
+        for path in re.findall(r"docs/screenshots/[\w-]+\.png", self.readme):
+            self.assertTrue((ROOT / path).exists(), path)
 
 
 class RepoGuardTests(unittest.TestCase):

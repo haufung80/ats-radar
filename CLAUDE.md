@@ -10,6 +10,7 @@ The repo is public: no personal data in any file or commit (commit as the GitHub
 - `python3 poller.py --dry-run`: live fetch, print matches with fit scores and tiers; no Telegram, no state
 - `python3 poller.py --audit`: the whole filtering funnel, to spot over-filtering; no Telegram, no state
 - `python3 poller.py --check`: validate `targets.json` against the live boards (what `validate.yml` runs)
+- `python3 docs/make_screenshots.py`: re-render the README's Telegram screenshots from the real formatter
 
 ## Rules
 - **Standard library only** (Python 3.11+). Never add `requirements.txt`, `pyproject.toml` or other dependency files.
@@ -37,6 +38,10 @@ The repo is public: no personal data in any file or commit (commit as the GitHub
   When an API really changes, re-capture the fixture and update the parser together. Workday boards are filtered
   while fetching (Canada, all but clearly non-technical job families): `--audit` section 0 shows what they skip.
 - Secrets live only in Actions secrets: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+- **README.md is the user's manual and must stay current.** Update it in the same PR as any change to behaviour,
+  Telegram messages, boards (the company table and counts; `ReadmeTests` checks every board is listed), settings or
+  limits. When a message's wording or layout changes, re-render the screenshots with `python3 docs/make_screenshots.py`
+  (real formatter, sample data, needs Chrome; never personal data).
 
 ## Workflow
 Batch work into one meaningful PR with tests, run `/simplify` then `/code-review`, then push. The PR may be merged
