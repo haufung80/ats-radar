@@ -122,15 +122,16 @@
     {"name": "CPP Investments", "ats": "workday", "slug": "cppib.wd10/cppinvestments"},
     {"name": "Ontario Teachers'", "ats": "workday", "slug": "otppb.wd3/OntarioTeachers_Careers"},
     {"name": "HOOPP", "ats": "workday", "slug": "hoopp.wd10/HOOPP"},
+    {"name": "OMERS", "ats": "workday", "slug": "omers.wd3/OMERS_External"},
     {"name": "State Street", "ats": "workday", "slug": "statestreet.wd1/Global"},
     {"name": "Northern Trust", "ats": "workday", "slug": "ntrs.wd1/northerntrust"},
     {"name": "Broadridge", "ats": "workday", "slug": "broadridge.wd5/Careers"},
-    {"name": "Morgan Stanley", "ats": "workday", "slug": "ms.wd5/External"},
     {"name": "Synechron", "ats": "workday", "slug": "synechron.wd1/SynechronCareers"},
     {"name": "Manulife", "ats": "workday", "slug": "manulife.wd3/MFCJH_Jobs"},
     {"name": "Sun Life", "ats": "workday", "slug": "sunlife.wd3/Experienced-Jobs"},
     {"name": "Intact", "ats": "workday", "slug": "intactfc.wd3/intactfc"},
     {"name": "Aviva", "ats": "workday", "slug": "aviva.wd1/External"},
+    {"name": "Fidelity Canada", "ats": "workday", "slug": "fil.wd3/fidelitycanada"},
     {"name": "Interac", "ats": "workday", "slug": "interac.wd3/Interac", "priority": true},
     {"name": "Moneris", "ats": "workday", "slug": "moneris.wd3/Moneris", "priority": true},
     {"name": "Mastercard", "ats": "workday", "slug": "mastercard.wd1/CorporateCareers"},
@@ -138,10 +139,9 @@
     {"name": "Global Payments", "ats": "workday", "slug": "tsys.wd1/TSYS"},
     {"name": "FIS", "ats": "workday", "slug": "fis.wd5/SearchJobs"},
     {"name": "Fiserv", "ats": "workday", "slug": "fiserv.wd5/EXT"},
+    {"name": "PayPal", "ats": "workday", "slug": "paypal.wd1/jobs"},
     {"name": "Thomson Reuters", "ats": "workday", "slug": "thomsonreuters.wd5/External_Career_Site"},
     {"name": "NVIDIA", "ats": "workday", "slug": "nvidia.wd5/NVIDIAExternalCareerSite"},
-    {"name": "Workday", "ats": "workday", "slug": "workday.wd5/Workday"},
-    {"name": "Cisco", "ats": "workday", "slug": "cisco.wd5/Cisco_Careers"},
-    {"name": "Salesforce", "ats": "workday", "slug": "salesforce.wd12/External_Career_Site"}
+    {"name": "Workday", "ats": "workday", "slug": "workday.wd5/Workday"}
   ]
 }

@@ -35,7 +35,7 @@ The repo is public: no personal data in any file or commit (commit as the GitHub
 - **No silent failures:** each ATS has contract tests (`BoardContractTests`) on trimmed real API responses in
   `fixtures/`. A changed API shape must raise `FetchError` (reported after 3 runs), never parse as "no jobs".
   When an API really changes, re-capture the fixture and update the parser together. Workday boards are filtered
-  while fetching (Canada, technology job families): `--audit` section 0 shows what those filters leave out.
+  while fetching (Canada, all but clearly non-technical job families): `--audit` section 0 shows what they skip.
 - Secrets live only in Actions secrets: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
 
 ## Workflow

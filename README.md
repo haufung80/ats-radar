@@ -90,13 +90,15 @@ the page sends and its own `User-Agent`.
 
 - **Every 30 minutes, not 10:** Workday sits behind Cloudflare, so its boards are spread over the runs (oldest first)
   and paced together. Bank postings stay open for weeks, so the wait costs little.
-- **Filtered at the source:** each board is fetched for Canada (or its Canadian locations) and its technology job
-  families, so a bank with 2,000 postings costs a few pages. `python3 poller.py --audit` (section 0) lists which
-  families were left out and any engineering titles found in them; if a bank names its offices by building
-  ("16 YORK ST:TORONTO"), the location rules still see the city.
+- **Filtered at the source, loosely:** each board is fetched for Canada (or its Canadian locations) and for every job
+  family except clearly non-technical ones (sales, branch, claims, HR, legal, finance…), because banks file some
+  engineers under business lines ("TD Asset Management"). A bank with 2,000 postings costs a few pages. The filters
+  are worked out once a day per board. `python3 poller.py --audit` (section 0) lists the skipped families and any
+  engineering titles found in them; offices named by building ("16 YORK ST:TORONTO") still count as the city.
 - **"2 Locations":** the listing shows only the first; when that one doesn't match, the job page is read for the rest.
-- **If Workday refuses (HTTP 429):** the run stops asking Workday, tries one board per run, and tells you after three
-  runs in a row; it tells you again when Workday answers.
+- **If Workday refuses (HTTP 429):** from GitHub's servers about one request in five is refused at random; each is
+  retried after a pause. If Workday keeps refusing, the run stops asking it; after three runs with no answer at all
+  you get one message (and another when it answers again).
 - **Apply:** Workday applications need an account with each employer; your autofill extension can fill the forms.
 
 ## Develop

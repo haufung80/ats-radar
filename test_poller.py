@@ -74,6 +74,11 @@ def ashby_job(job_id, title, location="Toronto", days=1, **extra):
             "publishedAt": iso(days), "descriptionPlain": "", **extra}
 
 
+def toronto_day(year, month, day):
+    """The start of a day in Toronto, in UTC: how Workday postings are dated."""
+    return datetime(year, month, day, tzinfo=poller.TZ).astimezone(timezone.utc)
+
+
 def wd_posting(req, title, location="Toronto, Ontario", posted="Posted Today", place=None):
     """A Workday listing entry; `place` is the location slug in its path (what "2 Locations" postings still show)."""
     place = place or location.replace(", ", "-").replace(" ", "-")
@@ -162,6 +167,8 @@ def board_payload(spec, postings=None):
         payload[spec["container"]] = postings
         if "total" in payload:  # Workday: the listing's count must match, or the board is incomplete
             payload["total"] = len(postings)
+            if not postings:
+                payload["facets"] = []  # an empty Workday board has nothing to count either
         return payload
     return postings
 
@@ -221,6 +228,7 @@ class PollerTestCase(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
         self.sleep = no_sleep(self)
+        poller._refused["count"] = 0
         every = mock.patch.object(poller, "WORKDAY_EVERY", timedelta(0))  # tests poll Workday boards every run
         every.start()
         self.addCleanup(every.stop)
@@ -1377,10 +1385,11 @@ class HttpTests(unittest.TestCase):
 
 class FormattingTests(unittest.TestCase):
     def test_day_dated_postings_say_which_day(self):
-        midnight = lambda days: (datetime(2026, 12, 1, tzinfo=poller.TZ) - timedelta(days=days)).astimezone(timezone.utc)
-        self.assertEqual([poller.day_age(midnight(d), NOW) for d in (0, 1, 3)], ["today", "yesterday", "3 d ago"])
-        self.assertEqual(poller.day_age(midnight(3), NOW, short=True), "3d")
-        job = make_job(posted_at=midnight(1), day_only=True, title_only=True, tier=poller.ALERT, score=2)
+        day = lambda days: toronto_day(2026, 12, 1) - timedelta(days=days)  # NOW is 10:00 in Toronto
+        self.assertEqual([poller.format_age(day(d), NOW, day_only=True) for d in (0, 1, 3)], ["today", "yesterday", "3 d ago"])
+        self.assertEqual(poller.short_age(day(3), NOW, day_only=True), "3d")
+        self.assertEqual(poller.format_age(day(0), NOW), "10 h ago")  # without day_only, a day reads as hours
+        job = make_job(posted_at=day(1), day_only=True, title_only=True, tier=poller.ALERT, score=2)
         text, _ = poller.format_alert(real_config(), job, NOW)
         self.assertIn("🕒 posted yesterday", text)
         self.assertIn("fit 2 (title only)", text)
@@ -1455,15 +1464,23 @@ class WorkdayPlanTests(unittest.TestCase):
     def setUpClass(cls):
         cls.cfg, cls.facets = real_config(), fixture("workday_facets.json")
 
-    def test_a_country_facet_gives_canada_and_the_technology_families(self):
+    def test_a_country_facet_gives_canada_and_every_family_but_the_non_technical(self):
         plan = poller.workday_plan(self.facets["td"], self.cfg)
         self.assertEqual(plan.applied["locationCountry"], [poller.CANADA_ID])
         self.assertEqual(plan.where, "Canada [locationCountry]")
-        self.assertEqual(plan.family_param, "jobFamilyGroup")
+        # TD's coarse groups would keep "Personal & Commercial Banking" (every branch job); its finer families leave fewer
+        self.assertEqual(plan.family_param, "jobFamily")
         kept, left_out = {v.descriptor for v in plan.families}, {v.descriptor for v in plan.left_out}
-        self.assertTrue({"Technology Solutions", "Data & Analytics"} <= kept, kept)
-        self.assertIn("Personal & Commercial Banking", left_out)
-        self.assertEqual(plan.applied["jobFamilyGroup"], [v.id for v in plan.families])
+        self.assertTrue({"Engineering", "Information Technology", "TD Asset Management"} <= kept, kept)  # business lines stay
+        self.assertTrue({"Retail Sales & Service", "Wealth RM & Sales", "Legal Counsel"} <= left_out, left_out)
+        self.assertEqual(plan.applied["jobFamily"], [v.id for v in plan.families])
+
+    def test_a_family_with_a_technology_word_is_kept_whatever_else_it_says(self):
+        facets = [{"facetParameter": "jobFamilyGroup", "values": [
+            {"descriptor": "Technology Services", "id": "t", "count": 5}, {"descriptor": "Sales and Trading", "id": "st", "count": 2},
+            {"descriptor": "Customer Care", "id": "c", "count": 9}, {"descriptor": "TD Wealth", "id": "w", "count": 4}]}]
+        plan = poller.workday_plan(facets, self.cfg)
+        self.assertEqual(([v.id for v in plan.families], [v.id for v in plan.left_out]), (["t", "st", "w"], ["c"]))
 
     def test_without_a_country_facet_the_canadian_location_values_are_used(self):
         for name in ("mastercard", "capitalone"):
@@ -1485,9 +1502,9 @@ class WorkdayPlanTests(unittest.TestCase):
         self.assertEqual(poller.workday_plan(facets, self.cfg).applied, {"Country_and_Jurisdiction": [poller.CANADA_ID]})
 
     def test_no_usable_facet_means_no_filter_never_an_empty_one(self):
-        sales_only = [{"facetParameter": "jobFamilyGroup", "values": [{"descriptor": "Sales", "id": "s", "count": 3}]}]
+        sales_only = [{"facetParameter": "jobFamilyGroup", "values": [{"descriptor": "Sales", "id": "s", "count": 3}]}]  # all non-tech: no filter
         plan = poller.workday_plan(sales_only, self.cfg)
-        self.assertEqual((plan.applied, plan.where, plan.family_param), ({}, "worldwide", ""))
+        self.assertEqual((plan.applied, plan.where, plan.family_param), ({}, "", ""))
         self.assertEqual(poller.workday_plan([], self.cfg).applied, {})
 
 
@@ -1501,18 +1518,24 @@ class WorkdayParsingTests(unittest.TestCase):
         self.assertTrue(job.details_url.startswith("https://manulife.wd3.myworkdayjobs.com/en-US/MFCJH_Jobs/job/Toronto-Ontario/"))
         self.assertEqual(job.apply_url, job.details_url + "/apply")
         self.assertTrue(job.lookup_url.startswith(WD_BASE + "/job/Toronto-Ontario/"))
-        self.assertEqual(job.posted_at, datetime(2026, 11, 30, tzinfo=poller.TZ).astimezone(timezone.utc))
+        self.assertEqual(job.posted_at, toronto_day(2026, 11, 30))
+
+    def test_a_placeholder_entry_is_skipped_unless_most_entries_are_placeholders(self):
+        postings = fixture("workday_jobs.json")["jobPostings"]
+        jobs = poller._parse_workday(WD, [*postings, {"bulletFields": ["R_1491204"]}], NOW)  # seen on TD's board
+        self.assertEqual(len(jobs), len(postings))
+        with self.assertRaisesRegex(poller.FetchError, "have no externalPath"):
+            poller._parse_workday(WD, [postings[0], {"bulletFields": ["R1"]}, {"bulletFields": ["R2"]}], NOW)
 
     def test_a_multi_location_posting_keeps_the_first_location_from_its_path(self):
         job = self.jobs[1]  # "Senior Quality Engineer", "2 Locations", path /job/Waterloo-Ontario/...
         self.assertEqual((job.location, job.partial_location), ("Waterloo Ontario", True))
 
     def test_posted_on_wording(self):
-        midnight = lambda day: datetime(2026, 12, day, tzinfo=poller.TZ).astimezone(timezone.utc)
-        self.assertEqual(poller.workday_posted("Posted Today", NOW), midnight(1))
-        self.assertEqual(poller.workday_posted("Posted Yesterday", NOW), datetime(2026, 11, 30, tzinfo=poller.TZ).astimezone(timezone.utc))
-        self.assertEqual(poller.workday_posted("Posted 3 Days Ago", NOW), datetime(2026, 11, 28, tzinfo=poller.TZ).astimezone(timezone.utc))
-        self.assertEqual(poller.workday_posted("Posted 30+ Days Ago", NOW), datetime(2026, 11, 1, tzinfo=poller.TZ).astimezone(timezone.utc))
+        cases = {"Posted Today": (2026, 12, 1), "Posted Yesterday": (2026, 11, 30), "Posted 3 Days Ago": (2026, 11, 28),
+                 "Posted 30+ Days Ago": (2026, 11, 1)}
+        for text, day in cases.items():
+            self.assertEqual(poller.workday_posted(text, NOW), toronto_day(*day), text)
         for junk in (None, "", "Recently"):
             self.assertIsNone(poller.workday_posted(junk, NOW))
 
@@ -1521,7 +1544,7 @@ class WorkdayParsingTests(unittest.TestCase):
         poller.apply_workday_page(job, fixture("workday_job_detail.json")["jobPostingInfo"])
         self.assertEqual(job.location, "Waterloo, Ontario, Canada | Toronto, Ontario")
         self.assertFalse(job.partial_location)
-        self.assertEqual(job.posted_at, datetime(2026, 12, 1, tzinfo=poller.TZ).astimezone(timezone.utc))
+        self.assertEqual(job.posted_at, toronto_day(2026, 12, 1))
         self.assertTrue(job.details_url.endswith("Senior-Quality-Engineer_JR26110306"))
         self.assertTrue(job.description and "<" not in job.description)
 
@@ -1556,6 +1579,38 @@ class WorkdayFetchTests(PollerTestCase):
                 self.web.routes[WD_LIST] = route
                 with self.assertRaisesRegex(poller.FetchError, message):
                     poller.fetch_board(WD, real_config())
+
+    def test_the_filters_are_read_once_a_day(self):
+        self.web.routes[WD_LIST] = wd_listing(self.postings[:3])
+        discoveries = lambda: sum(1 for url, body, _ in self.web.requests if url == WD_LIST and body["limit"] == 1)
+        self.poll()
+        plan = self.board("workday/manulife.wd3/MFCJH_Jobs")["workday_plan"]
+        self.assertEqual(plan["day"], "2026-12-01")
+        self.assertIn([poller.CANADA_ID], plan["applied"].values())
+        self.poll(NOW + timedelta(hours=1))
+        self.assertEqual(discoveries(), 1)  # the cached filters saved the request for the facets
+        self.poll(NOW + timedelta(days=1))
+        self.assertEqual(discoveries(), 2)  # a new day: read them again
+
+    def test_stale_cached_filters_are_read_again(self):
+        self.web.routes[WD_LIST] = wd_listing(self.postings[:3])
+        self.poll()
+        state = self.state()
+        state["boards"]["workday/manulife.wd3/MFCJH_Jobs"]["workday_plan"]["applied"] = {"gone": ["x"]}
+        self.state_path.write_text(json.dumps(state), encoding="utf-8")
+        fresh = wd_listing(self.postings[:3])
+        self.web.routes[WD_LIST] = lambda body: (poller.FetchError("HTTP 400", 400)
+                                                 if body["appliedFacets"] == {"gone": ["x"]} else fresh(body))
+        self.poll(NOW + timedelta(hours=1))
+        board = self.board("workday/manulife.wd3/MFCJH_Jobs")
+        self.assertEqual(board["fails"], 0)
+        self.assertNotEqual(board["workday_plan"]["applied"], {"gone": ["x"]})
+
+    def test_a_listing_that_ignores_the_offset_is_read_once(self):
+        facets = fixture("workday_jobs.json")["facets"]
+        self.web.routes[WD_LIST] = lambda body: {"total": 45, "facets": facets, "jobPostings": self.postings[:20]}
+        postings, total, _ = poller.workday_listing(WD_LIST, {}, {}, max_pages=5)
+        self.assertEqual((len(postings), total, len(self.web.calls)), (20, 45, 2))
 
     def test_a_board_empty_after_the_filters_is_not_a_wrong_slug(self):
         facets = fixture("workday_jobs.json")["facets"]
@@ -1698,7 +1753,16 @@ class WorkdayCheckTests(PollerTestCase):
         self.web.routes[WD_LIST] = poller.FetchError("HTTP 429", 429)
         self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 0)
         self.assertTrue(self.texts()[0].startswith("✅ targets.json OK"))
-        self.assertIn("Workday refused 1 board this time (HTTP 429): Manulife", self.texts()[0])
+        self.assertIn("Workday did not answer for 1 board this time (HTTP 429): Manulife", self.texts()[0])
+
+    def test_workday_boards_past_the_budget_are_reported_not_failed(self):
+        self.write_config(companies=[ACME, WD])
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
+        self.web.routes[WD_LIST] = wd_listing([wd_posting("JR1", "Senior Engineer")])
+        with mock.patch.object(poller, "WORKDAY_CHECK_BUDGET", -1):
+            self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 0)
+        self.assertNotIn(WD_LIST, self.web.calls)
+        self.assertIn("did not answer for 1 board this time", self.texts()[0])
 
     def test_audit_shows_the_workday_filters_and_what_they_leave_out(self):
         self.write_config(companies=[WD])
@@ -1707,9 +1771,9 @@ class WorkdayCheckTests(PollerTestCase):
         with mock.patch("sys.stdout", out):
             poller.run_audit(str(self.config_path), now=NOW)
         text = out.getvalue()
-        self.assertIn("0. WORKDAY FILTERS (1 boards)", text)
+        self.assertIn("0. WORKDAY FILTERS (1 board)", text)
         self.assertIn("Manulife [workday/manulife.wd3/MFCJH_Jobs]: Canada [Location_Country]", text)
-        self.assertIn("families left out, with postings:", text)
+        self.assertIn("families skipped, with postings: Sales Group (23)", text)  # page 1's counts, within Canada
         self.assertIn("titles there that pass the title gate", text)
 
 
