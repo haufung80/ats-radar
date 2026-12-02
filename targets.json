@@ -1,148 +1,20 @@
 {
   "filters": {
-    "role": [
-      "engineer",
-      "developer",
-      "architect",
-      "sre",
-      "software engineering"
-    ],
-    "exclude": [
-      "manager",
-      "director",
-      "head of",
-      "vp",
-      "recruiter",
-      "sales engineer",
-      "solutions engineer",
-      "solution engineer",
-      "solutions architect",
-      "solution architect",
-      "solutions consultant",
-      "support engineer",
-      "customer engineer",
-      "customer reliability",
-      "customer success",
-      "partner engineer",
-      "field engineer",
-      "forward deployed",
-      "designer",
-      "design",
-      "frontend",
-      "front end",
-      "front-end",
-      "ios",
-      "android",
-      "mobile",
-      "web developer",
-      "it",
-      "salesforce",
-      "machine learning engineer",
-      "ml engineer",
-      "research",
-      "data scientist",
-      "marketing",
-      "integration",
-      "developer relations",
-      "demo",
-      "gtm",
-      "workplace",
-      "implementation",
-      "qa",
-      "test",
-      "creative",
-      "atlassian",
-      "endpoint",
-      "documentation",
-      "enterprise systems",
-      "security engineer",
-      "product security",
-      "security analyst",
-      "security operations",
-      "security architect",
-      "security researcher",
-      "security risk",
-      "detection and response",
-      "incident response",
-      "threat",
-      "grc",
-      "appsec",
-      "infosec",
-      "corporate it",
-      "corporate systems",
-      "corporate enterprise",
-      "corporate engineering"
-    ],
-    "junior": [
-      "intern",
-      "internship",
-      "new grad",
-      "entry-level",
-      "entry level",
-      "early career",
-      "junior",
-      "jr",
-      "graduate",
-      "co-op",
-      "apprentice",
-      "intermediate",
-      "i",
-      "ii"
-    ],
-    "senior": [
-      "senior",
-      "sr",
-      "staff",
-      "principal",
-      "lead",
-      "distinguished"
-    ],
-    "places": [
-      "toronto",
-      "gta",
-      "mississauga",
-      "markham"
-    ],
-    "remote_regions": [
-      "canada",
-      "ontario",
-      "north america",
-      "americas"
-    ]
+    "role": ["engineer", "engineers", "engineering", "developer", "developers", "development", "programmer", "architect", "sre", "devops", "swe", "sde", "sdet", "technical staff", "technologist", "tech lead", "technical lead", "technology lead", "technology analyst"],
+    "never": ["intern", "interns", "internship", "internships", "co op", "coop", "new grad", "new grads", "new graduate", "graduate", "early career", "early careers", "entry level", "apprentice", "apprenticeship", "business development", "sales development", "partner development", "account development", "corporate development", "development representative", "recruiter", "executive assistant", "coordinator", "learning and development", "learning & development", "organizational development"],
+    "junior": ["junior", "jr", "i"],
+    "senior": ["senior", "sr", "staff", "principal", "lead", "distinguished"],
+    "places": ["toronto", "gta", "greater toronto", "mississauga", "markham", "vaughan", "brampton", "etobicoke", "scarborough", "north york"],
+    "places_in_ontario": ["oakville", "burlington", "milton", "aurora", "concord", "woodbridge", "newmarket", "richmond hill", "pickering", "ajax", "whitby", "oshawa", "thornhill"]
   },
   "scoring": {
-    "skills": {
-      "java": 2,
-      "spring": 2,
-      "kafka": 2,
-      "payments": 2,
-      "money movement": 2,
-      "ledger": 2,
-      "entitlements": 2,
-      "access control": 2,
-      "authorization": 2,
-      "iam": 1,
-      "microservices": 1,
-      "event-driven": 1,
-      "distributed systems": 1,
-      "kotlin": 1,
-      "mongodb": 1,
-      "kubernetes": 1,
-      "aws": 1,
-      "grpc": 1,
-      "fintech": 1,
-      "settlement": 2,
-      "clearing": 2,
-      "securities": 2,
-      "custody": 1,
-      "reconciliation": 1,
-      "treasury": 1,
-      "trading": 1,
-      "brokerage": 1,
-      "swift messaging": 2,
-      "swift payments": 2,
-      "swift network": 2,
-      "iso 20022": 2
+    "skills": {"java": 2, "spring": 2, "kafka": 2, "payments": 2, "money movement": 2, "ledger": 2, "entitlements": 2, "access control": 2, "authorization": 2, "iam": 1, "microservices": 1, "event-driven": 1, "distributed systems": 1, "kotlin": 1, "mongodb": 1, "kubernetes": 1, "aws": 1, "grpc": 1, "fintech": 1, "settlement": 2, "clearing": 2, "securities": 2, "custody": 1, "reconciliation": 1, "treasury": 1, "trading": 1, "brokerage": 1, "swift messaging": 2, "swift payments": 2, "swift network": 2, "iso 20022": 2},
+    "penalties": {
+      "-1": ["ii", "intermediate", "associate", "security engineer", "product security", "security architect", "appsec", "documentation", "marketing"],
+      "-2": ["mobile", "qa", "quality assurance", "in test", "sdet", "machine learning engineer", "ml engineer", "research", "it", "incident response", "detection and response", "security operations", "infosec", "forward deployed", "enterprise systems", "client platform"],
+      "-3": ["frontend", "front end", "web developer", "ios", "android", "design", "designer", "grc", "security analyst", "salesforce", "manager", "implementation", "integration reliability", "partner engineer", "gtm", "workplace", "endpoint", "atlassian", "corporate it", "creative"],
+      "-4": ["director", "head of", "vp of", "vice president of", "program manager", "product manager", "developer relations", "developer advocate", "customer reliability", "professional services", "demo"],
+      "-5": ["sales engineer", "solutions engineer", "solution engineer", "solutions architect", "solution architect", "solutions consultant", "customer engineer", "customer success", "support engineer", "field engineer"]
     },
     "priority_bonus": 2,
     "hot_score": 6
@@ -150,224 +22,49 @@
   "alerts": {
     "quiet_below_hot": true,
     "max_per_run": 15,
-    "digest_days": 14
+    "digest_days": 14,
+    "checkin_hour": 12
   },
   "companies": [
-    {
-      "name": "Stripe",
-      "ats": "greenhouse",
-      "slug": "stripe",
-      "priority": true
-    },
-    {
-      "name": "Affirm",
-      "ats": "greenhouse",
-      "slug": "affirm",
-      "priority": true
-    },
-    {
-      "name": "Coinbase",
-      "ats": "greenhouse",
-      "slug": "coinbase",
-      "priority": true
-    },
-    {
-      "name": "Block",
-      "ats": "greenhouse",
-      "slug": "block",
-      "priority": true
-    },
-    {
-      "name": "Okta",
-      "ats": "greenhouse",
-      "slug": "okta",
-      "priority": true
-    },
-    {
-      "name": "Elastic",
-      "ats": "greenhouse",
-      "slug": "elastic",
-      "priority": true
-    },
-    {
-      "name": "Robinhood",
-      "ats": "greenhouse",
-      "slug": "robinhood",
-      "priority": true
-    },
-    {
-      "name": "Brex",
-      "ats": "greenhouse",
-      "slug": "brex",
-      "priority": true
-    },
-    {
-      "name": "Mercury",
-      "ats": "greenhouse",
-      "slug": "mercury",
-      "priority": true
-    },
-    {
-      "name": "Questrade",
-      "ats": "greenhouse",
-      "slug": "questrade",
-      "priority": true
-    },
-    {
-      "name": "Instacart",
-      "ats": "greenhouse",
-      "slug": "instacart"
-    },
-    {
-      "name": "Cloudflare",
-      "ats": "greenhouse",
-      "slug": "cloudflare"
-    },
-    {
-      "name": "Dropbox",
-      "ats": "greenhouse",
-      "slug": "dropbox"
-    },
-    {
-      "name": "DoorDash",
-      "ats": "greenhouse",
-      "slug": "doordashcanada"
-    },
-    {
-      "name": "Pinterest",
-      "ats": "greenhouse",
-      "slug": "pinterest"
-    },
-    {
-      "name": "Reddit",
-      "ats": "greenhouse",
-      "slug": "reddit"
-    },
-    {
-      "name": "Tailscale",
-      "ats": "greenhouse",
-      "slug": "tailscale"
-    },
-    {
-      "name": "GitLab",
-      "ats": "greenhouse",
-      "slug": "gitlab"
-    },
-    {
-      "name": "Lyft",
-      "ats": "greenhouse",
-      "slug": "lyft"
-    },
-    {
-      "name": "Samsara",
-      "ats": "greenhouse",
-      "slug": "samsara"
-    },
-    {
-      "name": "Faire",
-      "ats": "greenhouse",
-      "slug": "faire"
-    },
-    {
-      "name": "Mozilla",
-      "ats": "greenhouse",
-      "slug": "mozilla"
-    },
-    {
-      "name": "Databricks",
-      "ats": "greenhouse",
-      "slug": "databricks"
-    },
-    {
-      "name": "Geotab",
-      "ats": "greenhouse",
-      "slug": "geotab"
-    },
-    {
-      "name": "1Password",
-      "ats": "ashby",
-      "slug": "1password",
-      "priority": true
-    },
-    {
-      "name": "Ramp",
-      "ats": "ashby",
-      "slug": "ramp",
-      "priority": true
-    },
-    {
-      "name": "Wealthsimple",
-      "ats": "ashby",
-      "slug": "wealthsimple",
-      "priority": true
-    },
-    {
-      "name": "Float",
-      "ats": "ashby",
-      "slug": "float",
-      "priority": true
-    },
-    {
-      "name": "Neo Financial",
-      "ats": "ashby",
-      "slug": "neofinancial",
-      "priority": true
-    },
-    {
-      "name": "KOHO",
-      "ats": "ashby",
-      "slug": "koho",
-      "priority": true
-    },
-    {
-      "name": "Cohere",
-      "ats": "ashby",
-      "slug": "cohere"
-    },
-    {
-      "name": "Linear",
-      "ats": "ashby",
-      "slug": "linear"
-    },
-    {
-      "name": "Snowflake",
-      "ats": "ashby",
-      "slug": "snowflake"
-    },
-    {
-      "name": "Sentry",
-      "ats": "ashby",
-      "slug": "sentry"
-    },
-    {
-      "name": "Jobber",
-      "ats": "ashby",
-      "slug": "jobber"
-    },
-    {
-      "name": "Temporal",
-      "ats": "ashby",
-      "slug": "temporal"
-    },
-    {
-      "name": "Lightspeed",
-      "ats": "ashby",
-      "slug": "lightspeedhq"
-    },
-    {
-      "name": "Trulioo",
-      "ats": "ashby",
-      "slug": "trulioo"
-    },
-    {
-      "name": "Spotify",
-      "ats": "lever",
-      "slug": "spotify"
-    },
-    {
-      "name": "Achievers",
-      "ats": "lever",
-      "slug": "achievers"
-    }
+    {"name": "Stripe", "ats": "greenhouse", "slug": "stripe", "priority": true},
+    {"name": "Affirm", "ats": "greenhouse", "slug": "affirm", "priority": true},
+    {"name": "Coinbase", "ats": "greenhouse", "slug": "coinbase", "priority": true},
+    {"name": "Block", "ats": "greenhouse", "slug": "block", "priority": true},
+    {"name": "Okta", "ats": "greenhouse", "slug": "okta", "priority": true},
+    {"name": "Elastic", "ats": "greenhouse", "slug": "elastic", "priority": true},
+    {"name": "Robinhood", "ats": "greenhouse", "slug": "robinhood", "priority": true},
+    {"name": "Brex", "ats": "greenhouse", "slug": "brex", "priority": true},
+    {"name": "Mercury", "ats": "greenhouse", "slug": "mercury", "priority": true},
+    {"name": "Questrade", "ats": "greenhouse", "slug": "questrade", "priority": true},
+    {"name": "Instacart", "ats": "greenhouse", "slug": "instacart"},
+    {"name": "Cloudflare", "ats": "greenhouse", "slug": "cloudflare"},
+    {"name": "Dropbox", "ats": "greenhouse", "slug": "dropbox"},
+    {"name": "DoorDash", "ats": "greenhouse", "slug": "doordashcanada"},
+    {"name": "Pinterest", "ats": "greenhouse", "slug": "pinterest"},
+    {"name": "Reddit", "ats": "greenhouse", "slug": "reddit"},
+    {"name": "Tailscale", "ats": "greenhouse", "slug": "tailscale"},
+    {"name": "GitLab", "ats": "greenhouse", "slug": "gitlab"},
+    {"name": "Lyft", "ats": "greenhouse", "slug": "lyft"},
+    {"name": "Samsara", "ats": "greenhouse", "slug": "samsara"},
+    {"name": "Faire", "ats": "greenhouse", "slug": "faire"},
+    {"name": "Mozilla", "ats": "greenhouse", "slug": "mozilla"},
+    {"name": "Databricks", "ats": "greenhouse", "slug": "databricks"},
+    {"name": "Geotab", "ats": "greenhouse", "slug": "geotab"},
+    {"name": "1Password", "ats": "ashby", "slug": "1password", "priority": true},
+    {"name": "Ramp", "ats": "ashby", "slug": "ramp", "priority": true},
+    {"name": "Wealthsimple", "ats": "ashby", "slug": "wealthsimple", "priority": true},
+    {"name": "Float", "ats": "ashby", "slug": "float", "priority": true},
+    {"name": "Neo Financial", "ats": "ashby", "slug": "neofinancial", "priority": true},
+    {"name": "KOHO", "ats": "ashby", "slug": "koho", "priority": true},
+    {"name": "Cohere", "ats": "ashby", "slug": "cohere"},
+    {"name": "Linear", "ats": "ashby", "slug": "linear"},
+    {"name": "Snowflake", "ats": "ashby", "slug": "snowflake"},
+    {"name": "Sentry", "ats": "ashby", "slug": "sentry"},
+    {"name": "Jobber", "ats": "ashby", "slug": "jobber"},
+    {"name": "Temporal", "ats": "ashby", "slug": "temporal"},
+    {"name": "Lightspeed", "ats": "ashby", "slug": "lightspeedhq"},
+    {"name": "Trulioo", "ats": "ashby", "slug": "trulioo"},
+    {"name": "Spotify", "ats": "lever", "slug": "spotify"},
+    {"name": "Achievers", "ats": "lever", "slug": "achievers"}
   ]
 }

@@ -12,11 +12,18 @@ cron-job.org ──every 10 min──▶ GitHub Actions (poll.yml) ──▶ pol
 - Reads the public job-board APIs of **Greenhouse, Lever and Ashby**: no scraping, no login, standard library only.
 - Alerts only on **new** postings that match your filters. The first poll of a board stays silent and sends one
   "now watching" digest, so you are not flooded.
-- Each alert shows where the job is, how long ago it was posted, which of your skills the description mentions and
-  a fit score. Roles at or above `hot_score` get 🔥 and a notification sound; the rest arrive silently.
+- Matching is deliberately loose: anything that looks like an engineering role in the GTA or open to Canada gets
+  through, and a fit score decides how it reaches you:
+  - 🔥 **with sound:** a strong fit (score ≥ `hot_score`, no big penalty, location certain).
+  - ✅ **silent alert:** every other match, right away.
+  - 📥 **12:00 digest:** weaker fits (score below 0, e.g. frontend, managers, pre-sales), listed together in the
+    daily check-in.
+- Each alert shows where the job is, how long ago it was posted, which of your skills the description mentions, the
+  fit score and any penalties.
 - Buttons: **Apply ↗** (the bare application form), **Referrals** (LinkedIn people search at that company, 1st and
   2nd-degree connections) and **Details** (the job page).
-- A silent 📡 check-in arrives each morning after 08:00 Toronto time. If it stops, polling has stopped.
+- A silent 📡 check-in arrives each day after 12:00 Toronto time (`alerts.checkin_hour`), carrying the 📥 weaker
+  fits. If it stops arriving, polling has stopped.
 
 ## Setup (once)
 
@@ -43,21 +50,35 @@ cron-job.org ──every 10 min──▶ GitHub Actions (poll.yml) ──▶ pol
 
 ## Tuning `targets.json` (editable from GitHub Mobile)
 
+All word lists are whole-word and case-insensitive, and a space also matches a hyphen ("entry level" = "Entry-Level").
+Prefer loose: when unsure, use a penalty rather than `never`, so a role lands in the digest instead of vanishing.
+
+| You want to… | Put the word in | Effect |
+|---|---|---|
+| count a title as an engineering role | `filters.role` | a title needs at least one of these |
+| drop a kind of role completely | `filters.never` | only for levels and job functions (intern, recruiter…), never team names |
+| drop junior roles | `filters.junior` | rejects unless a `filters.senior` word is also there |
+| make a kind of role a weaker fit | `scoring.penalties` under `"-1"` … `"-5"` | lowers the score; -2 or worse never rings; below 0 waits for the digest |
+| make a skill count | `scoring.skills` | adds its weight when found in the title or description |
+| add a GTA place | `filters.places` (or `places_in_ontario` if the name exists elsewhere, e.g. Burlington) | the second kind counts only next to ON / Ontario / Canada |
+
 - `companies`: `{"name", "ats", "slug"}` where `ats` is `greenhouse`, `lever` or `ashby`. The slug is the last part
   of the company's job-board URL (`boards.greenhouse.io/<slug>`, `jobs.lever.co/<slug>`, `jobs.ashbyhq.com/<slug>`).
-  `"priority": true` adds `priority_bonus` to the fit score. Every push that touches this file runs a validation
-  and reports the result on Telegram.
-- `filters`: whole-word, case-insensitive lists. A title passes with a `role` word, no `exclude` word, and a `senior`
-  word (or no `junior` word). A location passes if it names one of `places`, is only remote/region words
-  ("Remote", "Canada"), or has a `remote_regions` word together with "remote". "Remote US" and "Hybrid" don't pass.
-- `scoring.skills`: words searched in the title and description, with weights. `hot_score` is the 🔥 threshold.
-- `alerts`: `quiet_below_hot` mutes non-🔥 alerts, `max_per_run` caps alerts per run (the rest go in one digest) and
-  `digest_days` sets how far back the first digest looks.
+  `"priority": true` adds `priority_bonus` to the fit score.
+- Locations: a role matches when one of its locations is in the GTA, or is Canada/Ontario (remote or not), or is remote
+  in North America. "Remote US", "Vancouver, BC" and "Hybrid" don't match; a bare "Remote" matches but never rings.
+- `alerts`: `quiet_below_hot` mutes ✅ alerts, `max_per_run` caps alerts per run (the rest go in one digest),
+  `digest_days` sets how far back a new board's first digest looks, `checkin_hour` is the daily check-in hour.
 
-Preview a change locally without sending anything:
+Every push that touches `targets.json` runs a validation and reports on Telegram: board health, config warnings,
+**how the change altered the matches** ("+N now match / -M no longer match", with links), and any known title or
+location in the corpus that is now decided differently.
+
+To see the whole funnel (what each rule rejects, and the 30-day tier mix):
 
 ```bash
-python3 poller.py --dry-run --days 14
+python3 poller.py --audit
+python3 poller.py --dry-run --days 14    # just the matches, with scores and tiers
 ```
 
 ## Develop
@@ -68,7 +89,9 @@ python3 poller.py --check          # validate targets.json against the live boar
 ```
 
 `fixtures/` holds trimmed real API responses; the per-board tests use them to prove that a changed API shape is
-reported as a failure, never mistaken for "no new jobs".
+reported as a failure, never mistaken for "no new jobs". `fixtures/title_corpus.json` and `location_corpus.json` list
+real and future-employer titles and locations with the decision each must get; add an entry whenever you change a
+word list, so the tests catch over-filtering.
 
 `state.json` records the ids already seen per board and is committed by the workflow. Delete a board's entry to
 re-seed it, or the whole file to start over. Workday employers (most big banks) can't be polled this way.

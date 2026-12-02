@@ -6,7 +6,8 @@ The repo is public: no personal data in any file or commit (commit as the GitHub
 
 ## Commands
 - `python3 -m unittest discover -v`: run the tests (no network)
-- `python3 poller.py --dry-run`: live fetch, print matches with fit scores; no Telegram, no state
+- `python3 poller.py --dry-run`: live fetch, print matches with fit scores and tiers; no Telegram, no state
+- `python3 poller.py --audit`: the whole filtering funnel, to spot over-filtering; no Telegram, no state
 - `python3 poller.py --check`: validate `targets.json` against the live boards (what `validate.yml` runs)
 
 ## Rules
@@ -17,10 +18,13 @@ The repo is public: no personal data in any file or commit (commit as the GitHub
 - **HTML safety:** pass every dynamic string through `esc()` / `html.escape()` before it goes into a
   `parse_mode=HTML` Telegram message.
 - **Polite polling:** at least 0.5 s between requests to one host, 12 s timeout, custom `User-Agent`.
-- **`state.json` is bot-owned.** Record a matching job only after Telegram accepts its alert (or permanently
-  rejects it, which is logged), and never re-seed silently: a corrupt state file is an error.
+- **`state.json` is bot-owned.** A matching job leaves the to-do list only once Telegram has a message containing
+  it (its alert, or the check-in listing it from `pending`); never re-seed silently: a corrupt state file is an error.
 - **`targets.json` is edited from a phone:** whole-word lists, not regexes. Keep it valid JSON and confirm a new
   board with `--check` (Lever and Ashby return 200 plus an empty list for unknown slugs).
+- **Loose by design:** prefer `scoring.penalties` over `filters.never`; `never` holds only level and job-function
+  words, never team names. Add a `fixtures/title_corpus.json` / `location_corpus.json` entry with every list change.
+  If a phone edit makes `--check` report corpus differences, ask the user before changing either side.
 - Tests patch `poller.http_get_json` and `poller.telegram_post`; they never touch the network or a real token.
 - **No silent failures:** each ATS has contract tests (`BoardContractTests`) on trimmed real API responses in
   `fixtures/`. A changed API shape must raise `FetchError` (reported after 3 runs), never parse as "no jobs".
