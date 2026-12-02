@@ -1831,6 +1831,9 @@ def run_check(config_path, notifier, now=None, previous=None, corpus_dir=None):
     outcomes = [(company, results.get(board_key(company))) for company in cfg.companies]
     unchecked = [c["name"] for c, r in outcomes if silent(r)]
     errors = [f"{c['name']} ({board_key(c)}): {r}" for c, r in outcomes if isinstance(r, FetchError) and not silent(r)]
+    if len(unchecked) * 2 > len(cfg.companies):  # most boards did not answer: nothing was really validated
+        errors.append(f"{len(unchecked)} of {len(cfg.companies)} boards did not answer (timeout, HTTP 429 or out of time); "
+                      "run the check again")
     if errors:
         print("validation failed:\n  " + "\n  ".join(errors))  # also in the Actions log, not only on Telegram
         notifier.send("⚠️ targets.json validation failed:\n" + bullets(errors))

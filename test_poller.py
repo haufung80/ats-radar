@@ -1799,7 +1799,8 @@ class WorkdayCheckTests(PollerTestCase):
         self.assertNotIn("Not checked", self.texts()[0])
 
     def test_a_workday_board_that_times_out_is_not_retried_by_the_check(self):
-        self.write_config(companies=[WD])
+        self.write_config(companies=[ACME, WD])
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
         self.web.routes[WD_LIST] = poller.FetchError("TimeoutError: read timed out", transient=True)
         self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 0)
         self.assertEqual(self.web.calls.count(WD_LIST), 1)  # get_json and the refusal counter already manage Workday
@@ -1812,17 +1813,16 @@ class WorkdayCheckTests(PollerTestCase):
         self.assertIn("Not checked this time (1 board: no answer", self.texts()[0])
         self.assertIn("Globex", self.texts()[0])
 
+    def test_a_check_where_most_boards_did_not_answer_fails(self):
+        self.write_config(companies=[ACME, GLOBEX, INITECH])
+        down = poller.FetchError("TimeoutError: read timed out", transient=True)
+        self.web.routes.update({GH_LIST: down, LEVER_LIST: down, ASHBY_LIST: {"jobs": []}})
+        self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 1)
+        self.assertIn("2 of 3 boards did not answer", self.texts()[0])
+
     def test_a_wrong_slug_still_fails_the_check(self):
         self.assertEqual(self.check_with(poller.FetchError("HTTP 404", 404)), 1)
         self.assertTrue(self.texts()[0].startswith("⚠️ targets.json validation failed"))
-
-    def test_a_host_that_ran_out_of_time_is_not_a_config_error(self):
-        self.write_config(companies=[ACME, GLOBEX])
-        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
-        self.web.routes[LEVER_LIST] = []
-        with mock.patch.object(poller, "FETCH_BUDGET", -1):
-            self.assertEqual(poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW), 0)
-        self.assertIn("Not checked this time (2 boards", self.texts()[0])
 
     def test_a_workday_refusal_is_a_warning_not_a_config_error(self):
         self.write_config(companies=[ACME, WD])
