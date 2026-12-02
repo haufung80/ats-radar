@@ -1,0 +1,220 @@
+{
+ "alerts": [
+  {
+   "chat_id": "CHAT",
+   "text": "🔥 <b>TD</b> · Senior Java Developer, TD Securities\n📍 Toronto · 🕒 posted today\n🧩 java · spring · kafka · payments · settlement — fit 17",
+   "parse_mode": "HTML",
+   "link_preview_options": {
+    "is_disabled": true
+   },
+   "disable_notification": false,
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "Apply ↗",
+       "url": "https://example.org/td.wd3/1777455/apply"
+      }
+     ],
+     [
+      {
+       "text": "Referrals",
+       "url": "https://www.linkedin.com/search/results/people/?keywords=TD&network=%5B%22F%22%2C%22S%22%5D"
+      },
+      {
+       "text": "Details",
+       "url": "https://example.org/td.wd3/1777455"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "chat_id": "CHAT",
+   "text": "🔥 <b>Okta</b> · Senior Software Engineer II, Identity Platform\n📍 Toronto · 🕒 posted 25 min ago\n🧩 java · kafka · access control · authorization · distributed systems — fit 11 (-1 ii)",
+   "parse_mode": "HTML",
+   "link_preview_options": {
+    "is_disabled": true
+   },
+   "disable_notification": false,
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "Apply ↗",
+       "url": "https://example.org/okta/6064547/apply"
+      }
+     ],
+     [
+      {
+       "text": "Referrals",
+       "url": "https://www.linkedin.com/search/results/people/?keywords=Okta&network=%5B%22F%22%2C%22S%22%5D"
+      },
+      {
+       "text": "Details",
+       "url": "https://example.org/okta/6064547"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "chat_id": "CHAT",
+   "text": "✅ <b>Manulife</b> · Senior Quality Engineer\n📍 Toronto · 🕒 posted yesterday\n🧩 java — fit 2",
+   "parse_mode": "HTML",
+   "link_preview_options": {
+    "is_disabled": true
+   },
+   "disable_notification": true,
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "Apply ↗",
+       "url": "https://example.org/manulife.wd3/7860005/apply"
+      }
+     ],
+     [
+      {
+       "text": "Referrals",
+       "url": "https://www.linkedin.com/search/results/people/?keywords=Manulife&network=%5B%22F%22%2C%22S%22%5D"
+      },
+      {
+       "text": "Details",
+       "url": "https://example.org/manulife.wd3/7860005"
+      }
+     ]
+    ]
+   }
+  }
+ ],
+ "first-look": [
+  {
+   "chat_id": "CHAT",
+   "text": "👀 Now watching <b>TD, Okta, Wealthsimple</b> — 5 matching roles open. Posted in the last 14 days: 🔥 3 · ✅ 2\n• <a href=\"https://example.org/okta/6064547/apply\">Senior Software Engineer II, Identity Platform</a> · Okta · Toronto · 25m 🔥\n• <a href=\"https://example.org/wealthsimple/5191709/apply\">Staff Backend Engineer, Money Movement</a> · Wealthsimple · Remote · Canada · 3h 🔥\n• <a href=\"https://example.org/td.wd3/1777455/apply\">Senior Java Developer, TD Securities</a> · TD · Toronto · today 🔥\n• <a href=\"https://example.org/okta/6316146/apply\">Engineering Manager, Workforce Identity</a> · Okta · Toronto · 26h\n• <a href=\"https://example.org/wealthsimple/3561889/apply\">Senior Frontend Engineer, Trading</a> · Wealthsimple · Remote · Canada · 2d",
+   "parse_mode": "HTML",
+   "link_preview_options": {
+    "is_disabled": true
+   },
+   "disable_notification": false
+  }
+ ],
+ "check-in": [
+  {
+   "chat_id": "CHAT",
+   "text": "📡 3/4 boards OK · 14 alerts since last check-in (4 🔥)\n⚠️ Manulife: HTTP 503\n📥 2 weaker matches since the last check-in, newest first:\n• <a href=\"https://example.org/okta/6316146/apply\">Engineering Manager, Workforce Identity</a> · Okta · Toronto · 26h\n• <a href=\"https://example.org/wealthsimple/3561889/apply\">Senior Frontend Engineer, Trading</a> · Wealthsimple · Remote · Canada · 2d",
+   "parse_mode": "HTML",
+   "link_preview_options": {
+    "is_disabled": true
+   },
+   "disable_notification": true
+  }
+ ],
+ "warnings": [
+  {
+   "chat_id": "CHAT",
+   "text": "⚠️ <b>Manulife</b> (workday/manulife.wd3/MFCJH_Jobs) failed 3 runs in a row: HTTP 404 — board moved? check the ATS and slug",
+   "parse_mode": "HTML",
+   "link_preview_options": {
+    "is_disabled": true
+   },
+   "disable_notification": false
+  },
+  {
+   "chat_id": "CHAT",
+   "text": "✅ <b>Manulife</b> (workday/manulife.wd3/MFCJH_Jobs) is reachable again",
+   "parse_mode": "HTML",
+   "link_preview_options": {
+    "is_disabled": true
+   },
+   "disable_notification": false
+  },
+  {
+   "chat_id": "CHAT",
+   "text": "⚠️ Health Check: <b>Okta</b> (greenhouse/okta) returned 0 jobs",
+   "parse_mode": "HTML",
+   "link_preview_options": {
+    "is_disabled": true
+   },
+   "disable_notification": false
+  },
+  {
+   "chat_id": "CHAT",
+   "text": "⚠️ Workday has refused requests (HTTP 429) 3 runs in a row. Its boards are paused, apart from one try per run.",
+   "parse_mode": "HTML",
+   "link_preview_options": {
+    "is_disabled": true
+   },
+   "disable_notification": false
+  },
+  {
+   "chat_id": "CHAT",
+   "text": "✅ Workday answers again: its boards are back to every 30 minutes.",
+   "parse_mode": "HTML",
+   "link_preview_options": {
+    "is_disabled": true
+   },
+   "disable_notification": false
+  }
+ ],
+ "config-check": [
+  {
+   "chat_id": "CHAT",
+   "text": "✅ targets.json OK — 4 boards · 6 postings · 6 current matches",
+   "parse_mode": "HTML",
+   "link_preview_options": {
+    "is_disabled": true
+   },
+   "disable_notification": false
+  },
+  {
+   "chat_id": "CHAT",
+   "text": "🔁 Compared with the previous targets.json: the rules match the same roles.\n➕ 1 board added: Manulife. Each is announced on its first poll.",
+   "parse_mode": "HTML",
+   "link_preview_options": {
+    "is_disabled": true
+   },
+   "disable_notification": true
+  },
+  {
+   "chat_id": "CHAT",
+   "text": "🧪 <i>Sample from the config check: test Apply, but don't submit.</i>\n🔥 <b>Wealthsimple</b> · Staff Backend Engineer, Money Movement\n📍 Remote · Canada · 🕒 posted 3 h ago\n🧩 java · payments · money movement · ledger · event-driven — fit 12",
+   "parse_mode": "HTML",
+   "link_preview_options": {
+    "is_disabled": true
+   },
+   "disable_notification": true,
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "Apply ↗",
+       "url": "https://example.org/wealthsimple/5191709/apply"
+      }
+     ],
+     [
+      {
+       "text": "Referrals",
+       "url": "https://www.linkedin.com/search/results/people/?keywords=Wealthsimple&network=%5B%22F%22%2C%22S%22%5D"
+      },
+      {
+       "text": "Details",
+       "url": "https://example.org/wealthsimple/5191709"
+      }
+     ]
+    ]
+   }
+  }
+ ],
+ "config-failed": [
+  {
+   "chat_id": "CHAT",
+   "text": "⚠️ targets.json validation failed:\n• Okta (greenhouse/okta): HTTP 404",
+   "parse_mode": "HTML",
+   "link_preview_options": {
+    "is_disabled": true
+   },
+   "disable_notification": false
+  }
+ ]
+}

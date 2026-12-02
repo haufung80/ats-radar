@@ -5,12 +5,15 @@
 
 Every message is produced by poller.py itself (format_alert, send_seed_digest, send_heartbeat, run_check...)
 through a stand-in for Telegram, then drawn as Telegram chat bubbles and photographed with headless Chrome.
-Run it again whenever a message's wording or layout changes, so the README never shows a stale screenshot.
+The message texts are saved in docs/screenshots/messages.json; ReadmeTests regenerates them (no Chrome needed)
+and fails when they differ, so a changed message can't leave a stale screenshot.  Only changed scenes are redrawn.
 Sample data only: the repo is public.  Needs Google Chrome (or Chromium); Pillow, if installed, trims the images.
 """
 from __future__ import annotations
 
+import contextlib
 import html
+import io
 import json
 import shutil
 import subprocess
@@ -38,12 +41,8 @@ MANULIFE = {"name": "Manulife", "ats": "workday", "slug": "manulife.wd3/MFCJH_Jo
 COMPANIES = [TD, OKTA, WEALTHSIMPLE, MANULIFE]
 
 
-def config(**alerts):
-    raw = {**RAW, "companies": COMPANIES, "alerts": {**RAW["alerts"], **alerts}}
-    return raw, poller.build_config(raw)
-
-
-RAW_CFG, CFG = config()
+RAW_CFG = {**RAW, "companies": COMPANIES}
+CFG = poller.build_config(RAW_CFG)
 
 
 def job(company, title, location, ago, description="", day_only=False, **fields):
@@ -70,23 +69,14 @@ JOBS = {
 }
 
 
-class Chat:
-    """Stands in for Telegram: keeps every message the poller sends."""
-
-    def __init__(self):
-        self.messages = []
-
-    def __call__(self, token, payload):
-        self.messages.append(payload)
-        return 200, {"ok": True}
-
-
 def capture(action):
-    chat = Chat()
-    with mock.patch.object(poller, "telegram_post", chat), mock.patch.object(poller.time, "sleep", lambda s: None), \
-            mock.patch("sys.stdout", new=open("/dev/null", "w")):
+    """The Telegram payloads `action` sends, with Telegram replaced by a list."""
+    sent = []
+    telegram = lambda token, payload: (sent.append(payload), (200, {"ok": True}))[1]  # noqa: E731
+    with mock.patch.object(poller, "telegram_post", telegram), mock.patch.object(poller.time, "sleep", lambda s: None), \
+            contextlib.redirect_stdout(io.StringIO()):
         action(poller.Notifier("TOKEN", "CHAT"))
-    return chat.messages
+    return sent
 
 
 def scored(*jobs):
@@ -113,19 +103,18 @@ def check_in(notifier):
     state = poller.new_state()
     state["heartbeat"] = poller.local_date(NOW - timedelta(days=1))
     state["since_heartbeat"] = {"alerts": 14, "hot": 4}
-    for company in COMPANIES:
-        state["boards"][poller.board_key(company)] = poller.new_board()
-    state["boards"]["greenhouse/okta"]["pending"] = {"m": {**poller.snapshot(mgr), "queued": "2026-12-01"}}
-    state["boards"]["ashby/wealthsimple"]["pending"] = {"f": {**poller.snapshot(fe), "queued": "2026-12-01"}}
-    state["boards"]["workday/manulife.wd3/MFCJH_Jobs"].update(fails=2, last_error="HTTP 503")
+    boards = state["boards"] = {poller.board_key(company): poller.new_board() for company in COMPANIES}
+    boards[poller.board_key(OKTA)]["pending"] = {"m": {**poller.snapshot(mgr), "queued": "2026-12-01"}}
+    boards[poller.board_key(WEALTHSIMPLE)]["pending"] = {"f": {**poller.snapshot(fe), "queued": "2026-12-01"}}
+    boards[poller.board_key(MANULIFE)].update(fails=2, last_error="HTTP 503")
     poller.send_heartbeat(CFG, state, notifier, NOW)
 
 
 def warnings(notifier):
-    key = "workday/manulife.wd3/MFCJH_Jobs"
+    key = poller.board_key(MANULIFE)
     notifier.send(poller.failed_text("Manulife", key, poller.FetchError("HTTP 404", 404)))
     notifier.send(poller.recovered_text("Manulife", key))
-    notifier.send(poller.empty_text("Okta", "greenhouse/okta"))
+    notifier.send(poller.empty_text("Okta", poller.board_key(OKTA)))
     state = {"workday_limited": poller.FAIL_ALERT_AT - 1}
     poller.track_workday_limit(state, notifier, True, False)
     poller.track_workday_limit(state, notifier, False, True)
@@ -134,17 +123,19 @@ def warnings(notifier):
 def config_check(notifier, broken=False):
     with tempfile.TemporaryDirectory() as tmp:
         path, previous = Path(tmp) / "targets.json", Path(tmp) / "previous.json"
-        raw = json.loads(json.dumps(RAW_CFG))
-        path.write_text(json.dumps(raw), encoding="utf-8")
-        raw["companies"] = COMPANIES[:3]  # the edit added Manulife
-        previous.write_text(json.dumps(raw), encoding="utf-8")
-        jobs = {"workday/td.wd3/TD_Bank_Careers": [JOBS["td"]], "greenhouse/okta": [JOBS["okta"], JOBS["mgr"]],
-                "ashby/wealthsimple": [JOBS["ws"], JOBS["fe"]], "workday/manulife.wd3/MFCJH_Jobs": [JOBS["manulife"]]}
-        results = {key: poller.Board(list(found), len(found) + 30) for key, found in jobs.items()}
+        path.write_text(json.dumps(RAW_CFG), encoding="utf-8")
+        previous.write_text(json.dumps({**RAW_CFG, "companies": COMPANIES[:3]}), encoding="utf-8")  # the edit added Manulife
+        boards = ((TD, [JOBS["td"]]), (OKTA, [JOBS["okta"], JOBS["mgr"]]), (WEALTHSIMPLE, [JOBS["ws"], JOBS["fe"]]),
+                  (MANULIFE, [JOBS["manulife"]]))
+        results = {poller.board_key(company): poller.Board(found, len(found) + 30) for company, found in boards}
         if broken:
-            results["greenhouse/okta"] = poller.FetchError("HTTP 404", 404)
+            results[poller.board_key(OKTA)] = poller.FetchError("HTTP 404", 404)
         with mock.patch.object(poller, "fetch_boards", lambda *a, **k: results):
             poller.run_check(str(path), notifier, now=NOW, previous=None if broken else str(previous))
+
+
+def config_failed(notifier):
+    config_check(notifier, broken=True)
 
 
 SCENES = {  # file name -> (caption, how to make the messages)
@@ -153,7 +144,7 @@ SCENES = {  # file name -> (caption, how to make the messages)
     "check-in": ("Daily check-in (12:00)", check_in),
     "warnings": ("Health warnings", warnings),
     "config-check": ("After editing targets.json", config_check),
-    "config-failed": ("A targets.json mistake", lambda n: config_check(n, broken=True)),
+    "config-failed": ("A targets.json mistake", config_failed),
 }
 
 PAGE = """<!doctype html><meta charset="utf-8"><style>
@@ -193,22 +184,35 @@ def trim(png):
         image.crop((0, 0, image.width, min(image.height, box[3] + 28))).save(png)
 
 
+TEXTS = OUT / "messages.json"
+
+
+def scene_messages():
+    """{scene: [the Telegram payloads it sends]}: what the screenshots show, and what ReadmeTests compares."""
+    return {name: capture(action) for name, (_, action) in SCENES.items()}
+
+
 def main():
     chrome = next((str(p) for p in CHROME if p.exists()), None) or shutil.which("google-chrome") or shutil.which("chromium")
     if not chrome:
         sys.exit("Chrome or Chromium is needed to render the screenshots")
     OUT.mkdir(parents=True, exist_ok=True)
+    before = json.loads(TEXTS.read_text(encoding="utf-8")) if TEXTS.exists() else {}
+    current = scene_messages()
     with tempfile.TemporaryDirectory() as tmp:
-        for name, (caption, action) in SCENES.items():
-            messages = "".join(bubble(m, i + 1) for i, m in enumerate(capture(action)))
+        for name, (caption, _) in SCENES.items():
+            png = OUT / f"{name}.png"
+            if before.get(name) == current[name] and png.exists():
+                continue  # unchanged: keep the image (and the repo) as it is
+            messages = "".join(bubble(m, i + 1) for i, m in enumerate(current[name]))
             page = Path(tmp) / f"{name}.html"
             page.write_text(PAGE.format(caption=html.escape(caption), messages=messages), encoding="utf-8")
-            png = OUT / f"{name}.png"
             subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2",
                             "--window-size=420,2200", f"--screenshot={png}", page.as_uri()],
                            check=True, capture_output=True, timeout=60)
             trim(png)
             print(f"wrote {png.relative_to(ROOT)}")
+    TEXTS.write_text(json.dumps(current, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

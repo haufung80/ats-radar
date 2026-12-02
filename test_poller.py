@@ -2,6 +2,7 @@
 import copy
 import gzip
 import http.client
+import importlib.util
 import io
 import json
 import os
@@ -1857,19 +1858,29 @@ class WorkdayCheckTests(PollerTestCase):
 
 
 class ReadmeTests(unittest.TestCase):
-    """README.md is the user's manual: it must name every board and show the real count."""
+    """README.md is the user's manual: every board in its company table, and screenshots of today's messages."""
 
-    def test_every_board_is_in_the_readme(self):
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    @classmethod
+    def setUpClass(cls):
+        cls.readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    def test_every_board_is_in_the_company_table(self):
         companies = real_raw()["companies"]
-        self.assertIn(f"**{len(companies)} boards:**", readme)
-        self.assertIn(f"**{len(companies)} companies**", readme)
-        missing = [c["name"] for c in companies if c["name"] not in readme]
+        self.assertIn(f"**{len(companies)} boards:**", self.readme)
+        self.assertIn(f"**{len(companies)} companies**", self.readme)  # the opening paragraph
+        table = "\n".join(line for line in self.readme.splitlines() if line.startswith("| **"))
+        missing = [c["name"] for c in companies if not re.search(rf"(?<!\w){re.escape(c['name'])}(?!\w)", table)]
         self.assertEqual(missing, [], "add them to the README's company table")
 
-    def test_every_screenshot_exists(self):
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        for path in re.findall(r"docs/screenshots/[\w-]+\.png", readme):
+    def test_screenshots_show_the_messages_the_poller_sends_today(self):
+        spec = importlib.util.spec_from_file_location("make_screenshots", ROOT / "docs" / "make_screenshots.py")
+        screenshots = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(screenshots)
+        saved = json.loads(screenshots.TEXTS.read_text(encoding="utf-8"))
+        self.assertEqual(screenshots.scene_messages(), saved, "messages changed: run python3 docs/make_screenshots.py")
+        for name in saved:
+            self.assertTrue((screenshots.OUT / f"{name}.png").exists(), name)
+        for path in re.findall(r"docs/screenshots/[\w-]+\.png", self.readme):
             self.assertTrue((ROOT / path).exists(), path)
 
 
