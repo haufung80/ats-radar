@@ -835,7 +835,7 @@ class CheckTests(PollerTestCase):
         self.assertEqual(self.check(previous=previous), 0)
         comparison = self.texts()[1]
         self.assertIn("the rules match the same roles", comparison)
-        self.assertIn("➕ 2 boards added: Globex, Initech. Their first poll sends a 👀 digest.", comparison)
+        self.assertIn("➕ 2 boards added: Globex, Initech.", comparison)
         self.assertIn("➖ 1 board removed: Old Co.", comparison)
 
     def test_compare_shows_where_a_removed_role_matched_before(self):

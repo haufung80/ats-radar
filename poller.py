@@ -52,6 +52,7 @@ ATS_NAMES = ("greenhouse", "lever", "ashby")
 REMOTE_WORDS = ("remote", "anywhere", "distributed", "work from home")
 WORKPLACE_WORDS = (*REMOTE_WORDS, "hybrid", "in office", "on site", "onsite", "multiple locations")
 HOME_REGIONS = ("canada", "ontario")         # a role here is open to you
+HOME_CODES = {"ON": "ontario", "CAN": "canada"}  # their codes; matched case-sensitively, so "on" and "can" never count
 WIDE_REGIONS = ("north america", "americas")  # only counts when remote: may or may not include Canada
 US_WORDS = ("us", "usa", "u.s.", "united states")
 HOT, ALERT, DIGEST = "hot", "alert", "digest"
@@ -113,7 +114,7 @@ REMOTE = word_regex(REMOTE_WORDS)
 WORKPLACE = word_regex(WORKPLACE_WORDS)
 HOME = word_regex(HOME_REGIONS)
 WIDE = word_regex(WIDE_REGIONS)
-HOME_CODE = re.compile(r"(?<![\w-])(ON|CAN)(?![\w-])")  # Ontario / Canada codes; case-sensitive: "on", "can" never count
+HOME_CODE = re.compile(rf"(?<![\w-])(?:{'|'.join(HOME_CODES)})(?![\w-])")
 NEUTRAL = word_regex((*WORKPLACE_WORDS, *HOME_REGIONS, *WIDE_REGIONS, *US_WORDS))
 ELEMENT_SPLIT = re.compile(r"\s*[|;/&]\s*|\s+(?:and|or)\s+")  # case-sensitive: "Remote - OR" is Oregon
 
@@ -652,20 +653,22 @@ def _only_region_words(text):
     return not LETTER.search(NEUTRAL.sub("", HOME_CODE.sub("", text)))
 
 
-def _in_home(text):
-    return bool(HOME.search(text) or HOME_CODE.search(text))
+def _home_region(text):
+    """"Canada" or "Ontario" when the text names a home region by name or code (Canada wins), else None."""
+    found = {name.lower() for name in HOME.findall(text)} | {HOME_CODES[code] for code in HOME_CODE.findall(text)}
+    return "Canada" if "canada" in found else "Ontario" if found else None
 
 
 def judge_element(cfg, element):
     place = cfg.places.search(element)
-    if not place and _in_home(element):  # "Burlington, ON" counts, "Burlington, MA" does not
+    home = _home_region(element)
+    if not place and home:  # "Burlington, ON" counts, "Burlington, MA" does not
         place = cfg.places_in_ontario.search(element)
     if place:
         return Where("place", _label(place.group(0)))
     remote = REMOTE.search(element)
-    if _in_home(element) and (remote or _only_region_words(element)):
-        region = "Canada" if re.search("canada", element, re.I) or "CAN" in HOME_CODE.findall(element) else "Ontario"
-        return Where("home", f"Remote · {region}" if remote else region)
+    if home and (remote or _only_region_words(element)):
+        return Where("home", f"Remote · {home}" if remote else home)
     wide = WIDE.search(element)
     if wide and remote:
         return Where("wide", f"Remote · {_label(wide.group(0))}")
@@ -1246,14 +1249,14 @@ def corpus_problems(cfg, directory=FIXTURES):
 
 def board_changes(previous, current):
     """Lines naming the boards added and removed since the previous targets.json."""
-    lines = []
-    for mark, these, others, note in (("➕", current, previous, " Their first poll sends a 👀 digest."),
-                                      ("➖", previous, current, "")):
+    def missing(these, others):
         keys = {board_key(c) for c in others}
-        names = [c["name"] for c in these if board_key(c) not in keys]
-        if names:
-            lines.append(f"{mark} {plural(len(names), 'board')} {'added' if mark == '➕' else 'removed'}: "
-                         f"{esc(', '.join(names))}.{note}")
+        return [c["name"] for c in these if board_key(c) not in keys]
+
+    added, removed = missing(current, previous), missing(previous, current)
+    lines = [f"➕ {plural(len(added), 'board')} added: {esc(', '.join(added))}. Each is announced on its first poll."] if added else []
+    if removed:
+        lines.append(f"➖ {plural(len(removed), 'board')} removed: {esc(', '.join(removed))}.")
     return lines
 
 
@@ -1284,8 +1287,8 @@ def compare_report(cfg, previous_path, jobs, offices, now):
         job.where = before_where[job]  # show where it matched before
     if not added and not removed:
         return ["🔁 Compared with the previous targets.json: the rules match the same roles.", *board_lines]
-    lines = [f"🔁 Compared with the previous targets.json: +{len(added)} now match, -{len(removed)} no longer match.",
-             *board_lines]
+    lines = [f"🔁 Compared with the previous targets.json: +{len(added)} now match, -{len(removed)} no longer match."]
+    lines += board_lines
     for heading, items in (("Now matching", added), ("No longer matching", removed)):
         if items:
             lines += [f"{heading}, newest first:", *job_lines(newest_first(items), now, 10)]
@@ -1376,7 +1379,7 @@ def run_audit(config_path, days=30, now=None):
     rejected = [job for job in passing if job not in matched and job not in waiting]
     print(f"2. LOCATION: {len(matches)} match · {len(rejected)} rejected · {len(undecided)} undecided (office lookup failed)")
     print("   matched as: " + ", ".join(f"{n} {kind}" for kind, n in Counter(j.where.kind for j in matches).most_common()))
-    canadian = Counter(job.location for job in rejected if _in_home(job.location))
+    canadian = Counter(job.location for job in rejected if _home_region(job.location))
     print(f"   rejected locations that still mention Canada/Ontario ({sum(canadian.values())}):")
     for location, count in canadian.most_common(30):
         print(f"     {count:3}  {location[:110]}")
