@@ -106,5 +106,11 @@
  {"location": "Toronto, ON, CAN", "expect": "place"},
  {"location": "Remote-Friendly (Travel Required) | Canada", "expect": "home"},
  {"location": "Remote - Ontario, Canada (DNU)", "expect": "home"},
- {"location": "Cancun, Mexico", "expect": "reject"}
+ {"location": "Cancun, Mexico", "expect": "reject"},
+ {"location": "British Columbia, Ontario, Alberta, Nova Scotia, New Brunswick", "expect": "home"},
+ {"location": "Ontario, Québec", "expect": "home"},
+ {"location": "Alberta, British Columbia", "expect": "reject"},
+ {"location": "Alberta, Canada", "expect": "reject"},
+ {"location": "Quebec, Canada", "expect": "reject"},
+ {"location": "Remote - British Columbia, Saskatchewan", "expect": "reject"}
 ]

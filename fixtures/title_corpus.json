@@ -343,5 +343,7 @@
  {"title": "Software Developer I-II, Payments", "expect": "match", "penalized": true},
  {"title": "Backend Developer (I or II)", "expect": "match", "penalized": true},
  {"title": "Software Engineer I, II or III", "expect": "match", "penalized": true},
- {"title": "Software Engineer I - Platform", "expect": "junior"}
+ {"title": "Software Engineer I - Platform", "expect": "junior"},
+ {"title": "Sr. Talent Development Partner", "expect": "never"},
+ {"title": "Lead, Software Development, DevOps", "expect": "match", "penalized": false}
 ]

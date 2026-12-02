@@ -53,6 +53,9 @@ REMOTE_WORDS = ("remote", "anywhere", "distributed", "work from home")
 WORKPLACE_WORDS = (*REMOTE_WORDS, "hybrid", "in office", "on site", "onsite", "multiple locations")
 HOME_REGIONS = ("canada", "ontario")         # a role here is open to you
 HOME_CODES = {"ON": "ontario", "CAN": "canada"}  # their codes; matched case-sensitively, so "on" and "can" never count
+OTHER_PROVINCES = ("british columbia", "alberta", "saskatchewan", "manitoba", "quebec", "québec", "nova scotia",
+                   "new brunswick", "newfoundland", "labrador", "prince edward island", "yukon", "northwest territories",
+                   "nunavut")
 WIDE_REGIONS = ("north america", "americas")  # only counts when remote: may or may not include Canada
 US_WORDS = ("us", "usa", "u.s.", "united states")
 HOT, ALERT, DIGEST = "hot", "alert", "digest"
@@ -114,6 +117,7 @@ REMOTE = word_regex(REMOTE_WORDS)
 WORKPLACE = word_regex(WORKPLACE_WORDS)
 HOME = word_regex(HOME_REGIONS)
 WIDE = word_regex(WIDE_REGIONS)
+PROVINCES = word_regex(OTHER_PROVINCES)
 HOME_CODE = re.compile(rf"(?<![\w-])(?:{'|'.join(HOME_CODES)})(?![\w-])")
 NEUTRAL = word_regex((*WORKPLACE_WORDS, *HOME_REGIONS, *WIDE_REGIONS, *US_WORDS))
 ELEMENT_SPLIT = re.compile(r"\s*[|;/&]\s*|\s+(?:and|or)\s+")  # case-sensitive: "Remote - OR" is Oregon
@@ -653,10 +657,19 @@ def _only_region_words(text):
     return not LETTER.search(NEUTRAL.sub("", HOME_CODE.sub("", text)))
 
 
+def _home_names(text):
+    return {name.lower() for name in HOME.findall(text)} | {HOME_CODES[code] for code in HOME_CODE.findall(text)}
+
+
 def _home_region(text):
     """"Canada" or "Ontario" when the text names a home region by name or code (Canada wins), else None."""
-    found = {name.lower() for name in HOME.findall(text)} | {HOME_CODES[code] for code in HOME_CODE.findall(text)}
+    found = _home_names(text)
     return "Canada" if "canada" in found else "Ontario" if found else None
+
+
+def _province_list_with_ontario(text):
+    """"British Columbia, Ontario, Alberta": a list of provinces that includes Ontario (a list without it does not count)."""
+    return "ontario" in _home_names(text) and bool(PROVINCES.search(text)) and _only_region_words(PROVINCES.sub("", text))
 
 
 def judge_element(cfg, element):
@@ -667,7 +680,7 @@ def judge_element(cfg, element):
     if place:
         return Where("place", _label(place.group(0)))
     remote = REMOTE.search(element)
-    if home and (remote or _only_region_words(element)):
+    if home and (remote or _only_region_words(element) or _province_list_with_ontario(element)):
         return Where("home", f"Remote · {home}" if remote else home)
     wide = WIDE.search(element)
     if wide and remote:
