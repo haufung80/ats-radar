@@ -2364,6 +2364,7 @@
     "3ae2f8d2-b687-493e-a963-e175fdbd17b9": "2026-12-02",
     "3b08148d-085e-4835-9934-1b7f60e0fdce": "2026-12-02",
     "3b34eb10-25b0-4a97-bd6d-05fc90ad4981": "2026-12-02",
+    "3c273445-0166-4d79-9a09-355629b43cc5": "2026-12-03",
     "3c67f712-697d-48d8-b05c-01be896e61da": "2026-12-02",
     "3c8466fa-116d-4b1b-b088-38e6b12aa80e": "2026-12-02",
     "3ca637f8-c0d6-4253-8568-1f31b02adf76": "2026-12-02",
@@ -2933,6 +2934,7 @@
     "e1d8b590-8a91-42bb-ba2e-64b99c87e4ac": "2026-12-02",
     "e25b1543-679a-4577-ad37-6205c529d759": "2026-12-02",
     "e36955a7-403d-41e4-b54e-37edc7039173": "2026-12-02",
+    "e3f811af-474c-45dd-8563-ba9877e78046": "2026-12-03",
     "e42305bf-2266-4dff-82ad-42be7ddac495": "2026-12-02",
     "e44bfa94-0b82-4d0c-b224-02155b76eea9": "2026-12-02",
     "e45913b7-b84d-49d3-a0b6-c19b55185272": "2026-12-02",
@@ -5772,7 +5774,7 @@
   },
   "greenhouse/apolloio": {
    "empty_warned": false,
-   "fails": 20,
+   "fails": 21,
    "jobs": {
     "5813870004": "2026-12-02",
     "5870559004": "2026-12-02",
@@ -7739,6 +7741,7 @@
     "8948694002": "2026-12-02",
     "8950849002": "2026-12-02",
     "8950917002": "2026-12-02",
+    "8952334002": "2026-12-03",
     "8958817002": "2026-12-02",
     "8958818002": "2026-12-02",
     "8958885002": "2026-12-02",
@@ -10113,6 +10116,7 @@
     "8429524": "2026-12-02",
     "8430192": "2026-12-02",
     "8434351": "2026-12-02",
+    "8434672": "2026-12-03",
     "8437666": "2026-12-02",
     "8438412": "2026-12-02",
     "8441588": "2026-12-03"
@@ -10273,18 +10277,7 @@
     "8430063": "2026-12-02"
    },
    "last_error": null,
-   "pending": {
-    "8427990": {
-     "company": "Dropbox",
-     "posted": "2026-12-02T16:45:27-05:00",
-     "queued": "2026-12-02",
-     "score": -4,
-     "tier": "digest",
-     "title": "Developer Marketing Manager, Campaigns & Ecosystem",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=dropbox&token=8427990",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/drweng": {
@@ -14040,28 +14033,7 @@
     "8436311": "2026-12-02"
    },
    "last_error": null,
-   "pending": {
-    "8403452": {
-     "company": "Mozilla",
-     "posted": "2026-12-02T12:07:32-05:00",
-     "queued": "2026-12-02",
-     "score": -1,
-     "tier": "digest",
-     "title": "Principal Security Architect",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=mozilla&token=8403452",
-     "where": "Remote \u00b7 Canada"
-    },
-    "8403507": {
-     "company": "Mozilla",
-     "posted": "2026-12-02T12:07:35-05:00",
-     "queued": "2026-12-02",
-     "score": -1,
-     "tier": "digest",
-     "title": "Principal Security Architect",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=mozilla&token=8403507",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/okta": {
@@ -14641,6 +14613,7 @@
     "6216876004": "2026-12-02",
     "6217049004": "2026-12-02",
     "6217165004": "2026-12-02",
+    "6217277004": "2026-12-03",
     "6217534004": "2026-12-02",
     "6217788004": "2026-12-02",
     "6225139004": "2026-12-02",
@@ -14858,7 +14831,8 @@
     "8401528": "2026-12-01",
     "8402791": "2026-12-01",
     "8410813": "2026-12-01",
-    "8430190": "2026-12-03"
+    "8430190": "2026-12-03",
+    "8442775": "2026-12-03"
    },
    "last_error": null,
    "pending": {},
@@ -17090,6 +17064,7 @@
     "5286460007": "2026-12-02",
     "5289254007": "2026-12-02",
     "5290461007": "2026-12-02",
+    "5291249007": "2026-12-03",
     "5293762007": "2026-12-02",
     "5293915007": "2026-12-02",
     "5293967007": "2026-12-02",
@@ -17466,6 +17441,7 @@
     "8413505": "2026-12-02",
     "8414675": "2026-12-02",
     "8414679": "2026-12-02",
+    "8414848": "2026-12-03",
     "8429661": "2026-12-02",
     "8429804": "2026-12-02",
     "8429929": "2026-12-02",
@@ -18705,7 +18681,7 @@
   "workday/accenture.wd103/AccentureCareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T16:20+00:00",
+   "fetched": "2026-12-03T17:00+00:00",
    "jobs": {
     "14822208": "2026-12-02",
     "R00301864": "2026-12-02",
@@ -18827,7 +18803,8 @@
     "R00374454": "2026-12-02",
     "R00375066": "2026-12-02",
     "R00376634": "2026-12-02",
-    "R00376709": "2026-12-02"
+    "R00376709": "2026-12-02",
+    "R00377347": "2026-12-03"
    },
    "last_error": null,
    "pending": {},
@@ -19033,7 +19010,7 @@
   "workday/broadridge.wd5/Careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T16:30+00:00",
+   "fetched": "2026-12-03T17:00+00:00",
    "jobs": {
     "JR1077021": "2026-12-02",
     "JR1084904": "2026-12-02",
@@ -19588,7 +19565,7 @@
   "workday/citi.wd5/2": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T16:30+00:00",
+   "fetched": "2026-12-03T17:00+00:00",
    "jobs": {
     "24792329": "2026-12-02",
     "25829568-1": "2026-12-02",
@@ -20019,7 +19996,7 @@
   "workday/equinix.wd1/External": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T16:20+00:00",
+   "fetched": "2026-12-03T17:00+00:00",
    "jobs": {
     "JR-161800": "2026-12-02",
     "JR-162082": "2026-12-02",
@@ -20388,7 +20365,7 @@
   "workday/generalmotors.wd5/Careers_GM": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T16:20+00:00",
+   "fetched": "2026-12-03T17:00+00:00",
    "jobs": {
     "JR-202613499-1": "2026-12-02",
     "JR-202614896": "2026-12-02",
@@ -21017,7 +20994,7 @@
   "workday/manulife.wd3/MFCJH_Jobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T16:30+00:00",
+   "fetched": "2026-12-03T17:00+00:00",
    "jobs": {
     "JR25081344": "2026-12-02",
     "JR26031798-1": "2026-12-02",
@@ -21138,19 +21115,7 @@
     "JR26120051": "2026-12-02"
    },
    "last_error": null,
-   "pending": {
-    "JR26111245": {
-     "company": "Manulife",
-     "day_only": true,
-     "posted": "2026-12-02T05:00:00+00:00",
-     "queued": "2026-12-02",
-     "score": -5,
-     "tier": "digest",
-     "title": "Marketing Solution Architect",
-     "url": "https://manulife.wd3.myworkdayjobs.com/MFCJH_Jobs/job/Toronto-Ontario/Marketing-Solution-Architect_JR26111245/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -21353,7 +21318,7 @@
   "workday/morningstar.wd5/Morningstar": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T16:20+00:00",
+   "fetched": "2026-12-03T17:00+00:00",
    "jobs": {
     "AP-22952667-3": "2026-12-02",
     "AP-24664319": "2026-12-02",
@@ -22286,30 +22251,7 @@
     "R-0000194073": "2026-12-03"
    },
    "last_error": null,
-   "pending": {
-    "R-0000185121-1": {
-     "company": "RBC",
-     "day_only": true,
-     "posted": "2026-12-03T05:00:00+00:00",
-     "queued": "2026-12-03",
-     "score": -1,
-     "tier": "digest",
-     "title": "Senior Manager \u2013 DevOps/QE",
-     "url": "https://rbc.wd3.myworkdayjobs.com/RBCGLOBAL1/job/MISSISSAUGA-Ontario-Canada/Sr-Manager---DevOps-QE_R-0000185121-1/apply",
-     "where": "Mississauga"
-    },
-    "R-0000193314-2": {
-     "company": "RBC",
-     "day_only": true,
-     "posted": "2026-12-03T05:00:00+00:00",
-     "queued": "2026-12-03",
-     "score": -1,
-     "tier": "digest",
-     "title": "Manager, WFM Data Science & Engineering",
-     "url": "https://rbc.wd3.myworkdayjobs.com/RBCGLOBAL1/job/MISSISSAUGA-Ontario-Canada/Manager--WFM-Data-Science---Engineering_R-0000193314-2/apply",
-     "where": "Mississauga"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -22810,7 +22752,7 @@
   "workday/synechron.wd1/SynechronCareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T16:30+00:00",
+   "fetched": "2026-12-03T17:00+00:00",
    "jobs": {
     "JR1045340": "2026-12-02",
     "JR1045642-1": "2026-12-02",
@@ -22883,7 +22825,7 @@
   "workday/td.wd3/TD_Bank_Careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T16:30+00:00",
+   "fetched": "2026-12-03T17:00+00:00",
    "jobs": {
     "R_1431479": "2026-12-02",
     "R_1440764": "2026-12-02",
@@ -23105,6 +23047,7 @@
     "R_1524555": "2026-12-03",
     "R_1524604": "2026-12-03",
     "R_1524681": "2026-12-02",
+    "R_1524683": "2026-12-03",
     "R_1524727": "2026-12-02",
     "R_1524761": "2026-12-02",
     "R_1524767": "2026-12-03",
@@ -23262,19 +23205,7 @@
     "JREQ206141": "2026-12-03"
    },
    "last_error": null,
-   "pending": {
-    "JREQ202900": {
-     "company": "Thomson Reuters",
-     "day_only": true,
-     "posted": "2026-12-02T05:00:00+00:00",
-     "queued": "2026-12-02",
-     "score": -2,
-     "tier": "digest",
-     "title": "Engineering Manager, Materia AI",
-     "url": "https://thomsonreuters.wd5.myworkdayjobs.com/External_Career_Site/job/United-States-of-America-New-York-New-York/Engineering-Manager--Materia-AI_JREQ202900/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -23580,7 +23511,7 @@
   "workday/workday.wd5/Workday": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T16:20+00:00",
+   "fetched": "2026-12-03T17:00+00:00",
    "jobs": {
     "JR-0102286": "2026-12-02",
     "JR-0103398": "2026-12-02",
@@ -23635,10 +23566,10 @@
    }
   }
  },
- "heartbeat": "2026-12-02",
+ "heartbeat": "2026-12-03",
  "since_heartbeat": {
-  "alerts": 31,
-  "hot": 5
+  "alerts": 0,
+  "hot": 0
  },
  "version": 1,
  "workday_limited": 0
