@@ -15242,8 +15242,10 @@
     "8439166": "2026-12-03",
     "8440092": "2026-12-02",
     "8441013": "2026-12-03",
+    "8441025": "2026-12-03",
     "8441378": "2026-12-03",
-    "8442276": "2026-12-03"
+    "8442276": "2026-12-03",
+    "8444076": "2026-12-03"
    },
    "last_error": null,
    "pending": {},
@@ -19793,7 +19795,7 @@
   "workday/citi.wd5/2": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T22:50+00:00",
+   "fetched": "2026-12-03T23:20+00:00",
    "jobs": {
     "24792329": "2026-12-02",
     "25829568-1": "2026-12-02",
@@ -20228,7 +20230,7 @@
   "workday/equinix.wd1/External": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T22:50+00:00",
+   "fetched": "2026-12-03T23:20+00:00",
    "jobs": {
     "JR-161800": "2026-12-02",
     "JR-162082": "2026-12-02",
@@ -20458,7 +20460,7 @@
   "workday/fis.wd5/SearchJobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T22:40+00:00",
+   "fetched": "2026-12-03T23:20+00:00",
    "jobs": {
     "JR0308003": "2026-12-02",
     "JR0308956": "2026-12-02",
@@ -20501,7 +20503,7 @@
   "workday/fiserv.wd5/EXT": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T22:40+00:00",
+   "fetched": "2026-12-03T23:20+00:00",
    "jobs": {
     "R-10404852": "2026-12-02"
    },
@@ -20758,7 +20760,7 @@
   "workday/intactfc.wd3/intactfc": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T22:50+00:00",
+   "fetched": "2026-12-03T23:20+00:00",
    "jobs": {
     "R151526": "2026-12-02",
     "R152089": "2026-12-02",
@@ -20870,7 +20872,7 @@
   "workday/interac.wd3/Interac": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T22:50+00:00",
+   "fetched": "2026-12-03T23:20+00:00",
    "jobs": {
     "REQ-2030": "2026-12-02",
     "REQ-2163-1": "2026-12-02",
@@ -21179,7 +21181,7 @@
   "workday/lifeworks.wd3/External": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T22:40+00:00",
+   "fetched": "2026-12-03T23:20+00:00",
    "jobs": {
     "R-22385": "2026-12-02",
     "R-22446-1": "2026-12-02",
@@ -22073,7 +22075,7 @@
   "workday/nvidia.wd5/NVIDIAExternalCareerSite": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T22:50+00:00",
+   "fetched": "2026-12-03T23:20+00:00",
    "jobs": {
     "JR2012546": "2026-12-02",
     "JR2012562": "2026-12-02",
@@ -22222,7 +22224,7 @@
   "workday/paypal.wd1/jobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T22:40+00:00",
+   "fetched": "2026-12-03T23:20+00:00",
    "jobs": {},
    "last_error": null,
    "pending": {},
@@ -22325,7 +22327,7 @@
   "workday/rbc.wd3/RBCGLOBAL1": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T22:50+00:00",
+   "fetched": "2026-12-03T23:20+00:00",
    "jobs": {
     "R-0000163643-1": "2026-12-02",
     "R-0000164266-1": "2026-12-02",
@@ -22742,7 +22744,7 @@
   "workday/snapchat.wd1/snap": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T22:40+00:00",
+   "fetched": "2026-12-03T23:20+00:00",
    "jobs": {
     "R0047083-1": "2026-12-02",
     "R0047452-1": "2026-12-02",
@@ -22924,7 +22926,7 @@
   "workday/sunlife.wd3/Experienced-Jobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T22:40+00:00",
+   "fetched": "2026-12-03T23:20+00:00",
    "jobs": {
     "JR00106798": "2026-12-02",
     "JR00106806": "2026-12-02",
@@ -23069,7 +23071,7 @@
   "workday/td.wd3/TD_Bank_Careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T22:50+00:00",
+   "fetched": "2026-12-03T23:20+00:00",
    "jobs": {
     "R_1431479": "2026-12-02",
     "R_1440764": "2026-12-02",
@@ -23367,7 +23369,7 @@
   "workday/thomsonreuters.wd5/External_Career_Site": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T22:40+00:00",
+   "fetched": "2026-12-03T23:20+00:00",
    "jobs": {
     "JREQ196458-3": "2026-12-02",
     "JREQ198518-1": "2026-12-02",
@@ -23771,7 +23773,7 @@
   "workday/workday.wd5/Workday": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T22:50+00:00",
+   "fetched": "2026-12-03T23:20+00:00",
    "jobs": {
     "JR-0102286": "2026-12-02",
     "JR-0103398": "2026-12-02",
