@@ -166,7 +166,7 @@
     {"name": "Domino Data Lab", "ats": "greenhouse", "slug": "dominodatalab"},
     {"name": "Cockroach Labs", "ats": "greenhouse", "slug": "cockroachlabs"},
     {"name": "Shakepay", "ats": "greenhouse", "slug": "shakepay"},
-    {"name": "Apollo.io", "ats": "greenhouse", "slug": "apolloio"},
+    {"name": "Apollo.io", "ats": "ashby", "slug": "apollo"},
     {"name": "Waabi", "ats": "lever", "slug": "waabi"},
     {"name": "Warner Music Group", "ats": "lever", "slug": "wmg"},
     {"name": "EQ Bank", "ats": "lever", "slug": "eqbank"},
