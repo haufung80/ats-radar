@@ -2505,6 +2505,7 @@
     "695f73a5-00f5-416a-8939-78571263819b": "2026-12-02",
     "69da58b8-4d52-4e67-b1a7-d12326910c68": "2026-12-02",
     "6a0143d8-d21c-42c2-b6f2-ae52b5b1fbaa": "2026-12-02",
+    "6a54037b-0a71-497c-b665-a9c35a806a19": "2026-12-02",
     "6a7cedbd-0a7c-4f3e-8389-55357ad444b3": "2026-12-02",
     "6acf26c2-3d22-42a4-8e32-f39a958673d7": "2026-12-02",
     "6af8c527-2ac7-4a17-8f4b-e8450eae2a85": "2026-12-02",
@@ -18851,7 +18852,7 @@
   "workday/broadridge.wd5/Careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:00+00:00",
+   "fetched": "2026-12-03T01:40+00:00",
    "jobs": {
     "JR1077021": "2026-12-02",
     "JR1084904": "2026-12-02",
@@ -20287,7 +20288,7 @@
   "workday/ghr.wd1/Lateral-US": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T00:50+00:00",
+   "fetched": "2026-12-03T01:40+00:00",
    "jobs": {
     "26034080": "2026-12-02",
     "26039947": "2026-12-02",
@@ -20824,7 +20825,7 @@
   "workday/manulife.wd3/MFCJH_Jobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:00+00:00",
+   "fetched": "2026-12-03T01:40+00:00",
    "jobs": {
     "JR25081344": "2026-12-02",
     "JR26031798-1": "2026-12-02",
@@ -21279,7 +21280,7 @@
   "workday/ntrs.wd1/northerntrust": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:00+00:00",
+   "fetched": "2026-12-03T01:40+00:00",
    "jobs": {
     "R145787": "2026-12-02",
     "R145845": "2026-12-02",
@@ -21651,7 +21652,7 @@
   "workday/nvidia.wd5/NVIDIAExternalCareerSite": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:00+00:00",
+   "fetched": "2026-12-03T01:40+00:00",
    "jobs": {
     "JR2012546": "2026-12-02",
     "JR2012562": "2026-12-02",
@@ -21669,6 +21670,7 @@
    },
    "last_error": null,
    "pending": {},
+   "refused": 1,
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -22444,7 +22446,7 @@
   "workday/statestreet.wd1/Global": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:00+00:00",
+   "fetched": "2026-12-03T01:40+00:00",
    "jobs": {
     "R-778404-1": "2026-12-02",
     "R-785447": "2026-12-02",
@@ -22566,7 +22568,7 @@
   "workday/synechron.wd1/SynechronCareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:00+00:00",
+   "fetched": "2026-12-03T01:40+00:00",
    "jobs": {
     "JR1045340": "2026-12-02",
     "JR1045642-1": "2026-12-02",
@@ -22593,7 +22595,7 @@
   "workday/talentmanagementsolution.wd3/jonassoftwarecanada": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T00:50+00:00",
+   "fetched": "2026-12-03T01:40+00:00",
    "jobs": {
     "R48684-1": "2026-12-02",
     "R49412-2": "2026-12-02",
@@ -23297,7 +23299,7 @@
   "workday/volarisgroup.wd3/BiblioCommons": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T00:50+00:00",
+   "fetched": "2026-12-03T01:40+00:00",
    "jobs": {
     "R66447": "2026-12-02",
     "R70510": "2026-12-02",
@@ -23326,7 +23328,7 @@
   "workday/workday.wd5/Workday": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:00+00:00",
+   "fetched": "2026-12-03T01:40+00:00",
    "jobs": {
     "JR-0102286": "2026-12-02",
     "JR-0103398": "2026-12-02",
