@@ -18704,7 +18704,7 @@
   "workday/aviva.wd1/External": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:50+00:00",
+   "fetched": "2026-12-03T02:30+00:00",
    "jobs": {
     "R-166858": "2026-12-02",
     "R-167934": "2026-12-02",
@@ -18750,7 +18750,7 @@
   "workday/bmo.wd3/External": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:50+00:00",
+   "fetched": "2026-12-03T02:30+00:00",
    "jobs": {
     "R260016214": "2026-12-02",
     "R260017417": "2026-12-02",
@@ -18855,7 +18855,7 @@
   "workday/broadridge.wd5/Careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:40+00:00",
+   "fetched": "2026-12-03T02:30+00:00",
    "jobs": {
     "JR1077021": "2026-12-02",
     "JR1084904": "2026-12-02",
@@ -19175,7 +19175,7 @@
   "workday/cibc.wd3/search": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T02:00+00:00",
+   "fetched": "2026-12-03T02:30+00:00",
    "jobs": {
     "2608259-1": "2026-12-02",
     "2613585-1": "2026-12-02",
@@ -19834,7 +19834,7 @@
   "workday/equinix.wd1/External": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:50+00:00",
+   "fetched": "2026-12-03T02:30+00:00",
    "jobs": {
     "JR-161800": "2026-12-02",
     "JR-162082": "2026-12-02",
@@ -20292,7 +20292,7 @@
   "workday/ghr.wd1/Lateral-US": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:40+00:00",
+   "fetched": "2026-12-03T02:30+00:00",
    "jobs": {
     "26034080": "2026-12-02",
     "26039947": "2026-12-02",
@@ -20361,7 +20361,7 @@
   "workday/intactfc.wd3/intactfc": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:50+00:00",
+   "fetched": "2026-12-03T02:30+00:00",
    "jobs": {
     "R151526": "2026-12-02",
     "R152089": "2026-12-02",
@@ -20829,7 +20829,7 @@
   "workday/manulife.wd3/MFCJH_Jobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:40+00:00",
+   "fetched": "2026-12-03T02:30+00:00",
    "jobs": {
     "JR25081344": "2026-12-02",
     "JR26031798-1": "2026-12-02",
@@ -20935,6 +20935,7 @@
     "JR26111143": "2026-12-02",
     "JR26111144": "2026-12-02",
     "JR26111214": "2026-12-02",
+    "JR26111245": "2026-12-02",
     "JR26111272-1": "2026-12-02",
     "JR26111280-1": "2026-12-02",
     "JR26111374": "2026-12-02",
@@ -20946,7 +20947,19 @@
     "JR26120051": "2026-12-02"
    },
    "last_error": null,
-   "pending": {},
+   "pending": {
+    "JR26111245": {
+     "company": "Manulife",
+     "day_only": true,
+     "posted": "2026-12-02T05:00:00+00:00",
+     "queued": "2026-12-02",
+     "score": -5,
+     "tier": "digest",
+     "title": "Marketing Solution Architect",
+     "url": "https://manulife.wd3.myworkdayjobs.com/MFCJH_Jobs/job/Toronto-Ontario/Marketing-Solution-Architect_JR26111245/apply",
+     "where": "Toronto"
+    }
+   },
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -21148,7 +21161,7 @@
   "workday/morningstar.wd5/Morningstar": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:50+00:00",
+   "fetched": "2026-12-03T02:30+00:00",
    "jobs": {
     "AP-22952667-3": "2026-12-02",
     "AP-24664319": "2026-12-02",
@@ -21656,7 +21669,7 @@
   "workday/nvidia.wd5/NVIDIAExternalCareerSite": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:40+00:00",
+   "fetched": "2026-12-03T02:30+00:00",
    "jobs": {
     "JR2012546": "2026-12-02",
     "JR2012562": "2026-12-02",
@@ -21670,11 +21683,11 @@
     "JR2028697": "2026-12-02",
     "JR2028999-1": "2026-12-02",
     "JR2029188": "2026-12-02",
+    "JR2029214": "2026-12-02",
     "JR2030447": "2026-12-02"
    },
    "last_error": null,
    "pending": {},
-   "refused": 1,
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -21907,7 +21920,7 @@
   "workday/rbc.wd3/RBCGLOBAL1": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:50+00:00",
+   "fetched": "2026-12-03T02:30+00:00",
    "jobs": {
     "R-0000163643-1": "2026-12-02",
     "R-0000164266-1": "2026-12-02",
@@ -22499,7 +22512,7 @@
   "workday/sunlife.wd3/Experienced-Jobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:50+00:00",
+   "fetched": "2026-12-03T02:30+00:00",
    "jobs": {
     "JR00106798": "2026-12-02",
     "JR00106806": "2026-12-02",
@@ -22572,7 +22585,7 @@
   "workday/synechron.wd1/SynechronCareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:40+00:00",
+   "fetched": "2026-12-03T02:30+00:00",
    "jobs": {
     "JR1045340": "2026-12-02",
     "JR1045642-1": "2026-12-02",
@@ -22599,7 +22612,7 @@
   "workday/talentmanagementsolution.wd3/jonassoftwarecanada": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:40+00:00",
+   "fetched": "2026-12-03T02:30+00:00",
    "jobs": {
     "R48684-1": "2026-12-02",
     "R49412-2": "2026-12-02",
@@ -22645,7 +22658,7 @@
   "workday/td.wd3/TD_Bank_Careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:50+00:00",
+   "fetched": "2026-12-03T02:30+00:00",
    "jobs": {
     "R_1431479": "2026-12-02",
     "R_1440764": "2026-12-02",
@@ -22873,7 +22886,8 @@
     "R_1525192": "2026-12-02",
     "R_1525263": "2026-12-02",
     "R_1525368": "2026-12-02",
-    "R_1525461": "2026-12-02"
+    "R_1525461": "2026-12-02",
+    "R_1525582": "2026-12-02"
    },
    "last_error": null,
    "pending": {},
@@ -23302,7 +23316,7 @@
   "workday/volarisgroup.wd3/BiblioCommons": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:40+00:00",
+   "fetched": "2026-12-03T02:30+00:00",
    "jobs": {
     "R66447": "2026-12-02",
     "R70510": "2026-12-02",
@@ -23331,7 +23345,7 @@
   "workday/workday.wd5/Workday": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:40+00:00",
+   "fetched": "2026-12-03T02:30+00:00",
    "jobs": {
     "JR-0102286": "2026-12-02",
     "JR-0103398": "2026-12-02",
