@@ -16750,7 +16750,8 @@
     "8430938": "2026-12-01",
     "8432344": "2026-12-01",
     "8435342": "2026-12-01",
-    "8439340": "2026-12-02"
+    "8439340": "2026-12-02",
+    "8440260": "2026-12-02"
    },
    "last_error": null,
    "pending": {},
@@ -19793,7 +19794,7 @@
   "workday/epiqsystems.wd503/epiq_careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:30+00:00",
+   "fetched": "2026-12-03T02:20+00:00",
    "jobs": {
     "R0035090": "2026-12-02",
     "R0035437": "2026-12-02"
@@ -20150,7 +20151,7 @@
   "workday/foresters.wd3/forestersfinancialcareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:30+00:00",
+   "fetched": "2026-12-03T02:20+00:00",
    "jobs": {
     "R-1344": "2026-12-02",
     "R-2261": "2026-12-02",
@@ -20779,7 +20780,7 @@
   "workday/lifeworks.wd3/External": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:30+00:00",
+   "fetched": "2026-12-03T02:20+00:00",
    "jobs": {
     "R-22385": "2026-12-02",
     "R-22446-1": "2026-12-02",
@@ -21283,7 +21284,7 @@
   "workday/ntrs.wd1/northerntrust": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:40+00:00",
+   "fetched": "2026-12-03T02:20+00:00",
    "jobs": {
     "R145787": "2026-12-02",
     "R145845": "2026-12-02",
@@ -22449,7 +22450,7 @@
   "workday/statestreet.wd1/Global": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-03T01:40+00:00",
+   "fetched": "2026-12-03T02:20+00:00",
    "jobs": {
     "R-778404-1": "2026-12-02",
     "R-785447": "2026-12-02",
