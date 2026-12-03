@@ -297,7 +297,7 @@ Identical postings (same company, title and description, e.g. one requisition po
 
 ## Companies watched
 
-**192 boards:** 80 Greenhouse, 56 Workday, 41 Ashby and 15 Lever. ★ marks a priority company (+2 fit); (W) marks a
+**192 boards:** 79 Greenhouse, 56 Workday, 42 Ashby and 15 Lever. ★ marks a priority company (+2 fit); (W) marks a
 Workday board. `targets.json` is the source of truth; this table is updated with it.
 
 | Sector | Companies |
