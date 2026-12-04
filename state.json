@@ -2537,6 +2537,7 @@
     "5c7a8915-07dd-4e8c-861a-5b0c647f17a2": "2026-12-02",
     "5ceff3dd-3503-4ea0-9ade-eeb36b29f14e": "2026-12-02",
     "5d1a6c05-e18b-43a2-8808-6498929ac253": "2026-12-02",
+    "5d258f2f-6031-477d-b49c-aabd9e4ca443": "2026-12-03",
     "5d5b2256-ee0f-4ba6-a983-d62d0d70515d": "2026-12-02",
     "5db54c88-2ff4-4a2e-98e2-68439d59e3df": "2026-12-02",
     "5dce6671-9aa8-4c49-b263-b175a2a927f8": "2026-12-02",
@@ -18910,7 +18911,7 @@
   "workday/accenture.wd103/AccentureCareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T01:20+00:00",
+   "fetched": "2026-12-04T01:50+00:00",
    "jobs": {
     "14822208": "2026-12-02",
     "R00301864": "2026-12-02",
@@ -20252,7 +20253,7 @@
   "workday/equinix.wd1/External": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T01:20+00:00",
+   "fetched": "2026-12-04T01:50+00:00",
    "jobs": {
     "JR-161800": "2026-12-02",
     "JR-162082": "2026-12-02",
@@ -21469,7 +21470,7 @@
   "workday/mastercard.wd1/CorporateCareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T01:20+00:00",
+   "fetched": "2026-12-04T01:50+00:00",
    "jobs": {
     "R-277801": "2026-12-02",
     "R-281296": "2026-12-02",
@@ -21529,7 +21530,7 @@
   "workday/moneris.wd3/Moneris": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T01:20+00:00",
+   "fetched": "2026-12-04T01:50+00:00",
    "jobs": {
     "JR105614": "2026-12-02",
     "JR105747": "2026-12-02",
@@ -21582,7 +21583,7 @@
   "workday/morningstar.wd5/Morningstar": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T01:20+00:00",
+   "fetched": "2026-12-04T01:50+00:00",
    "jobs": {
     "AP-22952667-3": "2026-12-02",
     "AP-24664319": "2026-12-02",
@@ -21720,7 +21721,7 @@
   "workday/ntrs.wd1/northerntrust": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T01:20+00:00",
+   "fetched": "2026-12-04T01:50+00:00",
    "jobs": {
     "R145787": "2026-12-02",
     "R145845": "2026-12-02",
@@ -22100,7 +22101,7 @@
   "workday/nvidia.wd5/NVIDIAExternalCareerSite": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T01:20+00:00",
+   "fetched": "2026-12-04T01:50+00:00",
    "jobs": {
     "JR2012546": "2026-12-02",
     "JR2012562": "2026-12-02",
@@ -22249,7 +22250,7 @@
   "workday/paypal.wd1/jobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T01:10+00:00",
+   "fetched": "2026-12-04T01:50+00:00",
    "jobs": {},
    "last_error": null,
    "pending": {},
@@ -22902,7 +22903,7 @@
   "workday/statestreet.wd1/Global": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T01:20+00:00",
+   "fetched": "2026-12-04T01:50+00:00",
    "jobs": {
     "R-778404-1": "2026-12-02",
     "R-785447": "2026-12-02",
@@ -23096,7 +23097,7 @@
   "workday/td.wd3/TD_Bank_Careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T01:20+00:00",
+   "fetched": "2026-12-04T01:50+00:00",
    "jobs": {
     "R_1431479": "2026-12-02",
     "R_1440764": "2026-12-02",
@@ -23394,7 +23395,7 @@
   "workday/thomsonreuters.wd5/External_Career_Site": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T01:10+00:00",
+   "fetched": "2026-12-04T01:50+00:00",
    "jobs": {
     "JREQ196458-3": "2026-12-02",
     "JREQ198518-1": "2026-12-02",
@@ -23627,7 +23628,7 @@
   "workday/tsys.wd1/TSYS": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T01:20+00:00",
+   "fetched": "2026-12-04T01:50+00:00",
    "jobs": {
     "R0071963": "2026-12-02",
     "R0072082-1": "2026-12-02",
@@ -23735,7 +23736,7 @@
   "workday/visa.wd5/Visa": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T01:20+00:00",
+   "fetched": "2026-12-04T01:50+00:00",
    "jobs": {
     "REF088945W-1": "2026-12-02",
     "REF089265W": "2026-12-02",
@@ -23801,7 +23802,7 @@
   "workday/workday.wd5/Workday": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T01:20+00:00",
+   "fetched": "2026-12-04T01:50+00:00",
    "jobs": {
     "JR-0102286": "2026-12-02",
     "JR-0103398": "2026-12-02",
