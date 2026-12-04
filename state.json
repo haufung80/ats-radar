@@ -3778,6 +3778,7 @@
     "117e5dc0-6191-43f2-8e05-863d405da289": "2026-12-01",
     "11e316e5-7c4b-48f0-8dbc-7d42f2b4e7d6": "2026-12-01",
     "12455179-f3ff-4739-b8c0-c21f3c116b87": "2026-12-01",
+    "12f33c45-6316-4374-86cc-313c3ffb9d5c": "2026-12-03",
     "132a2e95-7ec0-488c-94d2-b0917c597ef9": "2026-12-01",
     "143a2248-564b-4cfa-85f5-d47bac911d74": "2026-12-01",
     "149bb5c8-3281-4a6e-9924-2218038c9070": "2026-12-02",
@@ -19103,7 +19104,7 @@
   "workday/aviva.wd1/External": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:10+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "R-166858": "2026-12-02",
     "R-167934": "2026-12-02",
@@ -19266,7 +19267,7 @@
   "workday/broadridge.wd5/Careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:10+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "JR1077021": "2026-12-02",
     "JR1084904": "2026-12-02",
@@ -19307,7 +19308,7 @@
   "workday/brookfield.wd5/brookfield": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:00+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "R2044830-1": "2026-12-02",
     "R2047917-1": "2026-12-02",
@@ -19373,7 +19374,7 @@
   "workday/canadiantirecorporation.wd3/enterprise_external_careers_site": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:00+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "JR100656": "2026-12-02",
     "JR132785": "2026-12-02",
@@ -19447,7 +19448,7 @@
   "workday/capitalone.wd12/Capital_One": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:10+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "R1000870-1": "2026-12-02",
     "R1001099-1": "2026-12-02",
@@ -19528,7 +19529,7 @@
   "workday/ci.wd3/CI_FINANCIAL_EXTERNAL_CAREER-SITE": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:00+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "JR4895": "2026-12-02",
     "JR4956": "2026-12-02",
@@ -19589,7 +19590,7 @@
   "workday/cibc.wd3/search": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:10+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "2608259-1": "2026-12-02",
     "2613585-1": "2026-12-02",
@@ -19724,7 +19725,7 @@
   "workday/ciena.wd5/Careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:00+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "R030255": "2026-12-02",
     "R030533": "2026-12-02",
@@ -20348,7 +20349,7 @@
   "workday/fil.wd3/fidelitycanada": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:10+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "J60801": "2026-12-02",
     "J61196": "2026-12-02",
@@ -20800,7 +20801,7 @@
   "workday/intactfc.wd3/intactfc": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:10+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "R151526": "2026-12-02",
     "R152089": "2026-12-02",
@@ -20975,7 +20976,7 @@
   "workday/interpublic.wd5/OMC": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:00+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "11968-SL": "2026-12-02",
     "12160-SL-1": "2026-12-02",
@@ -21221,7 +21222,7 @@
   "workday/lifeworks.wd3/External": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:00+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "R-22385": "2026-12-02",
     "R-22446-1": "2026-12-02",
@@ -21271,7 +21272,7 @@
   "workday/manulife.wd3/MFCJH_Jobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:10+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "JR25081344": "2026-12-02",
     "JR26031798-1": "2026-12-02",
@@ -21427,7 +21428,7 @@
   "workday/marvell.wd1/MarvellCareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:00+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "2603755": "2026-12-02",
     "2603862": "2026-12-02",
@@ -22293,7 +22294,7 @@
   "workday/priceline.wd1/Priceline": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:00+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "R5645": "2026-12-02",
     "R5840": "2026-12-02",
@@ -22787,7 +22788,7 @@
   "workday/snapchat.wd1/snap": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:00+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "R0047083-1": "2026-12-02",
     "R0047452-1": "2026-12-02",
@@ -22884,7 +22885,7 @@
   "workday/ssctech.wd1/SSCTechnologies": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:00+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "R45458-1": "2026-12-02",
     "R45794-1": "2026-12-02",
@@ -22969,7 +22970,7 @@
   "workday/sunlife.wd3/Experienced-Jobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:10+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "JR00106798": "2026-12-02",
     "JR00106806": "2026-12-02",
@@ -23041,7 +23042,7 @@
   "workday/synechron.wd1/SynechronCareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T04:10+00:00",
+   "fetched": "2026-12-04T04:40+00:00",
    "jobs": {
     "JR1045340": "2026-12-02",
     "JR1045642-1": "2026-12-02",
