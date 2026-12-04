@@ -5031,6 +5031,8 @@
     "8213907003": "2026-12-01",
     "8215380003": "2026-12-02",
     "8216741003": "2026-12-04",
+    "8216745003": "2026-12-04",
+    "8216747003": "2026-12-04",
     "8218344003": "2026-12-04",
     "8218346003": "2026-12-04",
     "8219412003": "2026-12-01",
@@ -11662,6 +11664,7 @@
     "5482274008": "2026-12-01",
     "5492102008": "2026-12-01",
     "5492104008": "2026-12-01",
+    "5495406008": "2026-12-04",
     "5497450008": "2026-12-02"
    },
    "last_error": null,
@@ -16504,6 +16507,7 @@
     "7923653": "2026-12-01",
     "7927330": "2026-12-01",
     "7930343": "2026-12-03",
+    "7939868": "2026-12-04",
     "7943804": "2026-12-01",
     "7947546": "2026-12-01",
     "7954207": "2026-12-01",
@@ -18415,7 +18419,7 @@
   },
   "lever/luxurypresence": {
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "00069055-e828-4369-8916-ac5673e58e3f": "2026-12-02",
     "08bb3424-5a3d-4307-893f-df210a42ad3a": "2026-12-02",
@@ -18441,7 +18445,7 @@
     "ef7e8a77-8ae7-42d2-8f97-1434ad5c60c8": "2026-12-02",
     "fe7ca7b0-f158-4351-9054-d0f7cccb0f63": "2026-12-02"
    },
-   "last_error": "TimeoutError: The read operation timed out",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
@@ -18739,18 +18743,7 @@
     "caefd22f-ab2e-431d-bd62-f3a6e5f36045": "2026-12-02"
    },
    "last_error": null,
-   "pending": {
-    "6cc13ab1-2f84-41b6-91e9-36231d1adfc6": {
-     "company": "Smile Digital Health",
-     "posted": "2026-11-18T17:46:44.194000+00:00",
-     "queued": "2026-12-03",
-     "score": -5,
-     "tier": "digest",
-     "title": "Solutions Architect - Sales - Remote Canada",
-     "url": "https://jobs.lever.co/smiledigitalhealth/6cc13ab1-2f84-41b6-91e9-36231d1adfc6/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02"
   },
   "lever/spotify": {
@@ -19283,7 +19276,7 @@
   "workday/bmo.wd3/External": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:30+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "R260007018": "2026-12-03",
     "R260016214": "2026-12-02",
@@ -19400,7 +19393,7 @@
   "workday/broadridge.wd5/Careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:30+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "JR1077021": "2026-12-02",
     "JR1084904": "2026-12-02",
@@ -19441,7 +19434,7 @@
   "workday/brookfield.wd5/brookfield": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:20+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "R2044830-1": "2026-12-02",
     "R2047917-1": "2026-12-02",
@@ -19509,7 +19502,7 @@
   "workday/canadiantirecorporation.wd3/enterprise_external_careers_site": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:20+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "JR100656": "2026-12-02",
     "JR132785": "2026-12-02",
@@ -19664,7 +19657,7 @@
   "workday/ci.wd3/CI_FINANCIAL_EXTERNAL_CAREER-SITE": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:20+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "JR4895": "2026-12-02",
     "JR4956": "2026-12-02",
@@ -19725,7 +19718,7 @@
   "workday/cibc.wd3/search": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:30+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "2608259-1": "2026-12-02",
     "2613585-1": "2026-12-02",
@@ -19862,7 +19855,7 @@
   "workday/ciena.wd5/Careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:20+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "R030255": "2026-12-02",
     "R030533": "2026-12-02",
@@ -20326,7 +20319,7 @@
   "workday/crowdstrike.wd5/crowdstrikecareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:20+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "R26316": "2026-12-02",
     "R26832": "2026-12-02",
@@ -20644,7 +20637,7 @@
   "workday/fis.wd5/SearchJobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:30+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "JR0308003": "2026-12-02",
     "JR0308956": "2026-12-02",
@@ -20688,7 +20681,7 @@
   "workday/fiserv.wd5/EXT": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:30+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "R-10404852": "2026-12-02"
    },
@@ -21059,7 +21052,7 @@
   "workday/interac.wd3/Interac": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:30+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "REQ-2030": "2026-12-02",
     "REQ-2163-1": "2026-12-02",
@@ -21581,7 +21574,7 @@
   "workday/marvell.wd1/MarvellCareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:20+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "2603755": "2026-12-02",
     "2603862": "2026-12-02",
@@ -21641,7 +21634,7 @@
   "workday/mastercard.wd1/CorporateCareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:30+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "R-277801": "2026-12-02",
     "R-281296": "2026-12-02",
@@ -21701,7 +21694,7 @@
   "workday/moneris.wd3/Moneris": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:30+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "JR105614": "2026-12-02",
     "JR105747": "2026-12-02",
@@ -22409,19 +22402,7 @@
     "7387-1": "2026-12-04"
    },
    "last_error": null,
-   "pending": {
-    "7387-1": {
-     "company": "Ontario Teachers'",
-     "day_only": true,
-     "posted": "2026-12-04T05:00:00+00:00",
-     "queued": "2026-12-04",
-     "score": -5,
-     "tier": "digest",
-     "title": "Solution Architect, INSDA",
-     "url": "https://otppb.wd3.myworkdayjobs.com/OntarioTeachers_Careers/job/Toronto-Canada/Solution-Architect--INSDA_7387-1/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -22464,7 +22445,7 @@
   "workday/priceline.wd1/Priceline": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:20+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "R5645": "2026-12-02",
     "R5840": "2026-12-02",
@@ -22496,7 +22477,7 @@
   "workday/quantiphi.wd1/Careers_at_Quantiphi": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:20+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "JR10845": "2026-12-02",
     "JR10846": "2026-12-02",
@@ -22541,7 +22522,7 @@
   "workday/rbc.wd3/RBCGLOBAL1": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:30+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "R-0000163643-1": "2026-12-02",
     "R-0000164266-1": "2026-12-02",
@@ -22709,6 +22690,7 @@
     "R-0000194004-1": "2026-12-02",
     "R-0000194073": "2026-12-03",
     "R-0000194084-1": "2026-12-03",
+    "R-0000194109-1": "2026-12-04",
     "R-0000194142-1": "2026-12-04"
    },
    "last_error": null,
@@ -22994,7 +22976,7 @@
   "workday/soti.wd3/Careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:20+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "R09240": "2026-12-02",
     "R09537": "2026-12-02",
@@ -23052,7 +23034,7 @@
   "workday/ssctech.wd1/SSCTechnologies": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:20+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "R45458-1": "2026-12-02",
     "R45794-1": "2026-12-02",
@@ -23826,7 +23808,7 @@
   "workday/tsys.wd1/TSYS": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:30+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "R0071963": "2026-12-02",
     "R0072082-1": "2026-12-02",
@@ -23880,7 +23862,7 @@
   "workday/unitytech.wd1/Unity": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:20+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "JOBREQ-2515475-1": "2026-12-02",
     "JOBREQ-2615749": "2026-12-02",
@@ -23934,7 +23916,7 @@
   "workday/visa.wd5/Visa": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-04T16:30+00:00",
+   "fetched": "2026-12-04T17:00+00:00",
    "jobs": {
     "REF088945W-1": "2026-12-02",
     "REF089265W": "2026-12-02",
@@ -24056,10 +24038,10 @@
    }
   }
  },
- "heartbeat": "2026-12-03",
+ "heartbeat": "2026-12-04",
  "since_heartbeat": {
-  "alerts": 29,
-  "hot": 6
+  "alerts": 0,
+  "hot": 0
  },
  "version": 1,
  "workday_limited": 0
