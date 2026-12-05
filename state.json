@@ -19715,8 +19715,8 @@
   },
   "workday/brookfield.wd5/brookfield": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:30+00:00",
+   "fails": 2,
+   "fetched": "2026-12-05T08:10+00:00",
    "jobs": {
     "R2044830-1": "2026-12-02",
     "R2047917-1": "2026-12-02",
@@ -19939,8 +19939,8 @@
   },
   "workday/ci.wd3/CI_FINANCIAL_EXTERNAL_CAREER-SITE": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:30+00:00",
+   "fails": 2,
+   "fetched": "2026-12-05T08:10+00:00",
    "jobs": {
     "JR4895": "2026-12-02",
     "JR4956": "2026-12-02",
@@ -20142,8 +20142,8 @@
   },
   "workday/ciena.wd5/Careers": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:30+00:00",
+   "fails": 2,
+   "fetched": "2026-12-05T08:10+00:00",
    "jobs": {
     "R030255": "2026-12-02",
     "R030533": "2026-12-02",
@@ -20934,8 +20934,8 @@
   },
   "workday/fis.wd5/SearchJobs": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:40+00:00",
+   "fails": 2,
+   "fetched": "2026-12-05T08:10+00:00",
    "jobs": {
     "JR0308003": "2026-12-02",
     "JR0308956": "2026-12-02",
@@ -20978,8 +20978,8 @@
   },
   "workday/fiserv.wd5/EXT": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:40+00:00",
+   "fails": 2,
+   "fetched": "2026-12-05T08:10+00:00",
    "jobs": {
     "R-10404852": "2026-12-02"
    },
@@ -21074,8 +21074,8 @@
   },
   "workday/generalmotors.wd5/Careers_GM": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:30+00:00",
+   "fails": 2,
+   "fetched": "2026-12-05T08:10+00:00",
    "jobs": {
     "JR-202613499-1": "2026-12-02",
     "JR-202614896": "2026-12-02",
@@ -21421,7 +21421,7 @@
   "workday/interpublic.wd5/OMC": {
    "empty_warned": false,
    "fails": 1,
-   "fetched": "2026-12-05T07:30+00:00",
+   "fetched": "2026-12-05T08:10+00:00",
    "jobs": {
     "11968-SL": "2026-12-02",
     "12160-SL-1": "2026-12-02",
@@ -21614,6 +21614,7 @@
    },
    "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
    "pending": {},
+   "refused": 1,
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -21948,8 +21949,8 @@
   },
   "workday/mastercard.wd1/CorporateCareers": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:40+00:00",
+   "fails": 2,
+   "fetched": "2026-12-05T08:10+00:00",
    "jobs": {
     "R-277801": "2026-12-02",
     "R-281296": "2026-12-02",
@@ -22007,8 +22008,8 @@
   },
   "workday/moneris.wd3/Moneris": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:40+00:00",
+   "fails": 2,
+   "fetched": "2026-12-05T08:10+00:00",
    "jobs": {
     "JR105614": "2026-12-02",
     "JR105747": "2026-12-02",
@@ -22734,8 +22735,8 @@
   },
   "workday/paypal.wd1/jobs": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:40+00:00",
+   "fails": 2,
+   "fetched": "2026-12-05T08:10+00:00",
    "jobs": {},
    "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
    "pending": {},
@@ -22760,8 +22761,8 @@
   },
   "workday/priceline.wd1/Priceline": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:30+00:00",
+   "fails": 2,
+   "fetched": "2026-12-05T08:10+00:00",
    "jobs": {
     "R5645": "2026-12-02",
     "R5840": "2026-12-02",
@@ -23351,8 +23352,8 @@
   },
   "workday/ssctech.wd1/SSCTechnologies": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:30+00:00",
+   "fails": 2,
+   "fetched": "2026-12-05T08:10+00:00",
    "jobs": {
     "R45458-1": "2026-12-02",
     "R45794-1": "2026-12-02",
@@ -24137,8 +24138,8 @@
   },
   "workday/tsys.wd1/TSYS": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:40+00:00",
+   "fails": 2,
+   "fetched": "2026-12-05T08:10+00:00",
    "jobs": {
     "R0071963": "2026-12-02",
     "R0072082-1": "2026-12-02",
@@ -24245,8 +24246,8 @@
   },
   "workday/visa.wd5/Visa": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:40+00:00",
+   "fails": 2,
+   "fetched": "2026-12-05T08:10+00:00",
    "jobs": {
     "REF088945W-1": "2026-12-02",
     "REF089265W": "2026-12-02",
@@ -24374,5 +24375,5 @@
   "hot": 7
  },
  "version": 1,
- "workday_limited": 0
+ "workday_limited": 1
 }
