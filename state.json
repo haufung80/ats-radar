@@ -23899,8 +23899,8 @@
   },
   "workday/thomsonreuters.wd5/External_Career_Site": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:40+00:00",
+   "fails": 2,
+   "fetched": "2026-12-05T08:20+00:00",
    "jobs": {
     "JREQ196458-3": "2026-12-02",
     "JREQ198518-1": "2026-12-02",
