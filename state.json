@@ -20612,8 +20612,8 @@
   },
   "workday/crowdstrike.wd5/crowdstrikecareers": {
    "empty_warned": false,
-   "fails": 0,
-   "fetched": "2026-12-05T06:30+00:00",
+   "fails": 1,
+   "fetched": "2026-12-05T07:10+00:00",
    "jobs": {
     "R26316": "2026-12-02",
     "R26832": "2026-12-02",
@@ -20632,7 +20632,7 @@
     "R30708": "2026-12-02",
     "R30867": "2026-12-02"
    },
-   "last_error": null,
+   "last_error": "HTTP 500",
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -23293,8 +23293,8 @@
   },
   "workday/soti.wd3/Careers": {
    "empty_warned": false,
-   "fails": 0,
-   "fetched": "2026-12-05T06:30+00:00",
+   "fails": 1,
+   "fetched": "2026-12-05T07:10+00:00",
    "jobs": {
     "R09240": "2026-12-02",
     "R09537": "2026-12-02",
@@ -23334,7 +23334,7 @@
     "R10730-1": "2026-12-02",
     "R10749": "2026-12-02"
    },
-   "last_error": null,
+   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -24191,8 +24191,8 @@
   },
   "workday/unitytech.wd1/Unity": {
    "empty_warned": false,
-   "fails": 0,
-   "fetched": "2026-12-05T06:30+00:00",
+   "fails": 1,
+   "fetched": "2026-12-05T07:10+00:00",
    "jobs": {
     "JOBREQ-2515475-1": "2026-12-02",
     "JOBREQ-2615749": "2026-12-02",
@@ -24216,7 +24216,7 @@
     "JOBREQ-2616744": "2026-12-02",
     "JOBREQ-2616815": "2026-12-02"
    },
-   "last_error": null,
+   "last_error": "TimeoutError: The read operation timed out",
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
