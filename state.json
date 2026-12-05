@@ -20612,8 +20612,8 @@
   },
   "workday/crowdstrike.wd5/crowdstrikecareers": {
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-05T07:40+00:00",
+   "fails": 3,
+   "fetched": "2026-12-05T08:40+00:00",
    "jobs": {
     "R26316": "2026-12-02",
     "R26832": "2026-12-02",
