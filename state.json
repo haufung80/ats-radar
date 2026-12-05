@@ -1432,18 +1432,7 @@
     "fffebcb9-209f-4d8d-8678-4bff6b32b931": "2026-12-02"
    },
    "last_error": null,
-   "pending": {
-    "4bbebfc4-9508-416b-99c3-49198633a2ef": {
-     "company": "Harvey",
-     "posted": "2026-12-04T19:34:28.452000+00:00",
-     "queued": "2026-12-04",
-     "score": -5,
-     "tier": "digest",
-     "title": "Senior Solutions Architect",
-     "url": "https://jobs.ashbyhq.com/harvey/4bbebfc4-9508-416b-99c3-49198633a2ef/application",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02"
   },
   "ashby/hopper": {
@@ -7829,28 +7818,7 @@
     "8447744": "2026-12-04"
    },
    "last_error": null,
-   "pending": {
-    "8447673": {
-     "company": "Capco",
-     "posted": "2026-12-04T14:04:31-05:00",
-     "queued": "2026-12-04",
-     "score": -5,
-     "tier": "digest",
-     "title": "Lead Solution Engineer \u2013 AI & Digital Innovation",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=capco&token=8447673",
-     "where": "Toronto"
-    },
-    "8447744": {
-     "company": "Capco",
-     "posted": "2026-12-04T14:13:41-05:00",
-     "queued": "2026-12-04",
-     "score": -5,
-     "tier": "digest",
-     "title": "Solution Engineer \u2013 AI & Digital Innovation",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=capco&token=8447744",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/carta": {
@@ -13525,18 +13493,7 @@
     "8973133002": "2026-12-04"
    },
    "last_error": null,
-   "pending": {
-    "8973133002": {
-     "company": "Life360",
-     "posted": "2026-12-04T16:32:39-05:00",
-     "queued": "2026-12-04",
-     "score": -2,
-     "tier": "digest",
-     "title": "Senior Software Engineer II, Mobile - Revenue Experiences (AI Native)",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=life360&token=8973133002",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/lyft": {
@@ -19516,7 +19473,7 @@
   "workday/aviva.wd1/External": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:10+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "R-166858": "2026-12-02",
     "R-167934": "2026-12-02",
@@ -19868,7 +19825,7 @@
   "workday/capitalone.wd12/Capital_One": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:20+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "R1000870-1": "2026-12-02",
     "R1001099-1": "2026-12-02",
@@ -20268,7 +20225,7 @@
   "workday/citi.wd5/2": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:20+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "24792329": "2026-12-02",
     "25829568-1": "2026-12-02",
@@ -20444,7 +20401,6 @@
    },
    "last_error": null,
    "pending": {},
-   "refused": 2,
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -20480,7 +20436,7 @@
   "workday/clio.wd3/ClioCareerSite": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:10+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "BF-REQ-2513": "2026-12-02",
     "BF-REQ-3129": "2026-12-02",
@@ -20625,7 +20581,7 @@
   "workday/crowdstrike.wd5/crowdstrikecareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:10+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "R26316": "2026-12-02",
     "R26832": "2026-12-02",
@@ -20793,7 +20749,7 @@
   "workday/fil.wd3/fidelitycanada": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:10+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "J60801": "2026-12-02",
     "J61196": "2026-12-02",
@@ -21252,7 +21208,7 @@
   "workday/intactfc.wd3/intactfc": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:10+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "R151526": "2026-12-02",
     "R152089": "2026-12-02",
@@ -21370,7 +21326,7 @@
   "workday/interac.wd3/Interac": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:10+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "REQ-2030": "2026-12-02",
     "REQ-2163-1": "2026-12-02",
@@ -21685,7 +21641,7 @@
   "workday/lifeworks.wd3/External": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:10+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "R-22385": "2026-12-02",
     "R-22446-1": "2026-12-02",
@@ -21735,7 +21691,7 @@
   "workday/manulife.wd3/MFCJH_Jobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:10+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "JR25081344": "2026-12-02",
     "JR26031798-1": "2026-12-02",
@@ -21961,7 +21917,7 @@
   "workday/mastercard.wd1/CorporateCareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:20+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "R-277801": "2026-12-02",
     "R-281296": "2026-12-02",
@@ -22020,7 +21976,7 @@
   "workday/moneris.wd3/Moneris": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:20+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "JR105614": "2026-12-02",
     "JR105747": "2026-12-02",
@@ -22125,7 +22081,7 @@
   "workday/nasdaq.wd1/Global_External_Site": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:20+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "R0024245": "2026-12-02",
     "R0024282": "2026-12-02",
@@ -23267,7 +23223,7 @@
   "workday/snapchat.wd1/snap": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:10+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "R0047083-1": "2026-12-02",
     "R0047452-1": "2026-12-02",
@@ -23449,7 +23405,7 @@
   "workday/sunlife.wd3/Experienced-Jobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:10+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "JR00106798": "2026-12-02",
     "JR00106806": "2026-12-02",
@@ -23522,7 +23478,7 @@
   "workday/synechron.wd1/SynechronCareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:10+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "JR1045340": "2026-12-02",
     "JR1045642-1": "2026-12-02",
@@ -24071,7 +24027,7 @@
   "workday/tmx.wd3/TMX_Careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:20+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "R-5999": "2026-12-02",
     "R-6055": "2026-12-02",
@@ -24258,7 +24214,7 @@
   "workday/visa.wd5/Visa": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T16:20+00:00",
+   "fetched": "2026-12-05T17:00+00:00",
    "jobs": {
     "REF088945W-1": "2026-12-02",
     "REF089265W": "2026-12-02",
@@ -24380,10 +24336,10 @@
    }
   }
  },
- "heartbeat": "2026-12-04",
+ "heartbeat": "2026-12-05",
  "since_heartbeat": {
-  "alerts": 28,
-  "hot": 7
+  "alerts": 0,
+  "hot": 0
  },
  "version": 1,
  "workday_limited": 0
