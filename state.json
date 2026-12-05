@@ -20467,8 +20467,8 @@
   },
   "workday/clio.wd3/ClioCareerSite": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:40+00:00",
+   "fails": 2,
+   "fetched": "2026-12-05T08:30+00:00",
    "jobs": {
     "BF-REQ-2513": "2026-12-02",
     "BF-REQ-3129": "2026-12-02",
