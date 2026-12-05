@@ -19327,7 +19327,7 @@
   "workday/accenture.wd103/AccentureCareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T07:50+00:00",
+   "fetched": "2026-12-05T09:20+00:00",
    "jobs": {
     "14822208": "2026-12-02",
     "R00301864": "2026-12-02",
@@ -19785,8 +19785,8 @@
   },
   "workday/canadiantirecorporation.wd3/enterprise_external_careers_site": {
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-05T07:50+00:00",
+   "fails": 0,
+   "fetched": "2026-12-05T09:20+00:00",
    "jobs": {
     "JR100656": "2026-12-02",
     "JR132785": "2026-12-02",
@@ -19829,7 +19829,7 @@
     "JR168575": "2026-12-02",
     "JR168743": "2026-12-03"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -19859,7 +19859,7 @@
   "workday/capitalone.wd12/Capital_One": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T07:50+00:00",
+   "fetched": "2026-12-05T09:20+00:00",
    "jobs": {
     "R1000870-1": "2026-12-02",
     "R1001099-1": "2026-12-02",
@@ -20258,8 +20258,8 @@
   },
   "workday/citi.wd5/2": {
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-05T07:50+00:00",
+   "fails": 0,
+   "fetched": "2026-12-05T09:20+00:00",
    "jobs": {
     "24792329": "2026-12-02",
     "25829568-1": "2026-12-02",
@@ -20433,7 +20433,7 @@
     "26999873": "2026-12-02",
     "26999956": "2026-12-02"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -20550,7 +20550,7 @@
   "workday/cppib.wd10/cppinvestments": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T07:50+00:00",
+   "fetched": "2026-12-05T09:20+00:00",
    "jobs": {
     "JR00351": "2026-12-02",
     "JR00352": "2026-12-02",
@@ -20660,7 +20660,7 @@
   "workday/epiqsystems.wd503/epiq_careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-05T07:40+00:00",
+   "fetched": "2026-12-05T09:20+00:00",
    "jobs": {
     "R0035090": "2026-12-02",
     "R0035437": "2026-12-02",
@@ -20703,8 +20703,8 @@
   },
   "workday/equinix.wd1/External": {
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-05T07:50+00:00",
+   "fails": 0,
+   "fetched": "2026-12-05T09:20+00:00",
    "jobs": {
     "JR-161800": "2026-12-02",
     "JR-162082": "2026-12-02",
@@ -20756,7 +20756,7 @@
     "JR-164944": "2026-12-02",
     "JR-165035": "2026-12-02"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -21024,8 +21024,8 @@
   },
   "workday/foresters.wd3/forestersfinancialcareers": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:40+00:00",
+   "fails": 0,
+   "fetched": "2026-12-05T09:20+00:00",
    "jobs": {
     "R-1344": "2026-12-02",
     "R-2261": "2026-12-02",
@@ -21053,7 +21053,7 @@
     "R-2351": "2026-12-02",
     "R-2354": "2026-12-02"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -21170,8 +21170,8 @@
   },
   "workday/ghr.wd1/Lateral-US": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:40+00:00",
+   "fails": 0,
+   "fetched": "2026-12-05T09:20+00:00",
    "jobs": {
     "26034080": "2026-12-02",
     "26039947": "2026-12-02",
@@ -21179,7 +21179,7 @@
     "26042674": "2026-12-02",
     "26044326": "2026-12-02"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -21675,8 +21675,8 @@
   },
   "workday/lifeworks.wd3/External": {
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-05T07:40+00:00",
+   "fails": 0,
+   "fetched": "2026-12-05T09:20+00:00",
    "jobs": {
     "R-22385": "2026-12-02",
     "R-22446-1": "2026-12-02",
@@ -21699,7 +21699,7 @@
     "R-23590": "2026-12-02",
     "R-23616": "2026-12-02"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -21891,8 +21891,8 @@
   },
   "workday/marvell.wd1/MarvellCareers": {
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-05T07:50+00:00",
+   "fails": 0,
+   "fetched": "2026-12-05T09:20+00:00",
    "jobs": {
     "2603755": "2026-12-02",
     "2603862": "2026-12-02",
@@ -21914,7 +21914,7 @@
     "2605474": "2026-12-02",
     "2605519": "2026-12-02"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -22063,8 +22063,8 @@
   },
   "workday/morningstar.wd5/Morningstar": {
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-05T07:50+00:00",
+   "fails": 0,
+   "fetched": "2026-12-05T09:20+00:00",
    "jobs": {
     "AP-22952667-3": "2026-12-02",
     "AP-24664319": "2026-12-02",
@@ -22085,7 +22085,7 @@
     "REQ-059250": "2026-12-02",
     "REQ-059398": "2026-12-02"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -22588,8 +22588,8 @@
   },
   "workday/nvidia.wd5/NVIDIAExternalCareerSite": {
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-05T07:50+00:00",
+   "fails": 0,
+   "fetched": "2026-12-05T09:20+00:00",
    "jobs": {
     "JR2012546": "2026-12-02",
     "JR2012562": "2026-12-02",
@@ -22606,7 +22606,7 @@
     "JR2029214": "2026-12-02",
     "JR2030447": "2026-12-02"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -22683,8 +22683,8 @@
   },
   "workday/otppb.wd3/OntarioTeachers_Careers": {
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-05T07:50+00:00",
+   "fails": 0,
+   "fetched": "2026-12-05T09:20+00:00",
    "jobs": {
     "6988-1": "2026-12-02",
     "6990": "2026-12-02",
@@ -22720,7 +22720,7 @@
     "7373": "2026-12-02",
     "7387-1": "2026-12-04"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -22795,8 +22795,8 @@
   },
   "workday/quantiphi.wd1/Careers_at_Quantiphi": {
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-05T07:50+00:00",
+   "fails": 0,
+   "fetched": "2026-12-05T09:20+00:00",
    "jobs": {
     "JR10845": "2026-12-02",
     "JR10846": "2026-12-02",
@@ -22814,7 +22814,7 @@
     "JR8700": "2026-12-02",
     "JR9685": "2026-12-02"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -23586,8 +23586,8 @@
   },
   "workday/td.wd3/TD_Bank_Careers": {
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-05T07:50+00:00",
+   "fails": 0,
+   "fetched": "2026-12-05T09:20+00:00",
    "jobs": {
     "R_1431479": "2026-12-02",
     "R_1440764": "2026-12-02",
@@ -23855,7 +23855,7 @@
     "R_1526002": "2026-12-04",
     "R_1526077": "2026-12-04"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -24314,8 +24314,8 @@
   },
   "workday/workday.wd5/Workday": {
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-05T07:50+00:00",
+   "fails": 0,
+   "fetched": "2026-12-05T09:20+00:00",
    "jobs": {
     "JR-0102286": "2026-12-02",
     "JR-0103398": "2026-12-02",
@@ -24343,7 +24343,7 @@
     "JR-0111603": "2026-12-02",
     "JR-IC-000069-1": "2026-12-02"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
