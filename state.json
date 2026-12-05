@@ -23294,8 +23294,8 @@
   },
   "workday/soti.wd3/Careers": {
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-05T07:40+00:00",
+   "fails": 3,
+   "fetched": "2026-12-05T08:50+00:00",
    "jobs": {
     "R09240": "2026-12-02",
     "R09537": "2026-12-02",
