@@ -1401,6 +1401,7 @@
     "e59f9b06-f863-446e-9022-61034004b69a": "2026-12-02",
     "e5d29a61-9a84-4987-8a9c-b9d3425e9e3c": "2026-12-02",
     "e69f2050-b4c0-4fbb-9852-2c60d2adbb45": "2026-12-02",
+    "e791e8a0-10dc-4f6e-bcbd-8945c6884ed3": "2026-12-06",
     "e8696182-927b-4a66-a058-be39ab583e7b": "2026-12-02",
     "e8dbf438-3086-42af-810e-4f4459cf7400": "2026-12-02",
     "eaa58e64-f64e-4c80-850f-c0bb9972a90b": "2026-12-02",
@@ -19306,7 +19307,7 @@
   "workday/accenture.wd103/AccentureCareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:10+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "14822208": "2026-12-02",
     "R00301864": "2026-12-02",
@@ -20640,7 +20641,7 @@
   "workday/epiqsystems.wd503/epiq_careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:00+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "R0035090": "2026-12-02",
     "R0035437": "2026-12-02",
@@ -20683,7 +20684,7 @@
   "workday/equinix.wd1/External": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:10+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "JR-161800": "2026-12-02",
     "JR-162082": "2026-12-02",
@@ -20916,7 +20917,7 @@
   "workday/fis.wd5/SearchJobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:10+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "JR0308003": "2026-12-02",
     "JR0308956": "2026-12-02",
@@ -20960,7 +20961,7 @@
   "workday/fiserv.wd5/EXT": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:10+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "R-10404852": "2026-12-02"
    },
@@ -21004,7 +21005,7 @@
   "workday/foresters.wd3/forestersfinancialcareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:00+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "R-1344": "2026-12-02",
     "R-2261": "2026-12-02",
@@ -21150,7 +21151,7 @@
   "workday/ghr.wd1/Lateral-US": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:00+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "26034080": "2026-12-02",
     "26039947": "2026-12-02",
@@ -21339,7 +21340,7 @@
   "workday/interac.wd3/Interac": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:10+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "REQ-2030": "2026-12-02",
     "REQ-2163-1": "2026-12-02",
@@ -21654,7 +21655,7 @@
   "workday/lifeworks.wd3/External": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:00+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "R-22385": "2026-12-02",
     "R-22446-1": "2026-12-02",
@@ -21930,7 +21931,7 @@
   "workday/mastercard.wd1/CorporateCareers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:10+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "R-277801": "2026-12-02",
     "R-281296": "2026-12-02",
@@ -21989,7 +21990,7 @@
   "workday/moneris.wd3/Moneris": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:10+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "JR105614": "2026-12-02",
     "JR105747": "2026-12-02",
@@ -22042,7 +22043,7 @@
   "workday/morningstar.wd5/Morningstar": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:10+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "AP-22952667-3": "2026-12-02",
     "AP-24664319": "2026-12-02",
@@ -22094,7 +22095,7 @@
   "workday/nasdaq.wd1/Global_External_Site": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:10+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "R0024245": "2026-12-02",
     "R0024282": "2026-12-02",
@@ -22568,7 +22569,7 @@
   "workday/nvidia.wd5/NVIDIAExternalCareerSite": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:10+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "JR2012546": "2026-12-02",
     "JR2012562": "2026-12-02",
@@ -22717,7 +22718,7 @@
   "workday/paypal.wd1/jobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:10+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {},
    "last_error": null,
    "pending": {},
@@ -23516,7 +23517,7 @@
   "workday/talentmanagementsolution.wd3/jonassoftwarecanada": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:00+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "R48684-1": "2026-12-02",
     "R49412-2": "2026-12-02",
@@ -23880,7 +23881,7 @@
   "workday/thomsonreuters.wd5/External_Career_Site": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:10+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "JREQ196458-3": "2026-12-02",
     "JREQ198518-1": "2026-12-02",
@@ -24040,7 +24041,7 @@
   "workday/tmx.wd3/TMX_Careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:10+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "R-5999": "2026-12-02",
     "R-6055": "2026-12-02",
@@ -24119,7 +24120,7 @@
   "workday/tsys.wd1/TSYS": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:10+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "R0071963": "2026-12-02",
     "R0072082-1": "2026-12-02",
@@ -24227,7 +24228,7 @@
   "workday/visa.wd5/Visa": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:10+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "REF088945W-1": "2026-12-02",
     "REF089265W": "2026-12-02",
@@ -24264,7 +24265,7 @@
   "workday/volarisgroup.wd3/BiblioCommons": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:00+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "R66447": "2026-12-02",
     "R70510": "2026-12-02",
@@ -24293,7 +24294,7 @@
   "workday/workday.wd5/Workday": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-06T23:10+00:00",
+   "fetched": "2026-12-06T23:40+00:00",
    "jobs": {
     "JR-0102286": "2026-12-02",
     "JR-0103398": "2026-12-02",
