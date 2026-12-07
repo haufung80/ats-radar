@@ -2,7 +2,7 @@
 
 Get a Telegram alert within minutes of a matching job going live, then apply from your phone.
 
-ATS Radar watches the public job boards of **192 companies**: banks, capital-markets firms, insurers, payment
+ATS Radar watches the public job boards of **232 companies**: banks, capital-markets firms, insurers, payment
 networks, fintech, crypto and big tech. It sends you every new engineering role in the **Greater Toronto Area** or
 **open to Canada**, scored against your skills, so the best fits ring and the rest wait quietly.
 
@@ -133,9 +133,11 @@ The check also fails when more than half the boards didn't answer, because then 
 
 ### How many messages to expect
 
-Measured on 2026-12-02 over the previous 30 days of postings: about **25 matching roles a day**. That's roughly
-**6 🔥**, **14 ✅** (silent) and **4 📥** (in the check-in). Workday banks and the 73 Toronto employers added on
-2026-12-02 (found by a sweep of who posts Toronto backend roles) account for most of the increase. The first day after adding companies is noisier because of their 👀 summaries. To change the
+Measured on 2026-12-07 over the previous 60 days of postings, with every description read: about **22 matching roles
+a day**, roughly **6 🔥**, **14 ✅** (silent) and **3 📥** (in the check-in). The companies come from sweeps of who
+actually posts Toronto backend roles (Built In Toronto plus searches of each job system), not from a sector list; ★
+goes to the employers whose recent postings fit best. The first day after adding companies is noisier because of
+their 👀 summaries. To change the
 volume, see [Tuning](#tuning-targetsjson-editable-from-github-mobile).
 
 ---
@@ -302,24 +304,24 @@ Identical postings (same company, title and description, e.g. one requisition po
 
 ## Companies watched
 
-**192 boards:** 79 Greenhouse, 56 Workday, 42 Ashby and 15 Lever. ★ marks a priority company (+2 fit); (W) marks a
+**232 boards:** 94 Greenhouse, 61 Workday, 55 Ashby and 22 Lever. ★ marks a priority company (+2 fit); (W) marks a
 Workday board. `targets.json` is the source of truth; this table is updated with it.
 
 | Sector | Companies |
 |---|---|
-| **Banks** (8) | ★ TD (W), ★ RBC (W), ★ BMO (W), ★ CIBC (W), ★ Capital One (W), Citi (W), EQ Bank, Bank of America (W) |
-| **Capital markets, exchanges and pensions** (16) | ★ Questrade, ★ TMX Group (W), Nasdaq (W), CPP Investments (W), Ontario Teachers' (W), HOOPP (W), OMERS (W), State Street (W), Northern Trust (W), Broadridge (W), Fidelity Canada (W), Synechron (W), Morningstar (W), CI Financial (W), Brookfield (W), SS&C (W) |
+| **Banks** (8) | ★ TD (W), ★ RBC (W), ★ BMO (W), ★ CIBC (W), ★ Capital One (W), ★ Citi (W), EQ Bank, Bank of America (W) |
+| **Capital markets, exchanges and pensions** (18) | ★ Questrade, ★ TMX Group (W), ★ CPP Investments (W), ★ Fidelity Canada (W), Nasdaq (W), Ontario Teachers' (W), HOOPP (W), OMERS (W), State Street (W), Northern Trust (W), Broadridge (W), Synechron (W), Morningstar (W), CI Financial (W), Brookfield (W), SS&C (W), IMCO (W), SimCorp (W) |
 | **Trading firms** (9) | Jane Street, Hudson River Trading, Jump Trading, Optiver, IMC Trading, DRW, Tower Research Capital, Five Rings, Virtu Financial |
-| **Consulting and IT services** (3) | Capco, Accenture (W), Quantiphi (W) |
-| **Insurers** (6) | Manulife (W), Sun Life (W), Intact (W), Aviva (W), Foresters (W), PolicyMe |
-| **Payment networks and processors** (14) | ★ Interac (W), ★ Moneris (W), Mastercard (W), Visa (W), Global Payments (W), FIS (W), Fiserv (W), PayPal (W), ★ Stripe, Adyen, ★ Block, Airwallex, Toast, Plooto |
-| **Fintech** (24) | ★ Affirm, ★ Brex, ★ Mercury, ★ Ramp, ★ Wealthsimple, ★ Float, ★ Neo Financial, ★ KOHO, ★ Wave, ★ Carta, ★ Upgrade, Chime, SoFi, Monzo, Plaid, Lightspeed, Trulioo, Super.com, Hopper, Zafin, Credit Genie, Sardine, Nubank, Venn |
-| **Crypto** (10) | ★ Coinbase, ★ Robinhood, ★ Kraken, ★ BitGo, ★ Ripple, Consensys, Gemini, Fireblocks, Phantom, Shakepay |
-| **Security and identity** (6) | ★ Okta, ★ 1Password, CrowdStrike (W), Censys, Snyk, Tines |
-| **Infrastructure, developer tools and data** (32) | ★ Elastic, Cloudflare, Tailscale, GitLab, Databricks, Snowflake, Sentry, Temporal, Linear, MongoDB, Grafana Labs, Fivetran, PagerDuty, Twilio, Datadog, Figma, Notion, Mozilla, Ashby, Klaviyo, Workday (W), Thomson Reuters (W), NVIDIA (W), Equinix (W), Cockroach Labs, Redpanda, Domino Data Lab, Sanity, Kaseya, SOTI (W), Ciena (W), Marvell (W) |
-| **AI** (8) | Anthropic, OpenAI, Cohere, Scale AI, Harvey, Ideogram, Waabi, AltaML |
-| **Business software** (27) | Braze, Movable Ink, Justworks, Guidepoint, Pigment, Basis, Luxury Presence, Owner.com, Benevity, Procurify, Canals, Thinkific, Top Hat, Coursera, Smile Digital Health, Circle.so, Terminal, Stream, The Trade Desk, Apollo.io, Behavox, CoLab Software, Clio (W), Epiq (W), Jonas Software (W), BiblioCommons (W), Omnicom (W) |
-| **Consumer and other tech** (29) | Instacart, Dropbox, DoorDash, Pinterest, Reddit, Lyft, Spotify, Airbnb, Faire, Samsara, Geotab, Jobber, StackAdapt, PointClickCare, Hootsuite, Gusto, Achievers, Penn Interactive, Life360, Ritual, Clutch, Wattpad, Warner Music Group, Unity (W), Snap (W), Priceline (W), Canadian Tire (W), General Motors (W), TELUS Health (W) |
+| **Consulting and IT services** (8) | ★ Capco, ★ Accenture (W), Quantiphi (W), Konrad Group, BDO Canada (W), Bounteous, Levio, MobSquad |
+| **Insurers** (7) | ★ Manulife (W), Sun Life (W), Intact (W), Aviva (W), Foresters (W), PolicyMe, Gore Mutual Insurance |
+| **Payment networks and processors** (17) | ★ Interac (W), ★ Moneris (W), Mastercard (W), Visa (W), Global Payments (W), FIS (W), Fiserv (W), PayPal (W), Stripe, Adyen, Block, Airwallex, Toast, Plooto, Very Good Security, Lithic, NMI |
+| **Fintech** (29) | ★ Affirm, ★ Wealthsimple, ★ Nubank, Brex, Mercury, Ramp, Float, Neo Financial, KOHO, Wave, Carta, Upgrade, Chime, SoFi, Monzo, Plaid, Lightspeed, Trulioo, Super.com, Hopper, Zafin, Credit Genie, Sardine, Venn, Alpaca, Element Fleet (W), Moreta, Baselane, Emburse |
+| **Crypto** (10) | ★ BitGo, Coinbase, Robinhood, Kraken, Ripple, Consensys, Gemini, Fireblocks, Phantom, Shakepay |
+| **Security and identity** (6) | ★ Okta, 1Password, CrowdStrike (W), Censys, Snyk, Tines |
+| **Infrastructure, developer tools and data** (39) | ★ Elastic, ★ MongoDB, ★ Thomson Reuters (W), Cloudflare, Tailscale, GitLab, Databricks, Snowflake, Sentry, Temporal, Linear, Grafana Labs, Fivetran, PagerDuty, Twilio, Datadog, Figma, Notion, Mozilla, Ashby, Klaviyo, Workday (W), NVIDIA (W), Equinix (W), Cockroach Labs, Redpanda, Domino Data Lab, Sanity, Kaseya, SOTI (W), Ciena (W), Marvell (W), Camunda, CircleCI, Kong, turbopuffer, LanceDB, Azul, Litmus IO |
+| **AI** (12) | Anthropic, OpenAI, Cohere, Scale AI, Harvey, Ideogram, Waabi, AltaML, AeroVect, Netomi, Cresta, Didero |
+| **Business software** (36) | ★ Movable Ink, ★ Benevity, Braze, Justworks, Guidepoint, Pigment, Basis, Luxury Presence, Owner.com, Procurify, Canals, Thinkific, Top Hat, Coursera, Smile Digital Health, Circle.so, Terminal, Stream, The Trade Desk, Apollo.io, Behavox, CoLab Software, Clio (W), Epiq (W), Jonas Software (W), BiblioCommons (W), Omnicom (W), MaintainX, KEV Group, Conga, ClickUp, Agiloft, H2 Analytics, Solink, Staffbase, Gigi |
+| **Consumer and other tech** (33) | ★ General Motors (W), Instacart, Dropbox, DoorDash, Pinterest, Reddit, Lyft, Spotify, Airbnb, Faire, Samsara, Geotab, Jobber, StackAdapt, PointClickCare, Hootsuite, Gusto, Achievers, Penn Interactive, Life360, Ritual, Clutch, Wattpad, Warner Music Group, Unity (W), Snap (W), Priceline (W), Canadian Tire (W), TELUS Health (W), OpenTable, Magna (W), TripArc, IXL Learning |
 
 Some companies are watched even though they rarely hire in Canada today (trading firms, US-only fintechs), so a
 Canadian role is caught the day one appears. Between polls they cost nothing but a request.
@@ -331,15 +333,16 @@ URL with `f_TPR=r7200&sortBy=DD` shows roles from the last 2 hours, newest first
 
 | Company | Careers platform | Status |
 |---|---|---|
-| Scotiabank | SAP SuccessFactors (`jobs.scotiabank.com`) | No reliable feed found yet; one reader would also cover Canada Life |
+| Scotiabank | SAP SuccessFactors (`jobs.scotiabank.com`) | Has a public RSS job feed (20 newest per search; checked 2026-12-07): a reader is feasible, and Scotiabank posts many Toronto Java roles |
 | Canada Life | SAP SuccessFactors (`career5.successfactors.eu`) | As above |
-| Definity | Oracle Cloud HCM (`hdks.fa.ca2.oraclecloud.com`) | Its public JSON feed answers; a reader is feasible |
+| Definity | Oracle Cloud HCM (`hdks.fa.ca2.oraclecloud.com`) | Its public JSON feed answers, but it lists no tech roles today |
 | National Bank | Avature (`emplois.bnc.ca`) | No standard feed |
 | Rippling | Its own recruiting product | No standard feed |
-| Rogers | SAP SuccessFactors (`jobs.rogers.com`) | As Scotiabank |
+| Rogers | SAP SuccessFactors (`jobs.rogers.com`) | Same RSS feed as Scotiabank, but few developer roles |
 | ecobee, FreshBooks, League, DraftKings, Miratech, Index Exchange | Other hiring sites | Not on Greenhouse, Lever, Ashby or Workday (checked 2026-12-02) |
 | Loblaw Digital | Workday (`myview.wd3/Loblaw-Digital_Careers_Carrieres`) | Lists no jobs today; add it when it does |
-| Shopify, Uber, Atlassian, Google, Microsoft, Amazon, Meta | Their own careers sites | No standard feed |
+| Amazon | Its own careers site (`amazon.jobs`) | Public JSON search: about 90 Toronto software roles (checked 2026-12-07); a reader is feasible |
+| Shopify, Uber, Atlassian, Google, Microsoft, Meta | Their own careers sites | No public feed (Microsoft's and Google's answer 403 / 404) |
 
 ### Adding a company
 
