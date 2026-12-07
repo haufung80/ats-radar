@@ -63,7 +63,8 @@ Each alert has three lines:
 - **📍** Where it matched: a GTA city, "Remote · Canada", "Ontario", and so on.
 - **🕒** When it was posted. Workday dates are to the day: "today", "yesterday", "3 d ago".
 - **🧩** Your skills found in the title and description, then the fit score and any penalty, e.g. `fit 11 (-1 ii)`.
-  `(title only)` means the description couldn't be fetched in that run, so only the title was scored.
+  `(title only)` means there was no description to read (it couldn't be fetched in that run, or was empty), so only the
+  title was scored.
 
 Each alert also has rows of buttons:
 - **The job:** **Apply ↗** (the bare application form), **Details** (the full job page) and **🔗 Job link** (copies
@@ -106,6 +107,10 @@ A silent 📡 message arrives each day after `checkin_hour` (12:00 Toronto time)
 | ✅ *X is reachable again* | That board recovered. | Nothing to do. |
 | ⚠️ *Health Check: X returned 0 jobs* | A board that had jobs now lists none. | The company moved to a new careers site. |
 | ⚠️ *Workday has refused requests (HTTP 429) 3 runs in a row* | Workday's Cloudflare blocked every Workday request for three runs. Its boards pause apart from one try per run. | It clears by itself; you get ✅ *Workday answers again*. |
+
+When several boards fail (or recover, or go empty) in the same poll, as in a GitHub or network outage, their warnings
+arrive as **one message** (split only when it gets long), not one per board. The daily check-in's ⚠️ list is split the
+same way, so a day when every board failed still names each of them.
 
 ### After you edit `targets.json`
 

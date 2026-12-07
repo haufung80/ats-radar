@@ -506,7 +506,7 @@ class Job:
     lookup_url: str = ""     # Workday: the job page (JSON) with the full locations, description and date
     partial_location: bool = False  # Workday: the listing showed "2 Locations"; only the first one is known yet
     day_only: bool = False   # the posting date is a day ("Posted Yesterday"), not a time
-    title_only: bool = False  # scored without its description (the run's lookup budget ran out)
+    title_only: bool = False  # scored without a description: its lookup failed, ran out of time, or came back empty
 
 
 class Board(list):
@@ -1267,13 +1267,11 @@ def score_jobs(cfg, jobs, lookups=None):
     """Score each job.  Greenhouse and Workday listings have no descriptions: fetch them, within the run's budget."""
     lookups = lookups or Lookups()
     for job in jobs:
-        if not job.description and job.ats == "greenhouse":
-            if lookups.open():
-                job.description = greenhouse_description(job.slug, job.id)
-            else:
-                job.title_only = True
-        elif not job.description and job.ats == "workday" and not fill_from_workday_page(cfg, job, lookups):
-            job.title_only = refusing() or not lookups.open()
+        if not job.description and job.ats == "greenhouse" and lookups.open():
+            job.description = greenhouse_description(job.slug, job.id)
+        elif not job.description and job.ats == "workday":
+            fill_from_workday_page(cfg, job, lookups)
+        job.title_only = job.ats in ("greenhouse", "workday") and not job.description  # however the lookup failed
         score_job(cfg, job)
 
 
@@ -1698,6 +1696,7 @@ def poll_once(cfg, state, notifier, now):
                         if (b.get("workday_plan") or {}).get("for") == [today, places]}  # re-read daily, or on an edit
     results = fetch_boards(boards_to_fetch(cfg, state, now), cfg, now, plans, polling=True, known=known)
     seeded, new_jobs = [], []  # [(company, board, jobs)] boards seen for the first time; [(job, board)] the rest
+    health = []  # this run's board warnings, sent together: an outage must not mean one message per board
     refused = answered = False  # Workday this run: an HTTP 429 / a board that answered
     for company in cfg.companies:
         key, name = board_key(company), company["name"]
@@ -1721,10 +1720,10 @@ def poll_once(cfg, state, notifier, now):
             board["last_error"] = str(outcome)
             print(f"{key}: {outcome} (failure {board['fails']})")
             if board["fails"] == FAIL_ALERT_AT:
-                notifier.send(failed_text(name, key, outcome))
+                health.append(failed_text(name, key, outcome))
             continue
         if board["fails"] >= FAIL_ALERT_AT:
-            notifier.send(recovered_text(name, key))
+            health.append(recovered_text(name, key))
         board["fails"], board["last_error"] = 0, None
         if board["seeded"] is None:  # first sight of this board: alert on nothing; the digest remembers it
             seeded.append((company, board, outcome))
@@ -1732,7 +1731,7 @@ def poll_once(cfg, state, notifier, now):
         if outcome.listed == 0:
             if board["jobs"] and not board["empty_warned"]:
                 board["empty_warned"] = True
-                notifier.send(empty_text(name, key))
+                health.append(empty_text(name, key))
             continue
         board["empty_warned"] = False
         ids = {job.id for job in outcome}
@@ -1740,6 +1739,8 @@ def poll_once(cfg, state, notifier, now):
         board["jobs"] = {i: d for i, d in board["jobs"].items() if i in ids or d >= prune_before}
         board["pending"] = {i: e for i, e in board["pending"].items() if i in ids}  # closed roles leave the digest
 
+    if health:
+        send_chunks(notifier, chunk_message(health[0], health[1:]))
     track_workday_limit(state, notifier, refused, answered)
     lookups = Lookups(LOOKUP_DEADLINE)
     matched, undecided = map(set, select_matches(cfg, [job for job, _ in new_jobs], lookups))
@@ -1845,14 +1846,14 @@ def send_heartbeat(cfg, state, notifier, now):
             problems.append(f"{company['name']}: Workday refused its last {board['refused']} requests (HTTP 429)")
     total, counts = len(cfg.companies), state["since_heartbeat"]
     summary = f"{total - len(problems)}/{total}" if problems else str(total)
-    text = f"📡 {summary} boards OK · {plural(counts['alerts'], 'alert')} since last check-in ({counts['hot']} 🔥)"
-    text += "".join(f"\n⚠️ {esc(p)}" for p in problems)
+    header = f"📡 {summary} boards OK · {plural(counts['alerts'], 'alert')} since last check-in ({counts['hot']} 🔥)"
+    lines = [f"⚠️ {esc(p)}" for p in problems]  # a bad day can fail every board: these lines are split like the rest
     if state["workday_limited"]:
-        text += f"\n⚠️ Workday has refused requests (HTTP 429) for {plural(state['workday_limited'], 'run')} in a row"
+        lines.append(f"⚠️ Workday has refused requests (HTTP 429) for {plural(state['workday_limited'], 'run')} in a row")
     waiting = pending_entries(cfg, state)
     if waiting:
-        text += f"\n📥 {plural(len(waiting), 'weaker match', 'weaker matches')} since the last check-in, newest first:"
-    if send_chunks(notifier, chunk_message(text, digest_lines(waiting, now)), silent=True):
+        lines.append(f"📥 {plural(len(waiting), 'weaker match', 'weaker matches')} since the last check-in, newest first:")
+    if send_chunks(notifier, chunk_message(header, [*lines, *digest_lines(waiting, now)]), silent=True):
         state["heartbeat"], state["since_heartbeat"] = local_date(now), {"alerts": 0, "hot": 0}
         for company in cfg.companies:
             state["boards"][board_key(company)]["pending"] = {}
