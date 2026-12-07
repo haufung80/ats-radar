@@ -596,6 +596,20 @@ class AlertTests(PollerTestCase):
         self.assertIn("Senior Software Engineer", self.tg.sent[0]["text"])
 
 
+class TitleOnlyTests(PollerTestCase):
+    def test_an_alert_whose_description_could_not_be_fetched_says_title_only(self):
+        self.web.routes[GH_LIST] = {"jobs": []}
+        self.seed()
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend")]}  # no detail route: HTTP 404
+        self.poll()
+        self.assertIn("(title only)", self.texts()[0])
+        self.tg.sent.clear()
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend"), gh_job(2, "Staff Engineer")]}
+        self.web.routes[gh_detail(2)] = {"content": "Java and Kafka"}
+        self.poll()
+        self.assertNotIn("title only", self.texts()[0])  # fetched: scored on the description
+
+
 class DeliveryTests(PollerTestCase):
     def setUp(self):
         super().setUp()
@@ -708,6 +722,54 @@ class HealthTests(PollerTestCase):
         self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
         self.poll()
         self.assertFalse(any("failed" in t or "reachable" in t for t in self.texts()))
+
+    def many_boards(self, count=40):
+        companies = [{"name": f"Company {i}", "ats": "greenhouse", "slug": f"co{i}"} for i in range(count)]
+        self.write_config(companies=companies)
+        return companies
+
+    def test_an_outage_sends_one_message_not_one_per_board(self):
+        urls = {c["name"]: poller.ENDPOINTS["greenhouse"].format(slug=c["slug"]) for c in self.many_boards()}
+        for url in urls.values():
+            self.web.routes[url] = poller.FetchError("HTTP 503", 503)
+        for _ in range(poller.FAIL_ALERT_AT):
+            self.poll()
+        sent = self.texts()
+        self.assertLess(len(sent), 5)  # 40 boards: a message or two, split by length, never forty
+        self.assertTrue(all(len(t) <= poller.TELEGRAM_LIMIT for t in sent))
+        for name in urls:
+            self.assertEqual(sum(f"<b>{name}</b>" in t for t in sent), 1, name)  # each board named exactly once
+        for url in urls.values():
+            self.web.routes[url] = {"jobs": []}
+        self.tg.sent.clear()
+        self.poll()
+        recovered = [t for t in self.texts() if "reachable again" in t]  # (the boards' first-look summary follows)
+        self.assertEqual(len(recovered), 1)
+        self.assertEqual(recovered[0].count("reachable again"), len(urls))
+
+    def test_a_single_failing_board_still_gets_its_own_plain_message(self):
+        error = poller.FetchError("HTTP 404", 404)
+        self.web.routes[GH_LIST] = error
+        for _ in range(poller.FAIL_ALERT_AT):
+            self.poll()
+        self.assertEqual(self.texts(), [poller.failed_text("Acme", "greenhouse/acme", error)])
+
+    def test_a_check_in_on_a_day_every_board_failed_is_split_not_cut_off(self):
+        self.many_boards(192)
+        cfg = poller.load_config(str(self.config_path))
+        state = poller.new_state()
+        state["heartbeat"] = "2026-11-30"
+        for company in cfg.companies:
+            state["boards"][poller.board_key(company)] = {**poller.new_board(), "fails": 4, "last_error": "HTTP 503"}
+        poller.send_heartbeat(cfg, state, poller.Notifier("TOKEN", "CHAT"), NOW)
+        sent = self.tg.sent
+        self.assertGreater(len(sent), 1)
+        self.assertTrue(all(len(p["text"]) <= poller.TELEGRAM_LIMIT and "parse_mode" in p for p in sent))  # none rejected
+        self.assertTrue(sent[0]["text"].startswith("📡 0/192 boards OK"))
+        self.assertTrue(all(p["disable_notification"] for p in sent))
+        for company in cfg.companies:
+            self.assertEqual(sum(f"⚠️ {company['name']}: HTTP 503" in p["text"] for p in sent), 1, company["name"])
+        self.assertEqual(state["heartbeat"], poller.local_date(NOW))
 
     def test_a_slow_host_cannot_outlast_the_fetch_budget(self):
         self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
@@ -1904,6 +1966,12 @@ class WorkdayLookupTests(PollerTestCase):
         self.web.routes[self.page] = fixture("workday_job_detail.json")
         self.poll()
         self.assertIn("📍 Toronto", self.texts()[0])
+
+    def test_an_unreadable_job_page_scores_the_title_and_says_so(self):
+        self.web.routes[WD_LIST] = wd_listing([wd_posting("JR1", "Senior Java Engineer")])  # Toronto: no lookup for its place
+        self.poll()  # the job page route is missing: HTTP 404
+        self.assertEqual(len(self.tg.sent), 1)
+        self.assertIn("(title only)", self.texts()[0])
 
     def test_past_the_lookup_deadline_jobs_wait_or_score_on_the_title(self):
         toronto = wd_posting("JR1", "Senior Java Engineer")
