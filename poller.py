@@ -25,6 +25,7 @@ import argparse
 import gzip
 import html
 import http.client
+import io
 import json
 import os
 import re
@@ -36,6 +37,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 import zlib
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -57,11 +59,12 @@ TELEGRAM_LIMIT = 4096
 DIGEST_MAX = 100           # roles listed in one digest; longer digests are split across messages
 PENDING_MAX = 150          # weaker fits waiting for the check-in, across all boards
 STATE_VERSION = 1
-ATS_NAMES = ("greenhouse", "lever", "ashby", "workday")
+ATS_NAMES = ("greenhouse", "lever", "ashby", "workday", "successfactors")
 LOOKUP_DEADLINE = 120      # seconds per run for follow-up requests (Greenhouse offices/descriptions, Workday job pages)
 WORKDAY_DOMAIN = "myworkdayjobs.com"
 WORKDAY_GAP = 1.5          # seconds between any two Workday requests: every tenant sits behind the same Cloudflare
 WORKDAY_EVERY = timedelta(minutes=25)  # a Workday board is fetched again after this: about every third 10-minute run
+SUCCESSFACTORS_EVERY = timedelta(minutes=55)  # a SuccessFactors feed is the employer's whole job list (Scotiabank: 11 MB): hourly
 WORKDAY_RUN_BUDGET = 75    # seconds of Workday listing per poll; boards not reached go first next run
 WORKDAY_CHECK_BUDGET = 360  # seconds of Workday listing for --check, --dry-run and --audit
 WORKDAY_PAGE = 20          # the most postings Workday returns per request (21 or more is an HTTP 400)
@@ -102,6 +105,7 @@ ENDPOINTS = {
     "greenhouse": GREENHOUSE_API + "/jobs",
     "lever": "https://api.lever.co/v0/postings/{slug}?mode=json",
     "ashby": "https://api.ashbyhq.com/posting-api/job-board/{slug}",
+    "successfactors": "https://{slug}/sitemap.xml",  # slug: the careers host; an RSS feed of every job (/services/ is robots-disallowed)
 }
 GREENHOUSE_APPLY = "https://job-boards.greenhouse.io/embed/job_app?for={slug}&token={id}"
 LINKEDIN_PEOPLE = "https://www.linkedin.com/search/results/people/?network=%5B%22F%22%2C%22S%22%5D"  # 1st and 2nd degree
@@ -171,6 +175,8 @@ NON_TECH_FAMILY = word_regex(NON_TECH_FAMILY_WORDS)
 WORKDAY_SLUG = re.compile(r"(?P<tenant>[\w-]+)\.(?P<wd>wd\d+)/(?P<site>[\w.-]+)")
 WORKDAY_URL = re.compile(  # a careers URL pasted as the slug: https://td.wd3.myworkdayjobs.com/en-US/TD_Bank_Careers/...
     r"(?:https?://)?(?P<tenant>[\w-]+)\.(?P<wd>wd\d+)\.myworkdayjobs\.com/(?:[a-z]{2}-[a-z]{2}/)?(?P<site>[\w.-]+)", re.I)
+SUCCESSFACTORS_HOST = re.compile(r"(?:https?://)?(?P<host>[a-z0-9-]+(?:\.[a-z0-9-]+)+)(?:[/?#].*)?", re.I)
+SUCCESSFACTORS_LOCATION = re.compile(r"\s*\((?:[^()]|\([^()]*\))*,\s*[A-Z]{2,3},\s*[A-Z]{2}(?:,\s*[A-Za-z0-9 ]+)?\)\s*$")
 WORKDAY_MULTI = re.compile(r"\s*(?:\d+|multiple)\s+locations\s*", re.I)  # "2 Locations": the rest is on the job page
 WORKDAY_POSTED = re.compile(r"posted\s+(today|yesterday|(\d+)\+?\s+days?\s+ago)", re.I)
 
@@ -270,17 +276,23 @@ def validate_config(raw):
         label = f'company "{name}"' if has_name else f"companies[{index}]"
         if not has_name:
             problems.append(f"{label} needs a non-empty name")
-        if company.get("ats") not in ATS_NAMES:
+        ats = company.get("ats")
+        if ats not in ATS_NAMES:
             problems.append(f'{label}: ats must be one of {", ".join(ATS_NAMES)}')
         slug = company.get("slug")
-        slug_ok = isinstance(slug, str) and (bool(workday_parts(slug)) if company.get("ats") == "workday"
+        slug_ok = isinstance(slug, str) and (bool(workday_parts(slug)) if ats == "workday"
+                                             else bool(successfactors_host(slug)) if ats == "successfactors"
                                              else bool(re.fullmatch(r"[\w.-]+", slug)))
         if not slug_ok:
-            problems.append(f"{label}: slug must look like td.wd3/TD_Bank_Careers (or be the careers page URL)"
-                            if company.get("ats") == "workday" else f"{label}: slug must be letters, digits, '.', '_' or '-'")
+            if ats == "workday":
+                problems.append(f"{label}: slug must look like td.wd3/TD_Bank_Careers (or be the careers page URL)")
+            elif ats == "successfactors":
+                problems.append(f"{label}: slug must be the careers site's host, like jobs.scotiabank.com")
+            else:
+                problems.append(f"{label}: slug must be letters, digits, '.', '_' or '-'")
         if "priority" in company and not isinstance(company["priority"], bool):
             problems.append(f"{label}: priority must be true or false")
-        if slug_ok and company.get("ats") in ATS_NAMES:
+        if slug_ok and ats in ATS_NAMES:
             key = board_key(company)
             if key in seen:
                 problems.append(f"{label}: duplicate board {key}")
@@ -459,8 +471,18 @@ def workday_parts(slug):
     return f"{tenant}.{wd}.{WORKDAY_DOMAIN}", tenant, match["site"]
 
 
+def successfactors_host(slug):
+    """"jobs.scotiabank.com" from that or a pasted careers URL; None when it is neither."""
+    match = SUCCESSFACTORS_HOST.fullmatch((slug or "").strip())
+    return match["host"].lower() if match else None
+
+
 def board_key(company):
-    """"greenhouse/acme"; a Workday board is "workday/td.wd3/TD_Bank_Careers" however its slug was written."""
+    """"greenhouse/acme"; a Workday board is "workday/td.wd3/TD_Bank_Careers", a SuccessFactors one
+    "successfactors/jobs.scotiabank.com", however the slug was written."""
+    host = successfactors_host(company["slug"]) if company["ats"] == "successfactors" else None
+    if host:
+        return f"successfactors/{host}"
     parts = workday_parts(company["slug"]) if company["ats"] == "workday" else None
     if parts:
         host, _, site = parts
@@ -690,7 +712,38 @@ def apply_workday_page(job, info):
         job.apply_url = job.details_url + "/apply"
 
 
-PARSERS = {"greenhouse": _parse_greenhouse, "lever": _parse_lever, "ashby": _parse_ashby}
+def _parse_successfactors(company, payload):
+    """A SAP SuccessFactors careers site's /sitemap.xml (an RSS feed of every job) -> Jobs.
+
+    Streamed item by item: Scotiabank's is 34 MB.  The feed carries no posting date, so `posted_at` stays None.
+    A feed without a <channel>, or that is not XML at all, is an API change, never "no jobs".
+    """
+    jobs, channel = [], False
+    try:
+        for _, node in ET.iterparse(io.BytesIO(payload)):  # end events: a <channel> that never closes is a ParseError
+            if node.tag == "channel":
+                channel = True
+            if node.tag != "item":
+                continue
+            field = {child.tag.rsplit("}", 1)[-1]: child.text or "" for child in node}  # g:id, g:location, ...
+            node.clear()
+            parts = urllib.parse.urlsplit(clean(field.get("link")))
+            link = urllib.parse.urlunsplit(parts._replace(query="", fragment=""))  # the feed's own tracking parameters
+            tail = re.search(r"/(\d+)/?$", parts.path)
+            job_id = clean(field.get("id")) or (tail[1] if tail else "")
+            title = clean(field.get("title"))
+            jobs.append(_job(company, "successfactors", id=job_id, title=clean(SUCCESSFACTORS_LOCATION.sub("", title)) or title,
+                             location=clean(field.get("location")), apply_url=link, details_url=link,
+                             description=html_to_text(field.get("description"))))
+    except ET.ParseError as e:
+        raise ValueError(f"not an XML feed: {e}") from None
+    if not channel:
+        raise ValueError("the feed has no <channel>")
+    return jobs
+
+
+PARSERS = {"greenhouse": _parse_greenhouse, "lever": _parse_lever, "ashby": _parse_ashby,
+           "successfactors": _parse_successfactors}
 
 
 def parse_jobs(ats, company, payload):
@@ -700,8 +753,8 @@ def parse_jobs(ats, company, payload):
 
 # --------------------------------------------------------------------------- HTTP
 
-def http_json(url, body=None, headers=None):
-    """GET a JSON document, or POST `body` as JSON (gzip when the server offers it).
+def http_bytes(url, body=None, headers=None):
+    """GET a document, or POST `body` as JSON (gzip when the server offers it); the response bytes.
 
     One retry after 2 s on timeouts and 5xx; a 4xx (including 429, "too many requests") is raised at once.
     Extra `headers` never replace our own User-Agent.
@@ -718,13 +771,11 @@ def http_json(url, body=None, headers=None):
                 body = response.read()
                 if response.headers.get("Content-Encoding") == "gzip":
                     body = gzip.decompress(body)
-            return json.loads(body)
+            return body
         except urllib.error.HTTPError as e:
             failure = FetchError(f"HTTP {e.code}", e.code, transient=e.code >= 500 or e.code == 429)
             if e.code < 500:
                 raise failure from None
-        except ValueError as e:
-            raise FetchError(f"bad JSON ({e})") from None
         except (OSError, EOFError, zlib.error, http.client.HTTPException) as e:  # timeouts, resets, bad gzip
             reason = getattr(e, "reason", e)  # a typo'd host will not fix itself; a flaky resolver (EAI_AGAIN) will
             no_such_host = isinstance(reason, socket.gaierror) and reason.errno == socket.EAI_NONAME
@@ -732,6 +783,14 @@ def http_json(url, body=None, headers=None):
         if attempt == 1:
             time.sleep(2)
     raise failure
+
+
+def http_json(url, body=None, headers=None):
+    """GET a JSON document, or POST `body` as JSON (see http_bytes)."""
+    try:
+        return json.loads(http_bytes(url, body, headers))
+    except ValueError as e:
+        raise FetchError(f"bad JSON ({e})") from None
 
 
 _host_lock = threading.Lock()
@@ -755,7 +814,12 @@ def refusing():
 
 
 def get_json(url, body=None, headers=None):
-    """http_json, spaced out per host (all Workday hosts together); safe across threads.
+    """http_json, paced (see paced_get)."""
+    return paced_get(http_json, url, body, headers)
+
+
+def paced_get(fetch, url, body=None, headers=None):
+    """`fetch` (http_json, or http_bytes for an XML feed), spaced out per host (all Workday hosts together); safe across threads.
 
     From GitHub's runners Workday's Cloudflare refuses about one request in five (HTTP 429), at any pace; the same
     request a few seconds later usually works, so Workday requests are retried after WORKDAY_RETRY_WAITS.  Once
@@ -774,7 +838,7 @@ def get_json(url, body=None, headers=None):
         if wait:
             time.sleep(wait)
         try:
-            answer = http_json(url, body, headers)
+            answer = fetch(url, body, headers)
         except FetchError as e:
             if e.status != 429 or attempt == len(waits):
                 if workday and e.status == 429:
@@ -953,7 +1017,9 @@ def fetch_board(company, cfg=None, now=None, plans=None, known=None):
         if company["ats"] == "workday":
             jobs = fetch_workday(company, cfg, now, plans, (known or {}).get(board_key(company)))
         else:
-            payload = get_json(ENDPOINTS[company["ats"]].format(slug=company["slug"]))
+            xml = company["ats"] == "successfactors"  # an RSS feed of the whole job list, not a JSON API
+            url = ENDPOINTS[company["ats"]].format(slug=successfactors_host(company["slug"]) if xml else company["slug"])
+            payload = paced_get(http_bytes, url) if xml else get_json(url)
             jobs = parse_jobs(company["ats"], company, payload)
             jobs = Board(jobs, len(jobs))
     except (KeyError, TypeError, AttributeError, ValueError) as e:
@@ -1503,9 +1569,10 @@ def digest_lines(items, now):
     for item in items:
         where = f" · {esc(item['where'])}" if item.get("where") else ""
         hot = " 🔥" if item.get("tier") == HOT else ""
-        age = short_age(parse_dt(item.get("posted")), now, item.get("day_only", False))
+        posted = parse_dt(item.get("posted"))
+        age = f" · {short_age(posted, now, item.get('day_only', False))}" if posted else ""  # a board without dates: none
         lines.append(f'• <a href="{esc(item["url"], quote=True)}">{esc(item["title"][:100])}</a> · '
-                     f'{esc(item["company"])}{where} · {age}{hot}')
+                     f'{esc(item["company"])}{where}{age}{hot}')
     return lines
 
 
@@ -1638,20 +1705,26 @@ def cap_pending(boards):
 
 # --------------------------------------------------------------------------- poll
 
-def workday_due(board, now):
-    """A Workday board is fetched again WORKDAY_EVERY after its last attempt; one never fetched is due now."""
+def refresh_every(ats):
+    """How long before a board of this kind is fetched again; None: every run.  (Read at call time: tests patch them.)"""
+    return {"workday": WORKDAY_EVERY, "successfactors": SUCCESSFACTORS_EVERY}.get(ats)
+
+
+def board_due(company, board, now):
+    """A slow board is fetched again after refresh_every(its ats) from its last attempt; one never fetched is due now."""
     fetched = parse_dt((board or {}).get("fetched"))
-    return fetched is None or now - fetched >= WORKDAY_EVERY
+    return fetched is None or now - fetched >= refresh_every(company["ats"])
 
 
 def boards_to_fetch(cfg, state, now):
-    """Every board except Workday boards fetched recently; due Workday boards oldest first (one probe if limited)."""
+    """Every board of a kind fetched each run, plus the slow ones (Workday, SuccessFactors) that are due, oldest first."""
     boards = state["boards"]
-    due = sorted((c for c in cfg.companies if c["ats"] == "workday" and workday_due(boards.get(board_key(c)), now)),
+    due = sorted((c for c in cfg.companies if refresh_every(c["ats"]) is not None and board_due(c, boards.get(board_key(c)), now)),
                  key=lambda c: (boards.get(board_key(c)) or {}).get("fetched") or "")
-    if state["workday_limited"]:
-        due = due[:1]  # Workday has been refusing requests: try a single board until it answers again
-    return [c for c in cfg.companies if c["ats"] != "workday"] + due
+    if state["workday_limited"]:  # Workday has been refusing requests: try a single board until it answers again
+        workday = [c for c in due if c["ats"] == "workday"]
+        due = [c for c in due if c["ats"] != "workday"] + workday[:1]
+    return [c for c in cfg.companies if refresh_every(c["ats"]) is None] + due
 
 
 def failed_text(name, key, error):
@@ -1706,8 +1779,9 @@ def poll_once(cfg, state, notifier, now):
         outcome = results[key]
         if key in plans:
             board["workday_plan"] = {"applied": plans[key].applied, "for": [today, places]}
-        if company["ats"] == "workday":
+        if refresh_every(company["ats"]) is not None:
             board["fetched"] = now.isoformat(timespec="minutes")
+        if company["ats"] == "workday":
             if isinstance(outcome, FetchError) and outcome.status == 429:
                 refused = True
                 board["refused"] = board.get("refused", 0) + 1  # shown in the check-in if it keeps happening
@@ -1811,6 +1885,7 @@ def send_seed_digest(cfg, notifier, now, today, seeded, lookups=None):
     tiers = Counter(job.tier for job in recent)
     listed = newest_first(job for job in recent if job.tier != DIGEST)
     names = [company["name"] for company, _, _ in seeded]
+    undated = [company["name"] for company, _, board_jobs in seeded if board_jobs and not any(j.posted_at for j in board_jobs)]
     shown = ", ".join(names[:6]) + (f" and {len(names) - 6} more" if len(names) > 6 else "")
     header = f"👀 Now watching <b>{esc(shown)}</b> — {plural(len(matches), 'matching role')} open."
     lines = []
@@ -1819,8 +1894,11 @@ def send_seed_digest(cfg, notifier, now, today, seeded, lookups=None):
         if tiers[DIGEST]:
             header += f" · 📥 {tiers[DIGEST]} weaker (not listed)"
         lines = job_lines(listed, now, DIGEST_MAX, f": run python3 poller.py --dry-run --days {cfg.digest_days}")
-    else:
+    elif len(undated) < len(names):  # a board with no dates says nothing about "the last N days"
         header += f" None posted in the last {cfg.digest_days} days."
+    if undated:
+        lines.append(f"ℹ️ {esc(', '.join(undated))}: no posting dates are published, so its open roles are counted but not "
+                     "listed by age.")
     lines += [f"⚠️ <b>{esc(c['name'])}</b> ({esc(board_key(c))}): 0 jobs — wrong slug or ATS?"
               for c, _, jobs in seeded if jobs.listed == 0]
     if send_chunks(notifier, chunk_message(header, lines)):

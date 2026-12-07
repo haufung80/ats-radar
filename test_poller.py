@@ -67,6 +67,10 @@ WD2 = {"name": "Moneris", "ats": "workday", "slug": "moneris.wd3/Moneris"}
 WD_BASE = "https://manulife.wd3.myworkdayjobs.com/wday/cxs/manulife/MFCJH_Jobs"
 WD_LIST = WD_BASE + "/jobs"
 WD2_LIST = "https://moneris.wd3.myworkdayjobs.com/wday/cxs/moneris/Moneris/jobs"
+SF = {"name": "Scotiabank", "ats": "successfactors", "slug": "jobs.scotiabank.com", "priority": True}
+SF_FEED = "https://jobs.scotiabank.com/sitemap.xml"
+SF_HEAD = ('<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>'
+           "<title></title><description></description><language>en_US</language><ttl>720</ttl>")
 
 
 def gh_detail(job_id):
@@ -151,9 +155,25 @@ class Web:
         return copy.deepcopy(value)
 
 
+def sf_item(job_id, title, location="Toronto, ON, CA", text="Java, Spring Boot and Kafka for payments.", link=None):
+    """One <item> of a SuccessFactors feed, shaped like the real ones."""
+    link = link or f"https://jobs.scotiabank.com/job/Toronto-{job_id}/{job_id}/"
+    return (f"<item><title>{title} ({location})</title><description><![CDATA[&lt;p&gt;{text}&lt;/p&gt;]]></description>"
+            f'<link>{link}</link><guid isPermaLink="false">{job_id}</guid><g:id>{job_id}</g:id>'
+            f"<g:location>{location}</g:location></item>")
+
+
+def sf_feed(*items):
+    return (SF_HEAD + "".join(items) + "</channel></rss>").encode("utf-8")
+
+
+def fixture_bytes(name):
+    return (ROOT / "fixtures" / name).read_bytes()
+
+
 def fixture(name):
     """A trimmed copy of a real API response, captured 2026-12-01 (see fixtures/)."""
-    return json.loads((ROOT / "fixtures" / name).read_text(encoding="utf-8"))
+    return json.loads(fixture_bytes(name))
 
 
 # How each ATS lays out a board, so the same tests run against all three.
@@ -246,13 +266,13 @@ class PollerTestCase(unittest.TestCase):
         self.dir = Path(tmp.name)
         self.config_path, self.state_path = self.dir / "targets.json", self.dir / "state.json"
         self.web, self.tg = Web(), Telegram()
-        for name, fake in (("http_json", self.web), ("telegram_post", self.tg)):
+        for name, fake in (("http_json", self.web), ("http_bytes", self.web), ("telegram_post", self.tg)):
             patcher = mock.patch.object(poller, name, fake)
             patcher.start()
             self.addCleanup(patcher.stop)
         self.sleep = no_sleep(self)
         poller._refused["count"] = 0
-        every = mock.patch.object(poller, "WORKDAY_EVERY", timedelta(0))  # tests poll Workday boards every run
+        every = mock.patch.multiple(poller, WORKDAY_EVERY=timedelta(0), SUCCESSFACTORS_EVERY=timedelta(0))  # slow boards: every run
         every.start()
         self.addCleanup(every.stop)
         quiet = mock.patch("sys.stdout", io.StringIO())  # the poller logs progress; keep test output readable
@@ -2142,6 +2162,107 @@ class WorkdayCheckTests(PollerTestCase):
         self.assertIn("Manulife [workday/manulife.wd3/MFCJH_Jobs]: Canada [Location_Country]", text)
         self.assertIn("families skipped, with postings: Sales Group (23)", text)  # page 1's counts, within Canada
         self.assertIn("titles there that pass the title gate", text)
+
+
+class SuccessFactorsTests(PollerTestCase):
+    """Scotiabank and Rogers: SAP SuccessFactors careers sites, read from their /sitemap.xml feed of every job."""
+
+    def setUp(self):
+        super().setUp()
+        self.write_config(companies=[SF])
+
+    def test_the_real_sample_parses_into_complete_postings(self):
+        jobs = poller.parse_jobs("successfactors", SF, fixture_bytes("successfactors_sitemap.xml"))
+        self.assertEqual(len(jobs), 6)
+        java = next(j for j in jobs if "Backend Java" in j.title)
+        self.assertEqual(java.title, "Software Engineer, Global Payments Technology (Backend Java Developer)")  # not "(Toronto, ON, CA)"
+        self.assertEqual(java.location, "Toronto, ON, CA")
+        self.assertTrue(java.id.isdigit())
+        self.assertEqual(java.apply_url, java.details_url)  # one page: no separate Details button
+        self.assertTrue(java.apply_url.endswith(f"/{java.id}/"))
+        self.assertNotEqual(java.description, "")
+        self.assertNotIn("<", java.description)
+        for job in jobs:
+            self.assertTrue(job.id and job.title and job.location and poller.is_http_url(job.apply_url), job)
+            self.assertIsNone(job.posted_at)  # the feed carries no posting date
+            self.assertNotIn("base64", job.description)  # inline images are dropped with their tags
+        titles = {j.title for j in jobs}
+        self.assertIn("Site Reliability Engineer (SRE)", titles)  # only the location group is cut
+        self.assertIn("Director, Options Trader, Equity Derivatives", titles)  # ... even with "(UK)" nested in it
+        self.assertIn("Manager, Associate Private Bankers", titles)  # ... and a postal code
+
+    def test_the_feeds_tracking_parameters_are_dropped_and_a_missing_id_comes_from_the_link(self):
+        link = "https://jobs.scotiabank.com/job/Toronto-Dev/777/?feedId=null&amp;utm_source=rss"  # as XML escapes it
+        item = sf_item(777, "Developer", link=link).replace("<g:id>777</g:id>", "")
+        [job] = poller.parse_jobs("successfactors", SF, sf_feed(item))
+        self.assertEqual((job.id, job.apply_url), ("777", "https://jobs.scotiabank.com/job/Toronto-Dev/777/"))
+
+    def test_slugs_are_the_careers_host_or_a_pasted_url(self):
+        def problems(slug):
+            return poller.validate_config({**copy.deepcopy(BASE_CONFIG), "companies": [{**SF, "slug": slug}]})
+        for good in ("jobs.scotiabank.com", "https://jobs.scotiabank.com/search/?q=java", "JOBS.Scotiabank.com"):
+            self.assertEqual(problems(good), [], good)
+            self.assertEqual(poller.board_key({**SF, "slug": good}), "successfactors/jobs.scotiabank.com")
+        for bad in ("", "scotiabank", "jobs scotiabank.com", "https://", 5):
+            self.assertTrue(any("careers site's host" in p for p in problems(bad)), bad)
+
+    def test_a_changed_feed_is_an_error_not_an_empty_board(self):
+        good = fixture_bytes("successfactors_sitemap.xml").decode("utf-8")
+        renamed = lambda old, new: good.replace(f"<{old}>", f"<{new}>").replace(f"</{old}>", f"</{new}>").encode("utf-8")  # noqa: E731
+        changes = {"not XML at all": b"Service unavailable",
+                   "an HTML error page": b"<html><body>Service unavailable</body></html>",
+                   "cut off": good[:3000].encode("utf-8"),
+                   "no channel": renamed("channel", "chan"),
+                   "titles renamed": renamed("title", "headline"),
+                   "links renamed": renamed("link", "url")}
+        for change, payload in changes.items():
+            with self.subTest(change=change):
+                self.web.routes[SF_FEED] = payload
+                with self.assertRaisesRegex(poller.FetchError, "unexpected payload"):
+                    poller.fetch_board(SF)
+
+    def test_a_genuinely_empty_feed_is_not_an_error(self):
+        self.web.routes[SF_FEED] = sf_feed()
+        self.assertEqual(poller.fetch_board(SF), [])
+
+    def test_a_first_look_says_when_a_board_publishes_no_dates(self):
+        self.web.routes[SF_FEED] = sf_feed(sf_item(1, "Senior Java Developer"), sf_item(2, "Mortgage Specialist"))
+        self.poll()
+        [digest] = self.texts()
+        self.assertIn("Now watching <b>Scotiabank</b> — 1 matching role open.", digest)
+        self.assertIn("ℹ️ Scotiabank: no posting dates are published", digest)
+        self.assertNotIn("None posted", digest)  # it cannot say that
+
+    def test_a_new_posting_alerts_without_a_posted_line(self):
+        self.web.routes[SF_FEED] = sf_feed(sf_item(1, "Mortgage Specialist"))
+        self.seed()
+        self.web.routes[SF_FEED] = sf_feed(sf_item(1, "Mortgage Specialist"), sf_item(2, "Senior Java Developer"))
+        self.poll()
+        [alert] = self.tg.sent
+        self.assertTrue(alert["text"].startswith("🔥 <b>Scotiabank</b> · Senior Java Developer"))
+        self.assertNotIn("🕒", alert["text"])
+        self.assertIn("📍 Toronto", alert["text"])
+        self.assertEqual(labels(alert["reply_markup"]["inline_keyboard"])[0], ["Apply ↗", "🔗 Job link"])  # one page: no Details
+        self.assertEqual(self.board("successfactors/jobs.scotiabank.com")["jobs"].keys(), {"1", "2"})
+
+    def test_the_feed_is_fetched_about_hourly_and_a_board_not_due_is_left_alone(self):
+        self.web.routes[SF_FEED] = sf_feed(sf_item(1, "Senior Java Developer"))
+        with mock.patch.object(poller, "SUCCESSFACTORS_EVERY", timedelta(minutes=55)):
+            self.poll()
+            before = self.board("successfactors/jobs.scotiabank.com")
+            self.web.calls.clear()
+            self.poll(NOW + timedelta(minutes=30))
+            self.assertNotIn(SF_FEED, self.web.calls)
+            self.assertEqual(self.board("successfactors/jobs.scotiabank.com"), before)
+            self.poll(NOW + timedelta(minutes=60))
+            self.assertIn(SF_FEED, self.web.calls)
+
+    def test_workday_refusing_requests_does_not_hold_back_a_successfactors_board(self):
+        cfg = poller.build_config({**BASE_CONFIG, "companies": [ACME, WD, WD2, SF]})
+        state = poller.new_state()
+        state["workday_limited"] = 1
+        names = [c["name"] for c in poller.boards_to_fetch(cfg, state, NOW)]
+        self.assertEqual(names, ["Acme", "Scotiabank", "Manulife"])  # one Workday probe, the rest as usual
 
 
 class ReadmeTests(unittest.TestCase):
