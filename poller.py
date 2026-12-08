@@ -66,8 +66,8 @@ WORKDAY_DOMAIN = "myworkdayjobs.com"
 WORKDAY_GAP = 1.5          # seconds between any two Workday requests: every tenant sits behind the same Cloudflare
 WORKDAY_EVERY = timedelta(minutes=25)  # a Workday board is fetched again after this: about every third 10-minute run
 SUCCESSFACTORS_EVERY = timedelta(minutes=55)  # a SuccessFactors feed is the employer's whole job list (Scotiabank: 11 MB): hourly
-WORKDAY_RUN_BUDGET = 75    # seconds of Workday listing per poll; boards not reached go first next run
-WORKDAY_CHECK_BUDGET = 360  # seconds of Workday listing for --check, --dry-run and --audit
+WORKDAY_RUN_BUDGET = 150   # seconds of Workday listing per poll; boards not reached go first next run
+WORKDAY_CHECK_BUDGET = 520  # seconds of Workday listing for --check, --dry-run and --audit (validate.yml times out at 600)
 WORKDAY_PAGE = 20          # the most postings Workday returns per request (21 or more is an HTTP 400)
 WORKDAY_MAX_POSTINGS = 400  # left after the Canada and job-family filters; more means the filters did not apply
 WORKDAY_MAX_PAGES = WORKDAY_MAX_POSTINGS // WORKDAY_PAGE
@@ -2067,7 +2067,8 @@ def run_check(config_path, notifier, now=None, previous=None, corpus_dir=None):
         notifier.send("⚠️ targets.json validation failed:\n" + bullets(e.problems))
         return 1
     plans = {}
-    results = fetch_boards(cfg.companies, cfg, now, plans, retry=True)
+    # newest boards first: if Workday's time budget runs out, the unchecked ones are old boards an earlier check validated
+    results = fetch_boards(cfg.companies[::-1], cfg, now, plans, retry=True)
     # a board that did not answer (timeout, 5xx, 429) or was left out for time says nothing about targets.json
     silent = lambda r: r is None or (isinstance(r, FetchError) and r.transient)
     outcomes = [(company, results.get(board_key(company))) for company in cfg.companies]

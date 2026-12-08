@@ -5,6 +5,7 @@ import http.client
 import importlib.util
 import io
 import json
+import math
 import os
 import re
 import tempfile
@@ -2170,6 +2171,14 @@ class WorkdayCheckTests(PollerTestCase):
         self.assertNotIn(WD_LIST, self.web.calls)
         self.assertIn("Not checked this time (1 board: no answer, refused with HTTP 429, or out of time): Manulife", self.texts()[0])
 
+    def test_the_check_reads_the_newest_boards_first(self):
+        self.write_config(companies=[ACME, WD, WD2])
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
+        self.web.routes[WD_LIST] = wd_listing([wd_posting("JR1", "Senior Engineer")])
+        with mock.patch.object(poller, "fetch_boards", wraps=poller.fetch_boards) as fetch:
+            poller.run_check(str(self.config_path), poller.Notifier("T", "C"), now=NOW)
+        self.assertEqual([c["name"] for c in fetch.call_args.args[0]], [WD2["name"], WD["name"], ACME["name"]])
+
     def test_audit_shows_the_workday_filters_and_what_they_leave_out(self):
         self.write_config(companies=[WD])
         self.web.routes[WD_LIST] = wd_listing([wd_posting("JR1", "Senior Engineer"), wd_posting("JR2", "Sales Lead")])
@@ -2351,6 +2360,31 @@ class ReadmeTests(unittest.TestCase):
             shown = json.dumps(self.screenshots.scene_messages(), ensure_ascii=False)
         for private in HIDDEN:
             self.assertNotIn(private, shown)
+
+
+class WorkdayCapacityTests(unittest.TestCase):
+    """Adding Workday boards must not push their refresh past what the polls can read in their time budget."""
+
+    REQUESTS_PER_BOARD = 4  # measured 2026-12-08: a Workday board takes about 3.8 requests to read (facets, then pages of 20)
+
+    @classmethod
+    def setUpClass(cls):
+        raw = json.loads((ROOT / "targets.json").read_text(encoding="utf-8"))
+        cls.boards = sum(c["ats"] == "workday" for c in raw["companies"])
+        cls.seconds = cls.boards * cls.REQUESTS_PER_BOARD * poller.WORKDAY_GAP
+
+    def test_every_workday_board_is_read_within_45_minutes_of_10_minute_polls(self):
+        polls = math.ceil(self.seconds / poller.WORKDAY_RUN_BUDGET)
+        self.assertLessEqual(polls * 10, 45, f"{self.boards} Workday boards need {polls} polls: raise "
+                             "WORKDAY_RUN_BUDGET (and check the poll still ends well inside its 10-minute timeout)")
+
+    def test_the_check_has_time_for_every_workday_board(self):
+        self.assertLessEqual(self.seconds, poller.WORKDAY_CHECK_BUDGET, "the check can no longer read every Workday board: "
+                             "raise WORKDAY_CHECK_BUDGET (validate.yml times out at 600 s) or split the check")
+
+    def test_a_check_and_a_poll_end_inside_the_workflow_timeouts(self):
+        self.assertLessEqual(poller.WORKDAY_CHECK_BUDGET + 60, 600)  # validate.yml: timeout-minutes: 10
+        self.assertLessEqual(poller.WORKDAY_RUN_BUDGET + poller.LOOKUP_DEADLINE + 60, 600)  # poll.yml: timeout-minutes: 10
 
 
 class RepoGuardTests(unittest.TestCase):
