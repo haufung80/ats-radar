@@ -2,7 +2,7 @@
 
 Get a Telegram alert within minutes of a matching job going live, then apply from your phone.
 
-ATS Radar watches the public job boards of **273 companies**: banks, capital-markets firms, insurers, payment
+ATS Radar watches the public job boards of **281 companies**: banks, capital-markets firms, insurers, payment
 networks, fintech, crypto and big tech. It sends you every new engineering role in the **Greater Toronto Area** or
 **open to Canada**, scored against your skills, so the best fits ring and the rest wait quietly.
 
@@ -38,14 +38,15 @@ cron-job.org ──every 10 min──▶ GitHub Actions (poll.yml) ──▶ pol
    - **Greenhouse, Lever and Ashby:** official public APIs, every run.
    - **Workday:** the JSON feed behind each careers site. Each company is checked about every 30–40 minutes (see
      [Workday boards](#workday-boards)).
-   - **SAP SuccessFactors** (Scotiabank, Rogers): the careers site's `/sitemap.xml`, an RSS feed of every job, about
+   - **SAP SuccessFactors** (Scotiabank, Rogers, NTT DATA): the careers site's `/sitemap.xml`, an RSS feed of every job, about
      every hour (see [SuccessFactors boards](#successfactors-boards)).
    - **Eightfold** (Autodesk, Microsoft, HSBC…): the JSON API behind each careers site, about every 30 minutes (see
      [Eightfold boards](#eightfold-boards)).
    - **Amazon, IBM** (with Confluent and Red Hat), **Atlassian and Google:** the listing behind each one's own
      careers site; Amazon and IBM every run, Google about every 30 minutes, Atlassian's whole list about every hour (see
      [Own careers sites](#own-careers-sites-amazon-ibm-atlassian-google)).
-   - **Intuit, Moody's, Mackenzie Investments, Kinaxis:** the careers site's `/sitemap.xml` lists every job page, and
+   - **Intuit, Moody's, Munich Re, OpenText, eBay, Bell, Mackenzie Investments, Kinaxis, Applied Systems:** the careers site's
+     `/sitemap.xml` lists every job page, and
      a new role's page is read for its details (schema.org JSON-LD), every run (see
      [JSON-LD careers sites](#json-ld-careers-sites)).
 
@@ -315,25 +316,25 @@ Identical postings (same company, title and description, e.g. one requisition po
 
 ## Companies watched
 
-**273 boards:** 97 Greenhouse, 80 Workday, 58 Ashby, 22 Lever, 6 Eightfold, 4 employers' own careers sites, 4
-JSON-LD careers sites and 2 SuccessFactors. ★ marks a priority company (+2 fit); (W) marks a Workday board, (E) an
+**281 boards:** 97 Greenhouse, 81 Workday, 58 Ashby, 22 Lever, 9 JSON-LD careers sites, 7 Eightfold, 4 employers'
+own careers sites and 3 SuccessFactors. ★ marks a priority company (+2 fit); (W) marks a Workday board, (E) an
 Eightfold one, (S) a SuccessFactors one, (O) an employer's own careers site and (J) a JSON-LD careers site. `targets.json` is the source of truth; this table is updated with it.
 
 | Sector | Companies |
 |---|---|
-| **Banks** (11) | ★ TD (W), ★ RBC (W), ★ BMO (W), ★ CIBC (W), ★ Capital One (W), ★ Citi (W), ★ Scotiabank (S), EQ Bank, Bank of America (W), Wells Fargo (W), HSBC (E) |
+| **Banks** (11) | ★ TD (W), ★ RBC (W), ★ BMO (W), ★ CIBC (W), ★ Capital One (W), ★ Citi (W), ★ Scotiabank (S), ★ HSBC (E), EQ Bank, Bank of America (W), Wells Fargo (W) |
 | **Capital markets, exchanges and pensions** (25) | ★ Questrade, ★ TMX Group (W), ★ CPP Investments (W), ★ Fidelity Canada (W), ★ Nasdaq, Ontario Teachers' (W), HOOPP (W), OMERS (W), State Street (W), Northern Trust (W), Broadridge (W), Synechron (W), Morningstar (W), CI Financial (W), Brookfield (W), SS&C (W), IMCO (W), SimCorp (W), S&P Global (W), Vanguard (W), LSEG (W), Invesco (W), Morgan Stanley (E), Moody's (J), Mackenzie Investments (J) |
 | **Trading firms** (9) | Jane Street, Hudson River Trading, Jump Trading, Optiver, IMC Trading, DRW, Tower Research Capital, Five Rings, Virtu Financial |
-| **Consulting and IT services** (11) | ★ Capco, ★ Accenture (W), Quantiphi (W), Konrad Group, BDO Canada (W), Bounteous, Levio, MobSquad, PwC (W), Nexaminds, Datatonic |
-| **Insurers** (9) | ★ Manulife (W), Sun Life (W), Intact (W), Aviva (W), Foresters (W), PolicyMe, Gore Mutual Insurance, Chubb (W), Allstate (W) |
+| **Consulting and IT services** (12) | ★ Capco, ★ Accenture (W), Quantiphi (W), Konrad Group, BDO Canada (W), Bounteous, Levio, MobSquad, PwC (W), Nexaminds, Datatonic, NTT DATA (S) |
+| **Insurers** (10) | ★ Manulife (W), Sun Life (W), Intact (W), Aviva (W), Foresters (W), PolicyMe, Gore Mutual Insurance, Chubb (W), Allstate (W), Munich Re (J) |
 | **Payment networks and processors** (18) | ★ Interac (W), ★ Moneris (W), Mastercard (W), Visa (W), Global Payments (W), FIS (W), Fiserv (W), PayPal (W), Stripe, Adyen, Block, Airwallex, Toast, Plooto, Very Good Security, Lithic, NMI, Corpay (W) |
 | **Fintech** (33) | ★ Affirm, ★ Wealthsimple, ★ Nubank, Brex, Mercury, Ramp, Float, Neo Financial, KOHO, Wave, Carta, Upgrade, Chime, SoFi, Monzo, Plaid, Lightspeed, Trulioo, Super.com, Hopper, Zafin, Credit Genie, Sardine, Venn, Alpaca, Element Fleet (W), Moreta, Baselane, Emburse, TransUnion (W), Equifax (W), Finastra (W), Intuit (J) |
 | **Crypto** (10) | ★ BitGo, Coinbase, Robinhood, Kraken, Ripple, Consensys, Gemini, Fireblocks, Phantom, Shakepay |
 | **Security and identity** (6) | ★ Okta, 1Password, CrowdStrike (W), Censys, Snyk, Tines |
-| **Infrastructure, developer tools and data** (45) | ★ Elastic, ★ MongoDB, ★ Thomson Reuters (W), Cloudflare, Tailscale, GitLab, Databricks, Snowflake, Sentry, Temporal, Linear, Grafana Labs, Fivetran, PagerDuty, Twilio, Datadog, Figma, Notion, Mozilla, Ashby, Klaviyo, Workday (W), NVIDIA (W), Equinix (W), Cockroach Labs, Redpanda, Domino Data Lab, Sanity, Kaseya, SOTI (W), Ciena (W), Marvell (W), Camunda, CircleCI, Kong, turbopuffer, LanceDB, Azul, Litmus IO, HPE (W), Cisco (W), Microsoft (E), Qualcomm (E), Ericsson (E), IBM (O) |
+| **Infrastructure, developer tools and data** (46) | ★ Elastic, ★ MongoDB, ★ Thomson Reuters (W), Cloudflare, Tailscale, GitLab, Databricks, Snowflake, Sentry, Temporal, Linear, Grafana Labs, Fivetran, PagerDuty, Twilio, Datadog, Figma, Notion, Mozilla, Ashby, Klaviyo, Workday (W), NVIDIA (W), Equinix (W), Cockroach Labs, Redpanda, Domino Data Lab, Sanity, Kaseya, SOTI (W), Ciena (W), Marvell (W), Camunda, CircleCI, Kong, turbopuffer, LanceDB, Azul, Litmus IO, HPE (W), Cisco (W), Microsoft (E), Qualcomm (E), Ericsson (E), IBM (O), Intel (W) |
 | **AI** (13) | Anthropic, OpenAI, Cohere, Scale AI, Harvey, Ideogram, Waabi, AltaML, AeroVect, Netomi, Cresta, Didero, Firecrawl |
-| **Business software** (46) | ★ Movable Ink, ★ Benevity, ★ Autodesk (E), Braze, Justworks, Guidepoint, Pigment, Basis, Luxury Presence, Owner.com, Procurify, Canals, Thinkific, Top Hat, Coursera, Smile Digital Health, Circle.so, Terminal, Stream, The Trade Desk, Apollo.io, Behavox, CoLab Software, Clio (W), Epiq (W), Jonas Software (W), BiblioCommons (W), Omnicom (W), MaintainX, KEV Group, Conga, ClickUp, Agiloft, H2 Analytics, Solink, Staffbase, Gigi, Guidewire (W), Wolters Kluwer (W), Perseus (W), Loopio, Viral Nation, Salesforce (W), LexisNexis (W), Atlassian (O), Kinaxis (J) |
-| **Consumer and other tech** (37) | ★ General Motors (W), ★ Amazon (O), Instacart, Dropbox, DoorDash, Pinterest, Reddit, Lyft, Spotify, Airbnb, Faire, Samsara, Geotab, Jobber, StackAdapt, PointClickCare, Hootsuite, Gusto, Achievers, Penn Interactive, Life360, Ritual, Clutch, Wattpad, Warner Music Group, Unity (W), Snap (W), Priceline (W), Canadian Tire (W), TELUS Health (W), OpenTable, Magna (W), TripArc, IXL Learning, Rogers (S), Clario (W), Google (O) |
+| **Business software** (49) | ★ Movable Ink, ★ Benevity, ★ Autodesk (E), ★ OpenText (J), Braze, Justworks, Guidepoint, Pigment, Basis, Luxury Presence, Owner.com, Procurify, Canals, Thinkific, Top Hat, Coursera, Smile Digital Health, Circle.so, Terminal, Stream, The Trade Desk, Apollo.io, Behavox, CoLab Software, Clio (W), Epiq (W), Jonas Software (W), BiblioCommons (W), Omnicom (W), MaintainX, KEV Group, Conga, ClickUp, Agiloft, H2 Analytics, Solink, Staffbase, Gigi, Guidewire (W), Wolters Kluwer (W), Perseus (W), Loopio, Viral Nation, Salesforce (W), LexisNexis (W), Atlassian (O), Kinaxis (J), Applied Systems (J), Fortive (E) |
+| **Consumer and other tech** (39) | ★ General Motors (W), ★ Amazon (O), Instacart, Dropbox, DoorDash, Pinterest, Reddit, Lyft, Spotify, Airbnb, Faire, Samsara, Geotab, Jobber, StackAdapt, PointClickCare, Hootsuite, Gusto, Achievers, Penn Interactive, Life360, Ritual, Clutch, Wattpad, Warner Music Group, Unity (W), Snap (W), Priceline (W), Canadian Tire (W), TELUS Health (W), OpenTable, Magna (W), TripArc, IXL Learning, Rogers (S), Clario (W), Google (O), eBay (J), Bell (J) |
 
 Some companies are watched even though they rarely hire in Canada today (trading firms, US-only fintechs), so a
 Canadian role is caught the day one appears. Between polls they cost nothing but a request.
@@ -355,15 +356,23 @@ URL with `f_TPR=r7200&sortBy=DD` shows roles from the last 2 hours, newest first
 | City of Toronto, TELUS, Canada Post | SAP SuccessFactors | No GTA tech roles in their feeds (checked 2026-12-08) |
 | Deutsche Bank | Workday (`db.wd3/DBWebsite`) | Lists no Canadian postings: Canada isn't among its 33 countries (checked 2026-12-08) |
 | Pet Valu | Workday (`petvalu.wd3/External_Career_Site_Pet_Valu_Canada`) | Readable, but 427 of its 434 postings are store jobs, over the 400 limit; its Markham office lists 14 |
-| Uber | Its own careers site (`jobs.uber.com`) | Behind a Cloudflare challenge, even its `robots.txt`; its old JSON API is gone (checked 2026-12-08) |
 | Intelerad, Valtech | SmartRecruiters | Its `robots.txt` allows only LinkedIn's crawler (checked 2026-12-08) |
-| Bell | Phenom (`jobs.bell.ca`) | Its sitemap lists only category pages, and `robots.txt` disallows the job widgets (checked 2026-12-08) |
+| American Express | Oracle Cloud HCM (`careers.americanexpress.com`) | Its public JSON feed answers, but lists 5 Canadian roles and none in tech (checked 2026-12-08) |
+| Ticketmaster (Live Nation) | Workday (`livenation.wd503/LNExternalSite`, `TMExternalSite`) | Readable, but no Canadian tech roles are open today; add it when there are (checked 2026-12-08) |
+| Experian | SmartRecruiters (`jobs.experian.com`) | Its `robots.txt` allows only LinkedIn's crawler (checked 2026-12-08) |
+| Tyler Technologies, ZS, Fundserv, goeasy, Nuvei | Their own sites, TalentNest, Workable | No feed ATS Radar reads (Fundserv takes applications by email; checked 2026-12-08) |
+| Eaton, CoStar | Eightfold | Readable, but their Canadian roles are mechanical, electrical or IT support (checked 2026-12-08) |
 | JPMorgan Chase | Oracle Cloud HCM (`jpmc.fa.oraclecloud.com`) | Its public JSON feed answers, but lists 15 Canadian roles and none in tech (checked 2026-12-08) |
-| Infosys, Wipro, Prudential, Aon | Eightfold | The default Eightfold address refuses ("PCSX is not enabled") and no careers host of their own answers yet (checked 2026-12-08) |
+| Infosys, Wipro, Prudential, Aon, Genpact, Activision | Eightfold | The default Eightfold address refuses ("PCSX is not enabled") and no careers host of their own answers yet (checked 2026-12-08) |
 | Dayforce, Ross Video | Dayforce (`jobs.dayforcehcm.com`) | No public listing API found (HTTP 403, checked 2026-12-08) |
 | Loblaw Digital | Workday (`myview.wd3/Loblaw-Digital_Careers_Carrieres`) | Lists no jobs today; add it when it does |
 | Apple | Its own careers site | Its Toronto roles are retail and marketing (checked 2026-12-08) |
-| Shopify, Meta | Their own careers sites | No public feed found yet (Meta's needs page tokens) |
+| Shopify | Its own careers site (`www.shopify.com/careers`) | Readable: `/careers/sitemap.xml` names each job, and each page carries schema.org microdata (about 45 "Remote – Americas" engineering roles open). Needs a reader of its own (checked 2026-12-08) |
+| AMD, Huawei Canada | AMD's careers API (`careers.amd.com/api/jobs`), Recruitee (`huaweicanada.recruitee.com/api/offers`) | Readable public JSON (AMD: 53 Markham roles by title, mostly silicon; Huawei: 21 in Markham). Each needs a reader of its own (checked 2026-12-08) |
+| Meta | Its own careers site (`www.metacareers.com`) | Its sitemap lists 1,450 job pages with JSON-LD, but the links name no title or place, so every new page (600 KB) would have to be read for a handful of Canadian roles (none in a sample of 40; checked 2026-12-08) |
+| Uber | Its own careers site (`www.uber.com/careers`) | Its pages answer HTTP 406 to anything but a browser, its job API is disallowed by `robots.txt`, and `jobs.uber.com` is behind a Cloudflare challenge (checked 2026-12-08) |
+| Netflix, ServiceNow | Eightfold, SmartRecruiters | Netflix's `robots.txt` disallows everything; ServiceNow's site answers HTTP 403 (checked 2026-12-08) |
+| Oracle, Adobe, Expedia, TikTok, Samsung AI Centre | Oracle Cloud HCM, Phenom, Workday, own site, Greenhouse | Readable, but no Toronto tech roles open today (checked 2026-12-08) |
 
 ### Adding a company
 
@@ -378,7 +387,7 @@ URL with `f_TPR=r7200&sortBy=DD` shows roles from the last 2 hours, newest first
 | SAP SuccessFactors | a careers site like `jobs.scotiabank.com` whose `/sitemap.xml` is a job feed and whose `robots.txt` allows it | the host (`jobs.scotiabank.com`); a pasted careers URL works too |
    | Eightfold | `https://<host>/careers?…` (the page says "Powered by Eightfold"), e.g. `jobs.autodesk.com` or `hsbc.eightfold.ai/careers?domain=hsbc.com` | the host (`jobs.autodesk.com`); on an `*.eightfold.ai` host add the `domain=` value: `hsbc.eightfold.ai/hsbc.com`. A pasted careers URL works too |
 
-   | JSON-LD (Radancy, iCIMS) | `jobs.<company>.com/job/<city>/<title>/<n>/<id>` (Radancy, "TalentBrew") or `careers-<company>.icims.com/jobs/<id>/<title>/job` | the host (`jobs.intuit.com`); check first that its `/sitemap.xml` lists job pages and its `robots.txt` allows them |
+   | JSON-LD (Radancy, iCIMS, Phenom) | `jobs.<company>.com/job/<city>/<title>/<n>/<id>` (Radancy, "TalentBrew"), `careers-<company>.icims.com/jobs/<id>/<title>/job` or `careers.<company>.com/us/en/job/<id>/<title>` (Phenom) | the host (`jobs.intuit.com`); check first that its `/sitemap.xml` lists job pages and its `robots.txt` allows them |
 
    Amazon, IBM, Atlassian and Google have readers of their own (`"ats": "amazon"`, `"ibm"`, `"atlassian"`,
    `"google"`, with the slugs `amazon.jobs`, `ibm.com`, `atlassian.com` and `google.com`); they are already watched.
@@ -392,10 +401,10 @@ URL with `f_TPR=r7200&sortBy=DD` shows roles from the last 2 hours, newest first
 
 ## SuccessFactors boards
 
-Scotiabank and Rogers use SAP SuccessFactors careers sites. Their `/services/` job feed is closed to robots (`robots.txt`),
+Scotiabank, Rogers and NTT DATA use SAP SuccessFactors careers sites. Their `/services/` job feed is closed to robots (`robots.txt`),
 but `/sitemap.xml` is allowed, and it is an RSS feed of every open job with its full description.
 - **About every hour.** The feed is the employer's whole job list (Scotiabank: 1,300+ jobs, 11 MB compressed, with no way
-  to ask only for what changed), so it is downloaded once an hour: about 260 MB a day.
+  to ask only for what changed), so it is downloaded once an hour: about 310 MB a day for the three (NTT DATA's lists 1,200 jobs worldwide in 1.8 MB).
 - **No posting dates.** The feed doesn't carry them, so alerts from these boards have no 🕒 line, and the first-look 👀
   summary says so and lists all the board's matching roles, since none can be called old.
 - **Guards.** A feed that suddenly lists less than half of what it did is treated as a failed fetch (so no job looks
@@ -408,7 +417,7 @@ but `/sitemap.xml` is allowed, and it is an RSS feed of every open job with its 
 
 ## Eightfold boards
 
-Autodesk, Microsoft, HSBC, Qualcomm, Ericsson and Morgan Stanley run their careers sites on Eightfold. ATS Radar reads
+Autodesk, Microsoft, HSBC, Qualcomm, Ericsson, Morgan Stanley and Fortive (Intelex) run their careers sites on Eightfold. ATS Radar reads
 the JSON API those pages use themselves (`/api/pcsx/search`, or `/api/apply/v2/jobs` on sites without it), which
 their `robots.txt` allows. Requests carry the careers page's own `Origin` and `Referer`, and our own `User-Agent`.
 
@@ -462,23 +471,23 @@ These four post on their own careers sites, each backed by one public listing th
 
 ## JSON-LD careers sites
 
-Intuit and Moody's run Radancy ("TalentBrew") careers sites; Mackenzie Investments and Kinaxis run iCIMS. Neither has
-a public job API, but each site's `/sitemap.xml` (allowed by `robots.txt`) links every open job's page, and each job
+Intuit, Moody's and Munich Re run Radancy ("TalentBrew") careers sites; Mackenzie Investments, Kinaxis and Applied
+Systems run iCIMS; OpenText, eBay and Bell run Phenom. None has a public job API, but each site's `/sitemap.xml` (allowed by `robots.txt`) links every open job's page, and each job
 page describes the job in schema.org JSON-LD (`JobPosting`: title, places, posting date and description), the data
 search engines read.
 
 - **Every run, one request:** the sitemap (Intuit lists 600+ jobs worldwide in 25 KB).
 - **Pages only for new, likely roles.** A Radancy link names the city (`/job/toronto/…`), so a job page is read only
-  for a new role whose title and city pass the rules. An iCIMS link names no place, so a new role whose title passes
-  is read for its place (with `?in_iframe=1`, the page without its frame); meanwhile the sitemap's last-changed day
-  dates it. A page that can't be read is tried
-  again next run, and the role isn't recorded as seen until then.
+  for a new role whose title and city pass the rules. iCIMS and Phenom links name no place, so a new role whose title
+  passes is read for its place (iCIMS with `?in_iframe=1`, the page without its frame); meanwhile the sitemap's
+  last-changed day dates it. A page that can't be read, or has no `JobPosting` (Phenom keeps some closed jobs in its
+  sitemap), is tried again next run, and the role isn't recorded as seen until then.
 - **Until its page is read** a role's title comes from its link ("Senior Staff Software Developer"), and the alert
   uses the page's real title.
 - **Guards:** a sitemap that isn't one (an error page, an RSS feed) is a failed fetch, and links that leave the
   careers site are ignored.
-- **Add another** Radancy or iCIMS employer with its careers host as the slug (`jobs.intuit.com`), after checking
-  that its sitemap lists job pages.
+- **Add another** Radancy, iCIMS or Phenom employer with its careers host as the slug (`jobs.intuit.com`), after
+  checking that its `/sitemap.xml` lists job pages (Phenom's: `/<country>/<language>/job/<id>/<title>`).
 
 ---
 

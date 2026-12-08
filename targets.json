@@ -276,6 +276,7 @@
     {"name": "HPE", "ats": "workday", "slug": "hpe.wd5/ACJobSite"},
     {"name": "Finastra", "ats": "workday", "slug": "finastra.wd3/FINC"},
     {"name": "Cisco", "ats": "workday", "slug": "cisco.wd5/Cisco_Careers"},
+    {"name": "Intel", "ats": "workday", "slug": "intel.wd1/External"},
     {"name": "LSEG", "ats": "workday", "slug": "lseg.wd3/Careers"},
     {"name": "Wells Fargo", "ats": "workday", "slug": "wf.wd1/WellsFargoJobs"},
     {"name": "Invesco", "ats": "workday", "slug": "invesco.wd1/IVZ"},
@@ -285,12 +286,14 @@
     {"name": "Corpay", "ats": "workday", "slug": "corpay.wd103/Ext_001"},
     {"name": "Scotiabank", "ats": "successfactors", "slug": "jobs.scotiabank.com", "priority": true},
     {"name": "Rogers", "ats": "successfactors", "slug": "jobs.rogers.com"},
+    {"name": "NTT DATA", "ats": "successfactors", "slug": "careers-inc.nttdata.com"},
     {"name": "Autodesk", "ats": "eightfold", "slug": "jobs.autodesk.com", "priority": true},
     {"name": "Microsoft", "ats": "eightfold", "slug": "apply.careers.microsoft.com"},
-    {"name": "HSBC", "ats": "eightfold", "slug": "hsbc.eightfold.ai/hsbc.com"},
+    {"name": "HSBC", "ats": "eightfold", "slug": "hsbc.eightfold.ai/hsbc.com", "priority": true},
     {"name": "Qualcomm", "ats": "eightfold", "slug": "careers.qualcomm.com"},
     {"name": "Ericsson", "ats": "eightfold", "slug": "jobs.ericsson.com"},
     {"name": "Morgan Stanley", "ats": "eightfold", "slug": "morganstanley.eightfold.ai/morganstanley.com"},
+    {"name": "Fortive", "ats": "eightfold", "slug": "fortive.eightfold.ai/fortive.com"},
     {"name": "Amazon", "ats": "amazon", "slug": "amazon.jobs", "priority": true},
     {"name": "IBM", "ats": "ibm", "slug": "ibm.com"},
     {"name": "Atlassian", "ats": "atlassian", "slug": "atlassian.com"},
@@ -298,6 +301,11 @@
     {"name": "Intuit", "ats": "jsonld", "slug": "jobs.intuit.com"},
     {"name": "Moody's", "ats": "jsonld", "slug": "careers.moodys.com"},
     {"name": "Mackenzie Investments", "ats": "jsonld", "slug": "careersen-mackenzieinvestments.icims.com"},
-    {"name": "Kinaxis", "ats": "jsonld", "slug": "careers-kinaxis.icims.com"}
+    {"name": "Kinaxis", "ats": "jsonld", "slug": "careers-kinaxis.icims.com"},
+    {"name": "Applied Systems", "ats": "jsonld", "slug": "careers-appliedsystems.icims.com"},
+    {"name": "Munich Re", "ats": "jsonld", "slug": "careers.munichre.com"},
+    {"name": "OpenText", "ats": "jsonld", "slug": "careers.opentext.com", "priority": true},
+    {"name": "eBay", "ats": "jsonld", "slug": "jobs.ebayinc.com"},
+    {"name": "Bell", "ats": "jsonld", "slug": "jobs.bell.ca"}
   ]
 }

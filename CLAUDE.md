@@ -2,8 +2,8 @@
 
 Polls public Greenhouse / Lever / Ashby job boards about every 10 minutes, and Workday careers sites (banks, insurers,
 payment networks) about every 30, Eightfold careers sites (Autodesk, Microsoft, HSBC...) about every 30, and SAP
-SuccessFactors job feeds (Scotiabank, Rogers) about every 60, plus the JSON listings of Amazon and IBM
-(every run), Google page 1 (every 25 min) and Atlassian (hourly), and the sitemaps of JSON-LD careers sites (Intuit, Moody's, Mackenzie, Kinaxis)
+SuccessFactors job feeds (Scotiabank, Rogers, NTT DATA) about every 60, plus the JSON listings of Amazon and IBM
+(every run), Google page 1 (every 25 min) and Atlassian (hourly), and the sitemaps of JSON-LD careers sites (Intuit, Moody's, Munich Re, OpenText, Mackenzie, Kinaxis...)
 every run (cron-job.org triggers a GitHub Actions
 `workflow_dispatch`), and sends new matching
 roles to Telegram. **Apply** opens the ATS form in Safari for autofill.
@@ -36,8 +36,9 @@ The repo is public: no personal data in any file or commit (commit as the GitHub
   (`www.atlassian.com/endpoint/careers/listings`, hourly: the whole world's list) are each read from that one listing;
   IBM's job pages are bot-challenged, so never fetch them (its roles are title-only). Google: only page 1 of
   `/about/careers/applications/jobs/results` (robots.txt disallows `?page=`), so its board is `NEWEST_ONLY`.
-  JSON-LD sites (Radancy, iCIMS): the careers host's `/sitemap.xml`, then a job page (its JobPosting JSON-LD) only for
-  a new role passing the title rule (and, for Radancy, the city in its link); never `/search-jobs/` (robots).
+  JSON-LD sites (Radancy, iCIMS, Phenom): the careers host's `/sitemap.xml`, then a job page (its JobPosting JSON-LD)
+  only for a new role passing the title rule (and, for Radancy, the city in its link); never Radancy's `/search-jobs/`
+  or Phenom's `/apply` (robots).
   Mind the free tier: the repo stays public (free Actions minutes); keep a poll well inside its job timeout.
 - **`state.json` is bot-owned.** A 🔥/✅ job is recorded as seen only after Telegram accepts its alert. A 📥 job is
   recorded at once and held in `pending` (newest 150, closed roles dropped) until a check-in delivers it. Never
