@@ -1,7 +1,7 @@
 {
  "boards": {
   "amazon/amazon.jobs": {
-   "count": 348,
+   "count": 346,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -1208,18 +1208,7 @@
     "fe44e5a8-1b61-4330-a02d-7f7b66f5ade2": "2026-12-02"
    },
    "last_error": null,
-   "pending": {
-    "f2ba7c39-e5cb-47aa-8b80-74c0426725b7": {
-     "company": "Ashby",
-     "posted": "2026-11-13T18:06:44.412000+00:00",
-     "queued": "2026-12-07",
-     "score": -3,
-     "tier": "digest",
-     "title": "Support Engineering Manager - NAMER",
-     "url": "https://jobs.ashbyhq.com/Ashby/f2ba7c39-e5cb-47aa-8b80-74c0426725b7/application",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02"
   },
   "ashby/benevity": {
@@ -4638,7 +4627,7 @@
    "seeded": "2026-12-02"
   },
   "ashby/ramp": {
-   "count": 182,
+   "count": 183,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -5020,7 +5009,7 @@
    "seeded": "2026-12-01"
   },
   "ashby/snowflake": {
-   "count": 396,
+   "count": 397,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -5179,6 +5168,7 @@
     "5a4332ce-2131-4d7b-b251-956d382fd3da": "2026-12-01",
     "5a4a6ea7-fcfb-4639-83ce-90266cad1548": "2026-12-01",
     "5aabf6e6-22e2-43c3-89f7-b3202e2d655b": "2026-12-01",
+    "5b9e3174-088d-4531-b018-09e5e521247d": "2026-12-08",
     "5db01aa4-92eb-4796-bd7e-446ea98402f2": "2026-12-01",
     "5e966818-e855-41b6-9933-b652faf4edec": "2026-12-01",
     "5f731aa9-26a6-4760-8941-9f4aff96864d": "2026-12-01",
@@ -6281,7 +6271,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T16:30+00:00",
+   "fetched": "2026-12-08T17:00+00:00",
    "jobs": {
     "103933499454431942": "2026-12-08",
     "104703432471782086": "2026-12-08",
@@ -8157,6 +8147,7 @@
     "5440325008": "2026-12-01",
     "5440719008": "2026-12-01",
     "5441177008": "2026-12-01",
+    "5441621008": "2026-12-08",
     "5442203008": "2026-12-01",
     "5442239008": "2026-12-01",
     "5442269008": "2026-12-01",
@@ -11261,7 +11252,7 @@
    "seeded": "2026-12-07"
   },
   "greenhouse/databricks": {
-   "count": 826,
+   "count": 825,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -12188,7 +12179,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/datadog": {
-   "count": 393,
+   "count": 394,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -12603,6 +12594,7 @@
     "8435670": "2026-12-04",
     "8437261": "2026-12-04",
     "8437666": "2026-12-02",
+    "8437919": "2026-12-08",
     "8438308": "2026-12-08",
     "8438412": "2026-12-02",
     "8440033": "2026-12-07",
@@ -12964,7 +12956,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/elastic": {
-   "count": 363,
+   "count": 362,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -14928,7 +14920,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/instacart": {
-   "count": 104,
+   "count": 103,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -16325,7 +16317,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/mercury": {
-   "count": 65,
+   "count": 64,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -16421,7 +16413,7 @@
    "seeded": "2026-12-07"
   },
   "greenhouse/mongodb": {
-   "count": 435,
+   "count": 436,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -16892,6 +16884,7 @@
     "8447084": "2026-12-04",
     "8447129": "2026-12-04",
     "8455619": "2026-12-08",
+    "8456862": "2026-12-08",
     "8458372": "2026-12-07",
     "8461650": "2026-12-08",
     "8462703": "2026-12-08",
@@ -16916,7 +16909,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/monzo": {
-   "count": 66,
+   "count": 65,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -19008,7 +19001,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/samsara": {
-   "count": 307,
+   "count": 308,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -19752,7 +19745,7 @@
    "seeded": "2026-12-07"
   },
   "greenhouse/stripe": {
-   "count": 740,
+   "count": 739,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -20678,18 +20671,7 @@
     "4761528005": "2026-12-07"
    },
    "last_error": null,
-   "pending": {
-    "4761509005": {
-     "company": "Tailscale",
-     "posted": "2026-12-07T18:34:05-05:00",
-     "queued": "2026-12-07",
-     "score": -3,
-     "tier": "digest",
-     "title": "GTM Engineer",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=tailscale&token=4761509005",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/thetradedesk": {
@@ -21933,7 +21915,7 @@
    "seeded": "2026-12-08"
   },
   "jsonld/careers-kinaxis.icims.com": {
-   "count": 87,
+   "count": 88,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -22023,7 +22005,8 @@
     "37134": "2026-12-08",
     "37266": "2026-12-08",
     "37332": "2026-12-08",
-    "37563": "2026-12-08"
+    "37563": "2026-12-08",
+    "37695": "2026-12-08"
    },
    "last_error": null,
    "pending": {},
@@ -29641,7 +29624,7 @@
    "count": 88,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T16:30+00:00",
+   "fetched": "2026-12-08T17:00+00:00",
    "jobs": {
     "JR4854": "2026-12-07",
     "JR5256": "2026-12-07",
@@ -30552,10 +30535,10 @@
    }
   },
   "workday/citi.wd5/2": {
-   "count": 154,
+   "count": 155,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T16:30+00:00",
+   "fetched": "2026-12-08T17:00+00:00",
    "jobs": {
     "24792329": "2026-12-02",
     "25829568-1": "2026-12-02",
@@ -30673,6 +30656,7 @@
     "261012647": "2026-12-03",
     "261012737": "2026-12-02",
     "261013082": "2026-12-07",
+    "261013642": "2026-12-08",
     "261013778": "2026-12-04",
     "261014019": "2026-12-04",
     "261014116": "2026-12-08",
@@ -31734,7 +31718,7 @@
    "count": 5,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T16:30+00:00",
+   "fetched": "2026-12-08T17:00+00:00",
    "jobs": {
     "26034080": "2026-12-02",
     "26039947": "2026-12-02",
@@ -31801,7 +31785,7 @@
    "count": 11,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T16:30+00:00",
+   "fetched": "2026-12-08T17:00+00:00",
    "jobs": {
     "JR102408": "2026-12-02",
     "JR102444": "2026-12-02",
@@ -32552,7 +32536,7 @@
    "count": 169,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T16:30+00:00",
+   "fetched": "2026-12-08T17:00+00:00",
    "jobs": {
     "R00197990": "2026-12-07",
     "R00198482": "2026-12-07",
@@ -32903,19 +32887,7 @@
     "JR26120315": "2026-12-07"
    },
    "last_error": null,
-   "pending": {
-    "JR26111607-1": {
-     "company": "Manulife",
-     "day_only": true,
-     "posted": "2026-12-07T05:00:00+00:00",
-     "queued": "2026-12-07",
-     "score": -5,
-     "tier": "digest",
-     "title": "Senior Solution Architect",
-     "url": "https://manulife.wd3.myworkdayjobs.com/MFCJH_Jobs/job/Toronto-Ontario/Senior-Solution-Architect_JR26111607-1/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -33176,7 +33148,7 @@
    "count": 343,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T16:30+00:00",
+   "fetched": "2026-12-08T17:00+00:00",
    "jobs": {
     "R145787": "2026-12-02",
     "R145845": "2026-12-02",
@@ -33627,7 +33599,7 @@
    "count": 18,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T16:30+00:00",
+   "fetched": "2026-12-08T17:00+00:00",
    "jobs": {
     "JR-1679": "2026-12-02",
     "JR-4456": "2026-12-02",
@@ -33679,7 +33651,7 @@
    "count": 30,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T16:30+00:00",
+   "fetched": "2026-12-08T17:00+00:00",
    "jobs": {
     "6988-1": "2026-12-02",
     "6990": "2026-12-02",
@@ -33981,7 +33953,7 @@
    "count": 145,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T16:30+00:00",
+   "fetched": "2026-12-08T17:00+00:00",
    "jobs": {
     "R-0000163643-1": "2026-12-02",
     "R-0000164266-1": "2026-12-02",
@@ -34009,6 +33981,7 @@
     "R-0000186006-1": "2026-12-02",
     "R-0000186070-1": "2026-12-02",
     "R-0000186217-1": "2026-12-02",
+    "R-0000186402": "2026-12-08",
     "R-0000186737-1": "2026-12-02",
     "R-0000186840-2": "2026-12-02",
     "R-0000186851-1": "2026-12-02",
@@ -34480,7 +34453,7 @@
    "count": 13,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T16:30+00:00",
+   "fetched": "2026-12-08T17:00+00:00",
    "jobs": {
     "R-211109": "2026-12-07",
     "R-211185": "2026-12-07",
@@ -34713,7 +34686,7 @@
    "count": 15,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T16:30+00:00",
+   "fetched": "2026-12-08T17:00+00:00",
    "jobs": {
     "R-778404-1": "2026-12-02",
     "R-785447": "2026-12-02",
@@ -34872,7 +34845,7 @@
    "count": 8,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T16:30+00:00",
+   "fetched": "2026-12-08T17:00+00:00",
    "jobs": {
     "R48684-1": "2026-12-02",
     "R49412-2": "2026-12-02",
@@ -34962,10 +34935,10 @@
    }
   },
   "workday/td.wd3/TD_Bank_Careers": {
-   "count": 214,
+   "count": 215,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T16:30+00:00",
+   "fetched": "2026-12-08T17:00+00:00",
    "jobs": {
     "R_1431479": "2026-12-02",
     "R_1440764": "2026-12-02",
@@ -34975,6 +34948,7 @@
     "R_1491516": "2026-12-02",
     "R_1493616-1": "2026-12-03",
     "R_1494764": "2026-12-02",
+    "R_1495152": "2026-12-08",
     "R_1495646": "2026-12-02",
     "R_1496435": "2026-12-02",
     "R_1496578-1": "2026-12-02",
@@ -35266,19 +35240,7 @@
     "R_1526472-1": "2026-12-08"
    },
    "last_error": null,
-   "pending": {
-    "R_1524176": {
-     "company": "TD",
-     "day_only": true,
-     "posted": "2026-12-07T05:00:00+00:00",
-     "queued": "2026-12-07",
-     "score": -1,
-     "tier": "digest",
-     "title": "Senior Manager, Quality Engineering, Digital & AI",
-     "url": "https://td.wd3.myworkdayjobs.com/TD_Bank_Careers/job/Toronto-Ontario/Senior-Manager--Quality-Engineering--Digital---AI_R_1524176/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -35429,19 +35391,7 @@
     "JREQ206308-1": "2026-12-08"
    },
    "last_error": null,
-   "pending": {
-    "JREQ206308-1": {
-     "company": "Thomson Reuters",
-     "day_only": true,
-     "posted": "2026-12-08T05:00:00+00:00",
-     "queued": "2026-12-08",
-     "score": -1,
-     "tier": "digest",
-     "title": "Staff Software Engineer I, AI Design Systems",
-     "url": "https://thomsonreuters.wd5.myworkdayjobs.com/External_Career_Site/job/United-States-of-America-Eagan-Minnesota/Staff-Software-Engineer-I--AI-Design-Systems_JREQ206308-1/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -35499,7 +35449,7 @@
    "count": 42,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T16:30+00:00",
+   "fetched": "2026-12-08T17:00+00:00",
    "jobs": {
     "R-5999": "2026-12-02",
     "R-6055": "2026-12-02",
@@ -35821,7 +35771,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T16:30+00:00",
+   "fetched": "2026-12-08T17:00+00:00",
    "jobs": {
     "R66447": "2026-12-02",
     "R70510": "2026-12-02",
@@ -36008,10 +35958,10 @@
    }
   }
  },
- "heartbeat": "2026-12-07",
+ "heartbeat": "2026-12-08",
  "since_heartbeat": {
-  "alerts": 47,
-  "hot": 11
+  "alerts": 0,
+  "hot": 0
  },
  "version": 1,
  "workday_limited": 0
