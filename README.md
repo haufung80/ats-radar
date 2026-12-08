@@ -319,7 +319,7 @@ Identical postings (same company, title and description, e.g. one requisition po
 
 ## Companies watched
 
-**284 boards:** 97 Greenhouse, 81 Workday, 58 Ashby, 22 Lever, 9 JSON-LD careers sites, 7 Eightfold, 6 employers'
+**284 boards:** 96 Greenhouse, 81 Workday, 59 Ashby, 22 Lever, 9 JSON-LD careers sites, 7 Eightfold, 6 employers'
 own careers sites, 3 SuccessFactors and 1 Recruitee. ★ marks a priority company (+2 fit); (W) marks a Workday board,
 (E) an Eightfold one, (S) a SuccessFactors one, (O) an employer's own careers site, (J) a JSON-LD careers site and (R)
 a Recruitee one. `targets.json` is the source of truth; this table is updated with it.
