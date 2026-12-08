@@ -21620,7 +21620,7 @@
   "workday/bdo.wd3/BDO": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T00:30+00:00",
+   "fetched": "2026-12-08T01:10+00:00",
    "jobs": {
     "JR4854": "2026-12-07",
     "JR5256": "2026-12-07",
@@ -22871,7 +22871,7 @@
   "workday/elementfleet.wd3/External_Career_Site": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T00:30+00:00",
+   "fetched": "2026-12-08T01:10+00:00",
    "jobs": {
     "R106000-1": "2026-12-07",
     "R106027": "2026-12-07",
@@ -23181,7 +23181,7 @@
   "workday/fis.wd5/SearchJobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T00:30+00:00",
+   "fetched": "2026-12-08T01:10+00:00",
    "jobs": {
     "JR0308003": "2026-12-02",
     "JR0308956": "2026-12-02",
@@ -23225,7 +23225,7 @@
   "workday/fiserv.wd5/EXT": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T00:30+00:00",
+   "fetched": "2026-12-08T01:10+00:00",
    "jobs": {
     "R-10404852": "2026-12-02",
     "R-10408259": "2026-12-07"
@@ -23489,7 +23489,7 @@
   "workday/imcoinvest.wd3/IMCO": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T00:30+00:00",
+   "fetched": "2026-12-08T01:10+00:00",
    "jobs": {
     "R26-128-1": "2026-12-07",
     "R26-131-1": "2026-12-07",
@@ -24020,7 +24020,7 @@
   "workday/magna.wd3/Magna": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T00:30+00:00",
+   "fetched": "2026-12-08T01:10+00:00",
    "jobs": {
     "R00197990": "2026-12-07",
     "R00198482": "2026-12-07",
@@ -24715,7 +24715,7 @@
   "workday/ntrs.wd1/northerntrust": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T00:40+00:00",
+   "fetched": "2026-12-08T01:10+00:00",
    "jobs": {
     "R145787": "2026-12-02",
     "R145845": "2026-12-02",
@@ -25156,7 +25156,7 @@
   "workday/omers.wd3/OMERS_External": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T00:40+00:00",
+   "fetched": "2026-12-08T01:10+00:00",
    "jobs": {
     "JR-1679": "2026-12-02",
     "JR-4456": "2026-12-02",
@@ -25771,7 +25771,7 @@
   "workday/simcorp.wd3/SimCorp_Jobs": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T00:30+00:00",
+   "fetched": "2026-12-08T01:10+00:00",
    "jobs": {
     "R-211109": "2026-12-07",
     "R-211185": "2026-12-07",
@@ -25947,7 +25947,7 @@
   "workday/statestreet.wd1/Global": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T00:40+00:00",
+   "fetched": "2026-12-08T01:10+00:00",
    "jobs": {
     "R-778404-1": "2026-12-02",
     "R-785447": "2026-12-02",
@@ -26497,7 +26497,7 @@
   "workday/thomsonreuters.wd5/External_Career_Site": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T00:30+00:00",
+   "fetched": "2026-12-08T01:10+00:00",
    "jobs": {
     "JREQ196458-3": "2026-12-02",
     "JREQ198518-1": "2026-12-02",
@@ -26659,7 +26659,7 @@
   "workday/tmx.wd3/TMX_Careers": {
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-08T00:40+00:00",
+   "fetched": "2026-12-08T01:10+00:00",
    "jobs": {
     "R-5999": "2026-12-02",
     "R-6055": "2026-12-02",
