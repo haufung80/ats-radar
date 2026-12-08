@@ -83,7 +83,7 @@
     {"name": "Tower Research Capital", "ats": "greenhouse", "slug": "towerresearchcapital"},
     {"name": "Five Rings", "ats": "greenhouse", "slug": "fiveringsllc"},
     {"name": "Virtu Financial", "ats": "greenhouse", "slug": "virtu"},
-    {"name": "Nasdaq", "ats": "greenhouse", "slug": "nasdaq"},
+    {"name": "Nasdaq", "ats": "greenhouse", "slug": "nasdaq", "priority": true},
     {"name": "Klaviyo", "ats": "greenhouse", "slug": "klaviyo"},
     {"name": "1Password", "ats": "ashby", "slug": "1password"},
     {"name": "Ramp", "ats": "ashby", "slug": "ramp"},
