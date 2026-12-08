@@ -1,0 +1,160 @@
+{
+ "took": 47,
+ "timed_out": false,
+ "hits": {
+  "total": {
+   "value": 7,
+   "relation": "eq"
+  },
+  "max_score": null,
+  "hits": [
+   {
+    "_index": "genesis-prod-1788036777996",
+    "_id": "167a1b7355dc866958dfdf1fb1bc292d34e0c75d0632d6a51e024bfa2e145232",
+    "_score": null,
+    "_source": {
+     "language": "en",
+     "url": "https://careers.ibm.com/careers/JobDetail?jobId=147695",
+     "dcdate": "2026-12-07",
+     "title": "Confluent Software Engineering Intern 2027 - Toronto",
+     "description": "At IBM Software, we transform client challenges into solutions. Building the world's leading AI-powered, cloud-native products that shape the future of business and society. Our legacy of innovation creates endless opportunities for IBMers to learn,...",
+     "entitled": "",
+     "field_keyword_05": "Canada",
+     "field_keyword_08": "Software Engineering",
+     "field_keyword_17": "Hybrid",
+     "field_keyword_18": "Internship",
+     "field_keyword_19": "Toronto, CA"
+    },
+    "sort": [
+     1796601600000
+    ]
+   },
+   {
+    "_index": "genesis-prod-1788036777996",
+    "_id": "0f37a8a4822ac0da0cb84ee423ba070e7f3811601a09a3f4675d7a3b141846dd",
+    "_score": null,
+    "_source": {
+     "language": "en",
+     "url": "https://careers.ibm.com/careers/JobDetail?jobId=147383",
+     "dcdate": "2026-12-02",
+     "title": "Confluent - Principal Developer - Stream Processing & Analytics",
+     "description": "At IBM Software, we transform client challenges into solutions. Building the world's leading AI-powered, cloud-native products that shape the future of business and society. Our legacy of innovation creates endless opportunities for IBMers to learn,...",
+     "entitled": "",
+     "field_keyword_05": "Canada",
+     "field_keyword_08": "Software Engineering",
+     "field_keyword_17": "Remote",
+     "field_keyword_18": "Professional",
+     "field_keyword_19": "Multiple Cities"
+    },
+    "sort": [
+     1796169600000
+    ]
+   },
+   {
+    "_index": "genesis-prod-1788036777996",
+    "_id": "8cc840c39f794c33bc349b509a9b5b089a19c1ced4e69866a50825f368a6ac25",
+    "_score": null,
+    "_source": {
+     "language": "en",
+     "url": "https://careers.ibm.com/careers/JobDetail?jobId=142720",
+     "dcdate": "2026-12-04",
+     "title": "Confluent - Product Manager",
+     "description": "At IBM Software, we transform client challenges into solutions. Building the world's leading AI-powered, cloud-native products that shape the future of business and society. Our legacy of innovation creates endless opportunities for IBMers to learn,...",
+     "entitled": "",
+     "field_keyword_05": "Canada",
+     "field_keyword_08": "Product Management",
+     "field_keyword_17": "Remote",
+     "field_keyword_18": "Professional",
+     "field_keyword_19": "Multiple Cities"
+    },
+    "sort": [
+     1796342400000
+    ]
+   },
+   {
+    "_index": "genesis-prod-1788036777996",
+    "_id": "126dd60b4600c24b51ac28690cda8f475b3149b11bf2c249ed46ec8938374523",
+    "_score": null,
+    "_source": {
+     "language": "en",
+     "url": "https://careers.ibm.com/careers/JobDetail?jobId=133993",
+     "dcdate": "2026-12-04",
+     "title": "Confluent - Senior Product Manager, Cluster Linking",
+     "description": "At IBM Software, we transform client challenges into solutions. Building the world’s leading AI-powered, cloud-native products that shape the future of business and society. Our legacy of innovation creates endless opportunities for IBMers to learn,...",
+     "entitled": "",
+     "field_keyword_05": "Canada",
+     "field_keyword_08": "Product Management",
+     "field_keyword_17": "Remote",
+     "field_keyword_18": "Professional",
+     "field_keyword_19": "Multiple Cities"
+    },
+    "sort": [
+     1796342400000
+    ]
+   },
+   {
+    "_index": "genesis-prod-1788036777996",
+    "_id": "63c51f0a18f6713e6d14c8068bfa2ac1256058c5a5b3951305c751234790bc49",
+    "_score": null,
+    "_source": {
+     "language": "en",
+     "url": "https://careers.ibm.com/careers/JobDetail?jobId=147391",
+     "dcdate": "2026-12-03",
+     "title": "Sales Account Executive Red Hat",
+     "description": "At IBM Global Sales, we bring together innovation, collaboration, and expertise to help clients solve their most complex business challenges. Working across industries and geographies, you'll partner with colleagues, clients, and partners to co-create...",
+     "entitled": "",
+     "field_keyword_05": "Canada",
+     "field_keyword_08": "Sales",
+     "field_keyword_17": "Remote",
+     "field_keyword_18": "Professional",
+     "field_keyword_19": "Toronto, CA"
+    },
+    "sort": [
+     1796256000000
+    ]
+   },
+   {
+    "_index": "genesis-prod-1788036777996",
+    "_id": "b40940933fe82db046cce1702e08d8cd8f1a57c309fe686b6fec336ca3766507",
+    "_score": null,
+    "_source": {
+     "language": "en",
+     "url": "https://careers.ibm.com/careers/JobDetail?jobId=140606",
+     "dcdate": "2026-12-07",
+     "title": "Software Developer Intern - 2027",
+     "description": "At IBM Developer Skills Network, we engage closely with all business units of IBM, academic institutions, and customers large and small. As part of our open source mission, we work closely with various open source communities as both contributors and...",
+     "entitled": "",
+     "field_keyword_05": "Canada",
+     "field_keyword_08": "Sales",
+     "field_keyword_17": "Hybrid",
+     "field_keyword_18": "Internship",
+     "field_keyword_19": "Markham, CA"
+    },
+    "sort": [
+     1796601600000
+    ]
+   },
+   {
+    "_index": "genesis-prod-1788036777996",
+    "_id": "cd8b8f7fd592a7b97a38be690b02121dd285393178697357e90eba9c610924c5",
+    "_score": null,
+    "_source": {
+     "language": "en",
+     "url": "https://careers.ibm.com/careers/JobDetail?jobId=148119",
+     "dcdate": "2026-12-04",
+     "title": "CPI - Génie Électrique (WSI)",
+     "description": "Introduction L'usine d'IBM à Bromont transforme les semiconducteurs les plus évolués du monde en composants microélectroniques de pointe. Ces derniers sont par la suite utilisés dans toute la gamme de systèmes IBM, ainsi que dans un grand nombre de...",
+     "entitled": "",
+     "field_keyword_05": "Canada",
+     "field_keyword_08": "Infrastructure & Technology",
+     "field_keyword_17": "Hybrid",
+     "field_keyword_18": "Entry Level",
+     "field_keyword_19": "BROMONT, CA"
+    },
+    "sort": [
+     1796342400000
+    ]
+   }
+  ]
+ }
+}

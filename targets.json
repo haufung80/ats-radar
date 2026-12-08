@@ -290,6 +290,9 @@
     {"name": "HSBC", "ats": "eightfold", "slug": "hsbc.eightfold.ai/hsbc.com"},
     {"name": "Qualcomm", "ats": "eightfold", "slug": "careers.qualcomm.com"},
     {"name": "Ericsson", "ats": "eightfold", "slug": "jobs.ericsson.com"},
-    {"name": "Morgan Stanley", "ats": "eightfold", "slug": "morganstanley.eightfold.ai/morganstanley.com"}
+    {"name": "Morgan Stanley", "ats": "eightfold", "slug": "morganstanley.eightfold.ai/morganstanley.com"},
+    {"name": "Amazon", "ats": "amazon", "slug": "amazon.jobs", "priority": true},
+    {"name": "IBM", "ats": "ibm", "slug": "ibm.com"},
+    {"name": "Atlassian", "ats": "atlassian", "slug": "atlassian.com"}
   ]
 }

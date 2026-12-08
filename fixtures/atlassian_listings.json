@@ -1,0 +1,107 @@
+[
+ {
+  "portalJobPost": {
+   "portalId": 111,
+   "portalUrl": "https://careers-americas.icims.com/jobs/27794/backend-software-engineer/job",
+   "id": 27794,
+   "updatedDate": "2026-10-28 01:00 AM"
+  },
+  "id": 27794,
+  "portalId": 111,
+  "title": "Backend Software Engineer",
+  "locations": [
+   "Canada -     Canada",
+   "Remote - Remote"
+  ],
+  "category": "Engineering",
+  "overview": "<p><strong>Working at Atlassian</strong></p><p>Atlassians can choose where they work – whether in an office, from home, or a combination of the two. That way, Atlassians have more control over supporting their family, personal goals, and other priorities. We can hire people in any country where we have a legal entity.</p><p>To help our teams work together effectively, this role is fully remote, but requires you to be located in a US timezone. We're looking for a Backend Software Engineer to join our team, passionately focused on delivering creative improvements for our engineering teams.</p>",
+  "responsibilities": "<p><strong>What You'll Do:</strong></p><ul><li><p>Build and ship features and capabilities daily in highly scalable, cross-geo distributed environment</p></li><li><p>Be part of an amazing open and collaborative work environment with other experienced engineers, architects, product managers, and designers</p></li><li><p>Review code with best practices of readability, testing patterns, documentation, reliability, security, and performance considerations in mind</p></li><li><p>Mentor and level up the skills of your teammates by sharing your expertise in formal and informal knowledge sharing sessions</p></li><li><p>Ensure full visibility, error reporting, and monitoring of high performing backend services</p></li><li><p>Participate in Agile software development including daily stand</p></li></ul>",
+  "qualifications": "<p><strong>Your Background:</strong></p><ul><li><p>1- 3+ years experience building and developing backend applications</p></li><li><p>Bachelor's or Master's degree with a preference for Computer Science degree</p></li><li><p>Experience crafting and implementing highly scalable and performant RESTful micro-services</p></li><li><p>Proficiency in any modern object-oriented programming language (e.g., Java, Kotlin, Go, Scala, Python, etc.)</p></li><li><p>Fluency in any one database technology (e.g. RDBMS like Oracle or Postgres and/or NoSQL like DynamoDB or Cassandra)</p></li><li><p>Real passion for collaboration and strong interpersonal and communication skills</p></li><li><p>Broad knowledge and understanding of SaaS, PaaS, IaaS industry with hands-on experience of public cloud offerings (AWS, GAE, Azure)</p></li><li><p>Familiarity with cloud architecture patterns and an engineering discipl",
+  "applyUrl": "https://careers-americas.icims.com/jobs/27794/backend-software-engineer/job?mode=apply",
+  "payRanges": "<p>In <strong>Canada</strong>, for this role, our current base pay range for new hires is:</p>\n<p><strong>Canada</strong>: CA$117,900 - CA$153,925</p>",
+  "compensation": "<p data-compensation='true'>At Atlassian, we strive to design equitable, explainable, and competitive compensation programs. We follow consistent hiring practices and account for each candidate's skills, knowledge, and experience when setting base pay within the range.</p><p>This role may also be eligible for benefits, bonuses, commissions, and equity.</p>"
+ },
+ {
+  "portalJobPost": {
+   "portalId": 111,
+   "portalUrl": "https://careers-americas.icims.com/jobs/27790/senior-backend-software-engineer/job",
+   "id": 27790,
+   "updatedDate": "2026-11-13 05:49 AM"
+  },
+  "id": 27790,
+  "portalId": 111,
+  "title": "Senior Backend Software Engineer",
+  "locations": [
+   "Canada -     Canada",
+   "Remote - Remote"
+  ],
+  "category": "Engineering",
+  "overview": "<p><strong>Working at Atlassian</strong></p><p>Atlassians can choose where they work – whether in an office, from home, or a combination of the two. That way, Atlassians have more control over supporting their family, personal goals, and other priorities. We can hire people in any country where we have a legal entity.</p><p><strong>To help our teams work together effectively, this role is fully remote but requires you to be located in Canada within the PST or MT timezones</strong>.</p>",
+  "responsibilities": "<p><strong>What You'll Do:</strong></p><ul><li><p>Drive large, complex projects autonomously, from technical design to launch</p></li><li><p>Tackle complex architecture challenges, apply architectural standards and start using them on new projects</p></li><li><p>Lead code reviews &amp; documentation as well as take on complex bug fixes, especially on high-risk problems</p></li><li><p>Be an example for thorough, meaningful code reviews</p></li><li><p>Partner across engineering teams to tackle company-wide initiatives spanning multiple projects</p></li><li><p>Transfer your depth of knowledge from your current language to excel as a Java developer.</p></li><li><p>Mentor</p></li></ul>",
+  "qualifications": "<p><strong>Your Background:</strong></p><ul><li><p>5+ years experience building and developing backend applications</p></li><li><p>Bachelor's or Master's degree with a preference for Computer Science degree</p></li><li><p>Senior-level experience with one or more prominent languages such as Java, Python, Kotlin, Go, or Scala is required.</p></li><li><p>Understanding of SaaS, PaaS, IaaS industry with hands-on experience with public cloud offerings (e.g., AWS, GCP, Azure)</p></li><li><p>Fluency in any one database technology (e.g. RDBMS like Oracle or Postgres and/or NoSQL like DynamoDB or Cassandra)</p></li><li><p>Experience crafting and implementing well-tested, highly scalable and performant micro-services and/or other distributed systems</p></li><li><p>Practical knowledge of agile software development methodologies (e.g., XP, scrum)</p></li><li><p>Knowledge to evaluate trade-offs betwee",
+  "applyUrl": "https://careers-americas.icims.com/jobs/27790/senior-backend-software-engineer/job?mode=apply",
+  "payRanges": "<p>In <strong>Canada</strong>, for this role, our current base pay range for new hires is:</p>\n<p><strong>Canada</strong>: CA$144,900 - CA$189,175</p>",
+  "compensation": "<p data-compensation='true'>At Atlassian, we strive to design equitable, explainable, and competitive compensation programs. We follow consistent hiring practices and account for each candidate's skills, knowledge, and experience when setting base pay within the range.</p><p>This role may also be eligible for benefits, bonuses, commissions, and equity.</p>"
+ },
+ {
+  "portalJobPost": {
+   "portalId": 17,
+   "portalUrl": "https://globalcareers-atlassian.icims.com/jobs/27184/senior-frontend-software-engineer/job",
+   "id": 27184,
+   "updatedDate": "2026-10-23 06:20 PM"
+  },
+  "id": 27184,
+  "portalId": 17,
+  "title": "Senior Frontend Software Engineer",
+  "locations": [
+   "Canada -     Canada",
+   "Remote - Remote"
+  ],
+  "category": "Engineering",
+  "overview": "<p><strong>Working at Atlassian</strong></p><p>Atlassians can choose where they work – whether in an office, from home, or a combination of the two. That way, Atlassians have more control over supporting their family, personal goals, and other priorities. We can hire people in any country where we have a legal entity.</p><p>With a sufficient timezone overlap with the team, we're able to hire eligible candidates for this role from any location in Canada.</p><p>Atlassian is looking for a Senior Frontend Software Engineer to design, build, evolve and maintain our web frontend systems and tools in order to deliver great experiences to our users.</p><p></p>",
+  "responsibilities": "<p><strong>Your Future Org</strong></p><p>To be a 100-year company, we are proudly building a world-class engineering organization composed of empowered teams that are equipped with the tools and infrastructure to do the best work of their careers.</p><p>Engineering at Atlassian prioritizes initiatives that advance AI and support our customers' transition to the cloud while consistently delivering maximum value through our core product suite - Jira, Confluence, Trello, and Bitbucket.</p><p>We seek individuals who are eager to shape the future and believe in the power of collaboration to achieve extraordinary results together.</p><p><strong>Your Future Team</strong></p><p>You will join Secoda, the team building Atlassian's AI-first data catalog and analysis product. We connect to a company's data sources, build a trustworthy picture of what that data means, and help people get grounded an",
+  "qualifications": "<p><strong>Minimum Qualifications</strong></p><ul><li><p>5+ years of experience building customer-facing frontend products at a high-quality software company</p></li><li><p>Strong React and TypeScript fundamentals, with deep experience in the JavaScript language and ecosystem</p></li><li><p>Experience building frontend applications at scale, including bundling, linting, testing, and releasing</p></li><li><p>Experience with modern testing frameworks (e.g., Jest, Cypress, Playwright)</p></li><li><p>Track record of driving complex, end-to-end features with visible product impact, not only incremental improvements and refactors</p></li><li><p>Product sensibility: you care about UX, speed, and polish, and you raise it when something does not feel right</p></li><li><p>Experience engineering software systems of medium-to-large scope and complexity</p></li><li><p>Experience mentoring more junior",
+  "applyUrl": "https://globalcareers-atlassian.icims.com/jobs/27184/senior-frontend-software-engineer/job?mode=apply"
+ },
+ {
+  "portalJobPost": {
+   "portalId": 242,
+   "portalUrl": "https://careers-apac-atlassian.icims.com/jobs/30738/account-associate%2c-trello-%28renewals%29/job",
+   "id": 30738,
+   "updatedDate": "2026-12-04 01:44 AM"
+  },
+  "id": 30738,
+  "portalId": 242,
+  "title": "Account Associate, Trello (Renewals)",
+  "locations": [
+   "Manila - Philippines -   Manila,  1634 Philippines",
+   "Remote - Remote"
+  ],
+  "category": "Sales",
+  "overview": "<p><strong>Working at Atlassian</strong></p><p>Atlassians can choose where they work – whether in an office, from home, or a combination of the two. That way, Atlassians have more control over supporting their family, personal goals, and other priorities. We can hire people in any country where we have a legal entity.</p><p><strong>To help our teams work together effectively, this role requires you to be located in the Philippines.</strong></p><p><strong>We are hiring for multiple positions and looking for people comfortable working either the EMEA or US shift.</strong></p><p><strong>Your Future Team</strong></p><p>The Account Associates team is comprised of curious, proactive, fun-loving retention &amp; expansion specialists. <strong>This team specializes in Trello renewals and expansion, while championing Atlassian's broader System of Work. </strong>Our team is ultimately responsible f",
+  "responsibilities": "<p><strong>Responsibilities</strong></p><p>Are you passionate about engaging with customers and have experience with SaaS renewals? Are you a curious person, always looking for ways to maximize value for customers? <strong>As part of our specialized Trello team, you will focus on helping Trello customers unlock the full power of visual collaboration.</strong> Our Account Associates team’s mission is to elevate customer value realization through adoption of the Atlassian System of Work. We collaborate throughout the customer journey to optimize revenue retention and growth. If this sounds exciting, then read on!</p><p><strong>What you’ll do</strong></p><ul><li><p>Deliver best in class Net Retention and Gross Retention rates through effective communication, risk mitigation, and expansion discovery</p></li><li><p><strong>Manage a diverse, high-volume portfolio of Trello customers across all",
+  "qualifications": "<p data-compensation='true'>At Atlassian, we strive to design equitable, explainable, and competitive compensation programs. We follow consistent hiring practices and account for each candidate's skills, knowledge, and experience when setting base pay within the range.</p><p>This role may also be eligible for benefits, bonuses, commissions, and equity.</p><p><strong>Qualifications</strong></p><ul><li><p><em>3 + years of experience in account management, customer success, sales, or other relevant business area working with </em><em><strong>B2B SaaS customers across multiple segments (SMB, Mid-Market, or Enterprise)</strong></em><em>, preferably with direct client management and renewals experience</em></p></li><li><p>Background in consultative sales approach with an emphasis on discovery; ability to navigate complex business needs and requirements.</p></li><li><p>Success with building str",
+  "applyUrl": "https://careers-apac-atlassian.icims.com/jobs/30738/account-associate%2c-trello-%28renewals%29/job?mode=apply"
+ },
+ {
+  "portalJobPost": {
+   "portalId": 3473754,
+   "portalUrl": "https://careers-australia-atlassian.icims.com/jobs/25481/account-executive%2c-mid-market/job",
+   "id": 25481,
+   "updatedDate": "2026-11-23 03:02 PM"
+  },
+  "id": 25481,
+  "portalId": 3473754,
+  "title": "Account Executive, Mid Market",
+  "type": "Full-Time",
+  "locations": [
+   "Bengaluru - India -   Bengaluru,  560071 India",
+   "Remote - Remote"
+  ],
+  "category": "Sales",
+  "overview": "<p>Atlassians can choose where they work – whether in an office, from home, or a combination of the two. That way, Atlassians have more control over supporting their family, personal goals, and other priorities. We can hire people in any country where we have a legal entity. Interviews and onboarding are conducted virtually, a part of being a distributed-first company.</p><p>Atlassian unleashes the potential of every team. Our agile &amp; DevOps, IT service management and work management software helps teams organize, discuss, and complete shared work. The majority of the Fortune 500 and over 300,000 companies of all sizes worldwide - including NASA, Audi, Kiva, Deutsche Bank and Dropbox - rely on our solutions to help their teams work better together and deliver quality results on time. Our products include Jira Software, Confluence and Jira Service Management.</p><p>Our Mid-Market sale",
+  "responsibilities": "<ul><li><p>Develop and implement named Account or Territory (India) plans geared at both maximising expansion opportunities across a wide portfolio of products and ensuring high bar of customer success.</p></li><li><p>Developing and execute strategies to drive growth and engagement within the mid-market segment.</p></li><li><p>Identify and qualify opportunities within the defined mid-market customer segment.</p></li><li><p>Building and maintaining strong relationships with mid-market clients, understanding their business needs, and proposing suitable solutions.</p></li><li><p>Conducting product demonstrations and presentations to showcase the value proposition to potential clients.</p></li></ul><ul><li><p>Collaborating with internal teams, Channel Partners, Product Specialists, Account Managers, and Solution Engineers to streamline processes and enhance overall customer satisfaction.</p>",
+  "qualifications": "<ul><li><p>8+ years of Enterprise Software Sales Experience</p></li><li><p>Experience growing mid-market accounts with India-based customers</p></li><li><p>Experience creating alignment and orchestrating internal account teams</p></li><li><p>Experience managing key customer relationships.</p></li><li><p>Extensive experience utilising a CRM to achieve and correlate key performance metrics</p></li><li><p>Building and leading territory account plans</p></li><li><p>Experience leading or coordinating Account teams to drive successful customer outcomes</p></li><li><p>Proactively engages customers with a consultative, solution-oriented approach in discovering new opportunities</p></li><li><p>Proven track record of meeting or exceeding performance targets</p></li><li><p>Contributes to the overall team culture in a positive, impactful way</p></li></ul><p><strong>Our perks &amp; benefits</strong><",
+  "applyUrl": "https://careers-australia-atlassian.icims.com/jobs/25481/account-executive%2c-mid-market/job?mode=apply"
+ }
+]

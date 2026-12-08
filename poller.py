@@ -60,7 +60,6 @@ TELEGRAM_LIMIT = 4096
 DIGEST_MAX = 100           # roles listed in one digest; longer digests are split across messages
 PENDING_MAX = 150          # weaker fits waiting for the check-in, across all boards
 STATE_VERSION = 1
-ATS_NAMES = ("greenhouse", "lever", "ashby", "workday", "successfactors", "eightfold")
 LOOKUP_DEADLINE = 120      # seconds per run for follow-up requests (Greenhouse offices/descriptions, Workday/Eightfold job pages)
 EIGHTFOLD_GAP = 2.5        # seconds between any two Eightfold requests: its tenants share one backend (HTTP 429 after ~35 quick ones)
 EIGHTFOLD_EVERY = timedelta(minutes=25)  # an Eightfold board is listed 10 postings a request: about every third run
@@ -69,6 +68,21 @@ EIGHTFOLD_CHECK_BUDGET = 240  # seconds of Eightfold listing for --check, --dry-
 EIGHTFOLD_PAGE = 10        # postings per Eightfold request (it ignores a bigger num)
 EIGHTFOLD_MAX_POSTINGS = 400  # Canadian postings; more means the location filter did not apply
 EIGHTFOLD_RETRY_WAITS = (10,)  # seconds before retrying an Eightfold request answered with HTTP 429
+SINGLE_BOARDS = {"amazon": "amazon.jobs", "ibm": "ibm.com", "atlassian": "atlassian.com"}  # an employer's own site: fixed slug
+ATS_NAMES = ("greenhouse", "lever", "ashby", "workday", "successfactors", "eightfold", *SINGLE_BOARDS)
+AMAZON_SEARCH = "https://www.amazon.jobs/en/search.json?country=CAN&result_limit={limit}&offset={start}&sort=recent"
+AMAZON_PAGE = 100          # postings per Amazon request
+AMAZON_MAX_POSTINGS = 1000  # Canadian postings (349 on 2026-12-08); more means the country filter did not apply
+IBM_SEARCH = "https://www-api.ibm.com/search/api/v2"  # the search behind ibm.com/careers (Confluent and Red Hat post there too)
+IBM_PAGE = 100
+IBM_MAX_POSTINGS = 300     # Canadian postings (55 on 2026-12-08)
+IBM_BRANDS = ("Confluent", "Red Hat", "HashiCorp", "Apptio")  # IBM companies that hire under their own name
+IBM_QUERY = {"appId": "careers", "scopes": ["careers2"], "query": {"bool": {"must": []}}, "size": IBM_PAGE,
+             "post_filter": {"term": {"field_keyword_05": "Canada"}}, "lang": "zz",  # field_keyword_05: the country
+             "sort": [{"dcdate": "desc"}, {"_id": "asc"}],  # a fixed order, so pages neither overlap nor skip
+             "_source": ["title", "url", "field_keyword_17", "field_keyword_19", "dcdate"]}  # workplace, city, date
+ATLASSIAN_LISTINGS = "https://www.atlassian.com/endpoint/careers/listings"  # every Atlassian job (1.5 MB)
+ATLASSIAN_EVERY = timedelta(minutes=55)  # the whole list each time: hourly
 WORKDAY_DOMAIN = "myworkdayjobs.com"
 WORKDAY_GAP = 1.5          # seconds between any two Workday requests: every tenant sits behind the same Cloudflare
 WORKDAY_EVERY = timedelta(minutes=25)  # a Workday board is fetched again after this: about every third 10-minute run
@@ -294,12 +308,15 @@ def validate_config(raw):
         slug_ok = isinstance(slug, str) and (bool(workday_parts(slug)) if ats == "workday"
                                              else bool(successfactors_host(slug)) if ats == "successfactors"
                                              else bool(eightfold_parts(slug)) if ats == "eightfold"
+                                             else slug == SINGLE_BOARDS[ats] if ats in SINGLE_BOARDS
                                              else bool(re.fullmatch(r"[\w.-]+", slug)))
         if not slug_ok:
             if ats == "workday":
                 problems.append(f"{label}: slug must look like td.wd3/TD_Bank_Careers (or be the careers page URL)")
             elif ats == "successfactors":
                 problems.append(f"{label}: slug must be the careers site's host, like jobs.scotiabank.com")
+            elif ats in SINGLE_BOARDS:
+                problems.append(f'{label}: slug must be "{SINGLE_BOARDS[ats]}"')
             elif ats == "eightfold":
                 problems.append(f"{label}: slug must be the careers site's host, like jobs.autodesk.com "
                                 "(an *.eightfold.ai host needs its domain too: hsbc.eightfold.ai/hsbc.com)")
@@ -409,13 +426,20 @@ def labelled_lines(text, default_label):
     return found
 
 
-def is_linkedin_url(url):
+def on_site(url, *hosts):
+    """`url` when it is an https link on one of these hosts (or their subdomains); else ""."""
+    if not isinstance(url, str):
+        return ""
     try:
         parts = urllib.parse.urlsplit(url)
         host = parts.hostname or ""
     except ValueError:
-        return False
-    return parts.scheme == "https" and (host == "linkedin.com" or host.endswith(".linkedin.com"))
+        return ""
+    return url if parts.scheme == "https" and any(host == h or host.endswith("." + h) for h in hosts) else ""
+
+
+def is_linkedin_url(url):
+    return bool(on_site(url, "linkedin.com"))
 
 
 def fill(template, **values):
@@ -622,7 +646,7 @@ def location_element(name, country="", remote=False):
     return text
 
 
-COUNTRY_CODES = {"CA": "Canada", "US": "United States"}  # as Lever and Eightfold write them
+COUNTRY_CODES = {"CA": "Canada", "CAN": "Canada", "US": "United States"}  # as Lever, Eightfold and Amazon write them
 
 
 def _job(company, ats, **fields):
@@ -696,12 +720,17 @@ def workday_posted(text, now):
     return day_start(now.astimezone(TZ).date() - timedelta(days=days))
 
 
-def workday_day(value):
-    """A job page's startDate ("2026-11-30") -> the start of that day in Toronto; else None."""
+def local_day(text, fmt="%Y-%m-%d"):
+    """A date in `fmt` (Amazon: "December 7, 2026") -> the start of that day in Toronto; else None."""
     try:
-        return day_start(datetime.strptime(str(value or "")[:10], "%Y-%m-%d").date())
-    except ValueError:
+        return day_start(datetime.strptime(clean(text), fmt).date())
+    except (ValueError, TypeError):
         return None
+
+
+def workday_day(value):
+    """A job page's startDate ("2026-11-30", perhaps with a time) -> the start of that day in Toronto; else None."""
+    return local_day(str(value or "")[:10])
 
 
 def workday_api(slug):
@@ -790,7 +819,19 @@ def _parse_successfactors(company, payload):
     return jobs
 
 
-def eightfold_place(place):
+def require_most(missing, total, what):
+    """A parser's guard: postings it had to skip (no location, a link off the site) would read as an empty board, so
+    when they are most of them the API changed."""
+    if missing * 2 > total:
+        raise ValueError(f"{missing} of {total} {what}")
+
+
+def listing_text(posting, *keys):
+    """The description fields of a listing, as one text."""
+    return html_to_text(" ".join(str(posting.get(key) or "") for key in keys))
+
+
+def country_place(place):
     """("Toronto, ON, Canada", True) from "Toronto, ON, CA" or "Toronto, Ontario, Canada"; (text, False) elsewhere.
 
     The country is the last part: "ON,CA" is Ontario, "CA,US" is California.
@@ -798,8 +839,8 @@ def eightfold_place(place):
     parts = [clean(part) for part in str(place or "").split(",") if clean(part)]
     if not parts:
         return "", False
-    canadian = parts[-1] in ("CA", "Canada")
     parts[-1] = COUNTRY_CODES.get(parts[-1], parts[-1])
+    canadian = parts[-1] == "Canada"
     return ", ".join(parts), canadian
 
 
@@ -852,7 +893,7 @@ def _parse_eightfold(company, payload):
         places = [place for place in ([places] if isinstance(places, str) else places) if isinstance(place, str) and place.strip()]
         unplaced += not places
         remote = str(p.get(api.workplace) or "").startswith("remote")
-        canadian = [text for text, home in map(eightfold_place, places) if home]
+        canadian = [text for text, home in map(country_place, places) if home]
         if not canadian:
             continue
         job_id = urllib.parse.quote(str(p["id"]))
@@ -862,13 +903,80 @@ def _parse_eightfold(company, payload):
         jobs.append(_job(company, "eightfold", id=job_id, title=clean(p["name"]), apply_url=url, details_url=url,
                          location=join_parts(*(location_element(text, "", remote) for text in canadian)),
                          posted_at=parse_dt(posted * 1000) if _is_int(posted) else None, lookup_url=details))
-    if unplaced * 2 > len(positions):  # dropped as "not Canadian" they would read as an empty board
-        raise ValueError(f"{unplaced} of {len(positions)} Eightfold postings have no locations")
+    require_most(unplaced, len(positions), "Eightfold postings have no locations")
+    return jobs
+
+
+def _parse_amazon(company, postings):
+    """amazon.jobs search results (Canada) -> Jobs.  Each location is a JSON string; the description is in the listing."""
+    jobs = []
+    for j in postings:
+        places = [json.loads(raw) if isinstance(raw, str) else raw for raw in j.get("locations") or []]
+        location = join_parts(*(location_element(country_place(place.get("normalizedLocation"))[0], "",
+                                                 str(place.get("type")).upper() == "REMOTE") for place in places))
+        details = f"https://www.amazon.jobs{j['job_path']}" if str(j.get("job_path")).startswith("/") else ""
+        jobs.append(_job(company, "amazon", id=str(j["id_icims"]), title=clean(j.get("title")),
+                         location=location or country_place(j.get("normalized_location"))[0],
+                         apply_url=on_site(j.get("url_next_step"), "amazon.jobs") or details, details_url=details,
+                         posted_at=local_day(j.get("posted_date"), "%B %d, %Y"), day_only=True,
+                         description=listing_text(j, "description", "basic_qualifications", "preferred_qualifications")))
+    return jobs
+
+
+def _parse_ibm(company, hits):
+    """IBM careers search results (Canada) -> Jobs.  A Confluent or Red Hat role is shown under that name.
+
+    The listing has only a generic summary and its job pages are behind a bot challenge, so these jobs are scored on
+    their titles.  "Multiple Cities" (within the Canada filter) reads as Canada.
+    """
+    jobs, offsite = [], 0
+    for hit in hits:
+        info = hit["_source"]
+        url = on_site(info.get("url"), "careers.ibm.com")
+        offsite += not url
+        if not url:
+            continue  # the Apply button opens this: it must stay on IBM's careers site
+        title, city = clean(info.get("title")), clean(info.get("field_keyword_19"))
+        place = "Canada (multiple cities)" if city.lower() == "multiple cities" else country_place(city)[0]
+        brand = next((b for b in IBM_BRANDS if re.search(rf"(?<!\w){re.escape(b)}(?!\w)", title)), None)
+        if brand:  # "Confluent - Principal Developer" reads "Confluent · Principal Developer"
+            title = re.sub(rf"^{re.escape(brand)}\s*[-–]\s*", "", title) or title
+        jobs.append(_job({**company, "name": brand} if brand else company, "ibm",
+                         id=(urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).get("jobId") or [hit["_id"]])[0], title=title,
+                         location=location_element(place, "", clean(info.get("field_keyword_17")).lower() == "remote"),
+                         apply_url=url, details_url=url, posted_at=workday_day(info.get("dcdate")), day_only=True))
+    require_most(offsite, len(hits), "IBM jobs have no careers.ibm.com link")
+    return jobs
+
+
+def atlassian_place(text):
+    """"Canada -     Canada" -> "Canada"; "Toronto - Canada" -> "Toronto, Canada"."""
+    return ", ".join(dict.fromkeys(filter(None, (clean(part) for part in text.split(" - ")))))
+
+
+def _parse_atlassian(company, listings):
+    """Atlassian's list of every job -> its Canadian Jobs.  It carries no posting date (only when a job was updated)."""
+    jobs, unplaced = [], 0
+    for j in listings:
+        places = [atlassian_place(p) for p in j.get("locations") or [] if isinstance(p, str) and p.strip()]
+        unplaced += not places
+        remote = any(p.lower() == "remote" for p in places)
+        canadian = [p for p in places if HOME.search(p)]
+        if not canadian:
+            continue
+        job_id = urllib.parse.quote(str(j["id"]))
+        details = f"https://www.atlassian.com/company/careers/details/{job_id}"
+        jobs.append(_job(company, "atlassian", id=job_id, title=clean(j.get("title")),
+                         location=join_parts(*(location_element(p, "", remote) for p in canadian)),
+                         apply_url=on_site(j.get("applyUrl"), "icims.com", "atlassian.com") or details,
+                         details_url=details, description=listing_text(j, "overview", "responsibilities", "qualifications")))
+    require_most(unplaced, len(listings), "Atlassian jobs have no locations")
     return jobs
 
 
 PARSERS = {"greenhouse": _parse_greenhouse, "lever": _parse_lever, "ashby": _parse_ashby,
-           "successfactors": _parse_successfactors, "eightfold": _parse_eightfold}
+           "successfactors": _parse_successfactors, "eightfold": _parse_eightfold, "amazon": _parse_amazon,
+           "ibm": _parse_ibm, "atlassian": _parse_atlassian}
 
 
 def parse_jobs(ats, company, payload):
@@ -1161,33 +1269,69 @@ class NoPcsx(FetchError):
     """The tenant refused the first PCSX request (HTTP 403): it serves only the older v2 API."""
 
 
-def eightfold_listing(host, domain, name):
-    """Every posting of an Eightfold tenant's Canada search, page by page (10 a request), through one API.
+def read_pages(page, system, cap, key="id"):
+    """Every posting of a paged Canada search: page(start) -> (postings, total), until the total is reached.
 
-    A listing that ends short of its count is an error, never a partial board (as for Workday).
+    A listing that ends short of its total is an error, never a partial board (as for Workday), and so is one over
+    `cap`: the country filter did not apply.
     """
-    positions, ids, count = [], set(), None
-    while count is None or len(positions) < count:
-        url = EIGHTFOLD_APIS[name].search.format(host=host, domain=domain, start=len(positions))
-        try:
-            data = get_json(url, headers=eightfold_headers(host), family="eightfold")
-        except FetchError as e:
-            if e.status == 403 and name == "pcsx" and not positions:
-                raise NoPcsx(str(e), 403) from None
-            raise
-        data = eightfold_unwrap(EIGHTFOLD_APIS[name], data)
-        batch, count = data["positions"], data["count"]
-        if not _is_int(count) or not isinstance(batch, list):
-            raise FetchError("unexpected payload: the Eightfold listing has no count or positions")
-        if count > EIGHTFOLD_MAX_POSTINGS:
-            raise FetchError(f"{count} postings in Eightfold's Canada search (over {EIGHTFOLD_MAX_POSTINGS}); run --audit")
-        fresh = [p for p in batch if p["id"] not in ids]
-        ids.update(p["id"] for p in fresh)
-        positions += fresh
+    postings, ids, total = [], set(), None
+    while total is None or len(postings) < total:
+        batch, total = page(len(postings))
+        if not _is_int(total) or not isinstance(batch, list):
+            raise FetchError(f"unexpected payload: the {system} listing has no count or postings")
+        if total > cap:
+            raise FetchError(f"{total} postings in {system}'s Canada search (over {cap}); run --audit")
+        fresh = [p for p in batch if p[key] not in ids]
+        ids.update(p[key] for p in fresh)
+        postings += fresh
         if not fresh:
             break
-    complete_listing(positions, count, "Eightfold")
-    return positions
+    complete_listing(postings, total, system)
+    return postings
+
+
+def eightfold_listing(host, domain, name):
+    """Every posting of an Eightfold tenant's Canada search, 10 a request, through one of its APIs."""
+    api = EIGHTFOLD_APIS[name]
+
+    def page(start):
+        try:
+            data = get_json(api.search.format(host=host, domain=domain, start=start), headers=eightfold_headers(host),
+                            family="eightfold")
+        except FetchError as e:
+            if e.status == 403 and name == "pcsx" and not start:
+                raise NoPcsx(str(e), 403) from None
+            raise
+        data = eightfold_unwrap(api, data)
+        return data["positions"], data["count"]
+    return read_pages(page, "Eightfold", EIGHTFOLD_MAX_POSTINGS)
+
+
+def fetch_amazon():
+    """Every Canadian posting on amazon.jobs, 100 a request."""
+    def page(start):
+        data = get_json(AMAZON_SEARCH.format(limit=AMAZON_PAGE, start=start))
+        return data["jobs"], data["hits"]
+    return read_pages(page, "Amazon", AMAZON_MAX_POSTINGS, key="id_icims")
+
+
+def fetch_ibm():
+    """Every Canadian posting in IBM's careers search (POST)."""
+    def page(start):
+        hits = get_json(IBM_SEARCH, {**IBM_QUERY, "from": start})["hits"]
+        return hits["hits"], hits["total"]["value"]
+    return read_pages(page, "IBM", IBM_MAX_POSTINGS, key="_id")
+
+
+def fetch_atlassian():
+    listings = get_json(ATLASSIAN_LISTINGS)
+    if not isinstance(listings, list):
+        raise FetchError("unexpected payload: Atlassian's listings are not a list")
+    return listings
+
+
+SINGLE_FETCHERS = {"amazon": fetch_amazon, "ibm": fetch_ibm, "atlassian": fetch_atlassian}
 
 
 def fetch_eightfold(company):
@@ -1206,6 +1350,9 @@ def fetch_board(company, cfg=None, now=None, plans=None, known=None):
         elif company["ats"] == "eightfold":
             listing = fetch_eightfold(company)
             jobs = Board(parse_jobs("eightfold", company, listing), len(listing[1]))
+        elif company["ats"] in SINGLE_FETCHERS:  # every posting, before the Canada filter: "0 jobs" only if none at all
+            postings = SINGLE_FETCHERS[company["ats"]]()
+            jobs = Board(parse_jobs(company["ats"], company, postings), len(postings))
         else:
             xml = company["ats"] == "successfactors"  # an RSS feed of the whole job list, not a JSON API
             url = ENDPOINTS[company["ats"]].format(slug=successfactors_host(company["slug"]) if xml else company["slug"])
@@ -1552,7 +1699,7 @@ def score_jobs(cfg, jobs, lookups=None):
             fill_from_workday_page(cfg, job, lookups)
         elif not job.description and job.ats == "eightfold":
             job.description = eightfold_description(job, lookups)
-        job.title_only = job.ats in ("greenhouse", "workday", "eightfold") and not job.description  # however the lookup failed
+        job.title_only = not job.description  # its lookup failed, or (IBM) there is none
         score_job(cfg, job)
 
 
@@ -1923,7 +2070,8 @@ def cap_pending(boards):
 
 def refresh_every(ats):
     """How long before a board of this kind is fetched again; None: every run.  (Read at call time: tests patch them.)"""
-    return {"workday": WORKDAY_EVERY, "successfactors": SUCCESSFACTORS_EVERY, "eightfold": EIGHTFOLD_EVERY}.get(ats)
+    return {"workday": WORKDAY_EVERY, "successfactors": SUCCESSFACTORS_EVERY, "eightfold": EIGHTFOLD_EVERY,
+            "atlassian": ATLASSIAN_EVERY}.get(ats)
 
 
 def board_due(company, board, now):
