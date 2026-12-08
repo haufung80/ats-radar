@@ -3254,6 +3254,18 @@ class RecruiteeTests(PollerTestCase):
         self.web.routes[HUAWEI_FEED] = {"offers": []}
         self.assertEqual(poller.fetch_board(HUAWEI), [])
 
+    def test_a_feed_that_suddenly_lists_less_than_half_is_a_failure_not_closed_jobs(self):
+        self.write_config(companies=[HUAWEI])
+        offers = [recruitee_offer(i, f"Senior Java Developer {i}") for i in range(1, 26)]
+        self.web.routes[HUAWEI_FEED] = {"offers": offers}
+        self.seed()
+        seen = set(self.board("recruitee/huaweicanada")["jobs"])
+        self.web.routes[HUAWEI_FEED] = {"offers": offers[:5]}  # a cut-short feed (Shopify's sitemap is guarded alike)
+        self.poll()
+        board = self.board("recruitee/huaweicanada")
+        self.assertEqual((board["fails"], set(board["jobs"])), (1, seen))
+        self.assertIn("unexpected payload", board["last_error"])
+
     def test_a_new_offer_alerts(self):
         self.write_config(companies=[HUAWEI])
         self.web.routes[HUAWEI_FEED] = {"offers": [recruitee_offer(1, "Procurement Assistant")]}

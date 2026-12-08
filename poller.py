@@ -74,6 +74,7 @@ SINGLE_BOARDS = {"amazon": "amazon.jobs", "ibm": "ibm.com", "atlassian": "atlass
                  "google": "google.com", "amd": "amd.com", "shopify": "shopify.com"}  # one fixed slug each
 ATS_NAMES = ("greenhouse", "lever", "ashby", "workday", "successfactors", "eightfold", "jsonld", "recruitee", *SINGLE_BOARDS)
 SITEMAP_HOSTS = ("successfactors", "jsonld")  # ATSs whose slug is a careers host, read from its /sitemap.xml
+WHOLE_LISTS = (*SITEMAP_HOSTS, "shopify", "recruitee")  # one answer is the employer's whole job list, unpaged
 AMAZON_SEARCH = "https://www.amazon.jobs/en/search.json?country=CAN&result_limit={limit}&offset={start}&sort=recent"
 AMAZON_PAGE = 100          # postings per Amazon request
 AMAZON_MAX_POSTINGS = 1000  # Canadian postings (349 on 2026-12-08); more means the country filter did not apply
@@ -953,6 +954,12 @@ def sitemap_entries(payload):
     return [{local_name(child.tag): clean(child.text) for child in node} for node in root]
 
 
+def placeless(url, lastmod, **links):
+    """A sitemap job whose link names no place: its page has it, and its <lastmod> dates it meanwhile."""
+    return dict(location="", partial_location=True, apply_url=url, lookup_url=url, posted_at=workday_day(lastmod),
+                day_only=True) | links
+
+
 def _parse_jsonld(company, payload):
     """A careers site's /sitemap.xml -> a Job per job page link, completed from that page's JSON-LD when it matters.
 
@@ -976,8 +983,7 @@ def _parse_jsonld(company, payload):
                                              if (found := shape.fullmatch(parts.path))), (None, "", ""))
             if not match:
                 continue  # a category or search page
-            where = dict(location="", partial_location=True, apply_url=url + apply_to, lookup_url=url + read_at,
-                         posted_at=workday_day(field.get("lastmod")), day_only=True)  # when it last changed, until the page says
+            where = placeless(url, field.get("lastmod"), apply_url=url + apply_to, lookup_url=url + read_at)
         jobs.append(_job(company, "jsonld", id=match["id"], title=deslug(match["title"]), details_url=url, **where))
     if off_site and not jobs:  # the site moved: not "no jobs"
         raise ValueError(f"every link ({off_site}) points off the careers site {host}")
@@ -986,14 +992,13 @@ def _parse_jsonld(company, payload):
 
 def _parse_shopify(company, entries):
     """Shopify's careers sitemap -> a Job per role (/careers/<title>_<uuid>).  The link names no place: a new role
-    passing the title rule has its page read (see shopify_page); its <lastmod> dates it meanwhile."""
+    passing the title rule has its page read (see shopify_posting); its <lastmod> dates it meanwhile."""
     jobs = []
     for entry in entries:
         url = on_site(entry.get("loc"), "www.shopify.com")
         if match := SHOPIFY_JOB.fullmatch(urllib.parse.urlsplit(url).path):
-            jobs.append(_job(company, "shopify", id=match["id"], title=deslug(match["title"]), location="",
-                             partial_location=True, apply_url=url, details_url=url, lookup_url=url,
-                             posted_at=workday_day(entry.get("lastmod")), day_only=True))
+            jobs.append(_job(company, "shopify", id=match["id"], title=deslug(match["title"]), details_url=url,
+                             **placeless(url, entry.get("lastmod"))))
     require_most(len(entries) - len(jobs), len(entries), "links in Shopify's careers sitemap are not job pages")
     return jobs
 
@@ -1005,7 +1010,7 @@ def _parse_amd(company, postings):
         if p.get("country_code") != "CA":
             continue  # the location filter is a search, not a guarantee
         city = clean(p.get("city"))
-        place = ", ".join(filter(None, (city.title() if city.isupper() else city, clean(p.get("state")), "Canada")))
+        place = location_element(", ".join(filter(None, (city.title() if city.isupper() else city, clean(p.get("state"))))), "Canada")
         job_id = urllib.parse.quote(str(p["req_id"]))
         details = AMD_JOB.format(id=job_id)
         jobs.append(_job(company, "amd", id=job_id, title=clean(p["title"]), location=place,
@@ -1021,13 +1026,13 @@ def _parse_recruitee(company, payload):
     jobs = []
     for o in payload["offers"]:
         remote = o.get("remote") is True
-        places = [", ".join(filter(None, (clean(place.get(key)) for key in ("city", "state", "country"))))
+        places = [location_element(", ".join(filter(None, (clean(place.get("city")), clean(place.get("state"))))),
+                                   COUNTRY_CODES.get(place.get("country_code"), place.get("country")), remote)
                   for place in o.get("locations") or [] if isinstance(place, dict)]
         details = (on_site(o.get("careers_url"), "recruitee.com")
                    or f"https://{company['slug']}.recruitee.com/o/{urllib.parse.quote(str(o['slug']))}")
         jobs.append(_job(company, "recruitee", id=str(o["id"]), title=clean(o["title"]),
-                         location=join_parts(*(location_element(place, "", remote) for place in places))
-                         or location_element(o.get("location"), "", remote),
+                         location=join_parts(*places) or location_element(o.get("location"), "", remote),
                          apply_url=on_site(o.get("careers_apply_url"), "recruitee.com") or details, details_url=details,
                          posted_at=parse_dt(str(o.get("published_at") or "").replace(" UTC", "+00:00")),
                          description=listing_text(o, "description", "requirements")))
@@ -1820,10 +1825,7 @@ def jsonld_posting(page):
 
 
 def address_text(address):
-    """A schema.org PostalAddress -> "Toronto, Ontario, Canada" (iCIMS writes "UNAVAILABLE" for what it lacks); a
-    plain-text address ("Remote - Americas") as it is."""
-    if isinstance(address, str):
-        return clean(address)
+    """A schema.org PostalAddress -> "Toronto, Ontario, Canada" (iCIMS writes "UNAVAILABLE" for what it lacks)."""
     parts = [clean(str(address.get(key) or "")) for key in ("addressLocality", "addressRegion", "addressCountry")]
     return country_place(", ".join(part for part in parts if part not in ("", "UNAVAILABLE")))[0]
 
@@ -1834,7 +1836,7 @@ def apply_jsonld_posting(job, posting):
     places = posting.get("jobLocation") or []
     places = places if isinstance(places, list) else [places]
     addresses = [place.get("address") for place in places if isinstance(place, dict)]
-    location = join_parts(*(location_element(address_text(a), "", remote) for a in addresses if isinstance(a, (dict, str))))
+    location = join_parts(*(location_element(address_text(a), "", remote) for a in addresses if isinstance(a, dict)))
     if location:
         job.location, job.partial_location = location, False
     job.title = html_to_text(str(posting["title"])) or job.title
@@ -1843,9 +1845,9 @@ def apply_jsonld_posting(job, posting):
     job.day_only = True
 
 
-def jsonld_page(job, lookups):
-    """The JobPosting on a JSON-LD careers site's job page; None when it cannot be had this run."""
-    return job_page(job, lookups, None, jsonld_posting, fetch=http_bytes)
+def html_page(read):
+    """A page reader for a careers site's HTML job page: `read`(its bytes), None when it cannot be had this run."""
+    return lambda job, lookups: job_page(job, lookups, None, read, fetch=http_bytes)
 
 
 class Microdata(HTMLParser):
@@ -1897,16 +1899,11 @@ def shopify_posting(page):
         return None
     return {"title": props["title"][0], "datePosted": (props.get("datePosted") or [None])[0],
             "description": " ".join(props.get("description", [])),
-            "jobLocation": [{"address": address} for address in props.get("address", [])]}
+            "jobLocation": [{"address": {"addressLocality": address}} for address in props.get("address", [])]}
 
 
-def shopify_page(job, lookups):
-    """The posting on a Shopify job page; None when it cannot be had this run."""
-    return job_page(job, lookups, None, shopify_posting, fetch=http_bytes)
-
-
-PAGE_READERS = {"workday": (workday_page, apply_workday_page), "jsonld": (jsonld_page, apply_jsonld_posting),
-                "shopify": (shopify_page, apply_jsonld_posting)}
+PAGE_READERS = {"workday": (workday_page, apply_workday_page), "jsonld": (html_page(jsonld_posting), apply_jsonld_posting),
+                "shopify": (html_page(shopify_posting), apply_jsonld_posting)}
 
 
 def fill_from_page(cfg, job, lookups):
@@ -2444,7 +2441,7 @@ def poll_once(cfg, state, notifier, now):
         if key not in results:
             continue  # a slow board that is not due (or did not fit in this run): nothing about it changes
         outcome = results[key]
-        if (company["ats"] in SITEMAP_HOSTS and not isinstance(outcome, FetchError)
+        if (company["ats"] in WHOLE_LISTS and not isinstance(outcome, FetchError)
                 and board.get("count", 0) >= 20 and len(outcome) * 2 < board["count"]
                 and board["fails"] < FAIL_ALERT_AT):  # ...unless it stays that small: then it is the new size
             # the whole job list shrank by half in one fetch: an incomplete feed, not 50% of the jobs closing at once
@@ -2559,8 +2556,8 @@ def send_seed_digest(cfg, notifier, now, today, seeded, lookups=None):
     tiers = Counter(job.tier for job in recent)
     listed = newest_first(job for job in recent if job.tier != DIGEST)
     names = [company["name"] for company, _, _ in seeded]
-    undated = [company["name"] for company, _, board_jobs in seeded  # (a JSON-LD or Shopify page dates its job)
-               if board_jobs and company["ats"] not in PAGE_READERS and not any(j.posted_at for j in board_jobs)]
+    undated = [company["name"] for company, _, board_jobs in seeded  # (a JSON-LD site dates a job on its page)
+               if board_jobs and company["ats"] != "jsonld" and not any(j.posted_at for j in board_jobs)]
     shown = ", ".join(names[:6]) + (f" and {len(names) - 6} more" if len(names) > 6 else "")
     header = f"👀 Now watching <b>{esc(shown)}</b> — {plural(len(matches), 'matching role')} open."
     lines = []
