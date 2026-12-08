@@ -1,0 +1,45 @@
+
+        
+
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.google.com/schemas/sitemap-desktop/1.0 http://www.google.com/schemas/sitemap-desktop/1.0/sitemap-desktop.xsd">
+
+    
+    <url>
+        <loc>https://careers.opentext.com/us/en</loc>
+        <lastmod>2026-12-08T14:14:35+00:00</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>0.8</priority>
+    </url>
+<url>
+        <loc>https://careers.opentext.com/us/en/sweden</loc>
+        <lastmod>2026-12-08T14:14:35+00:00</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>0.8</priority>
+    </url>
+<url>
+        <loc>https://careers.opentext.com/us/en/job/52474/Senior-Software-Developer-Java</loc>
+        <lastmod>2026-12-04T10:48:39+00:00</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>0.8</priority>
+    </url>
+<url>
+        <loc>https://careers.opentext.com/us/en/job/53410/Senior-Software-Developer-Java</loc>
+        <lastmod>2026-12-01T02:48:37+00:00</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>0.8</priority>
+    </url>
+<url>
+        <loc>https://careers.opentext.com/us/en/job/28667/Systems-Integration-Analyst-APJ-EMEA</loc>
+        <lastmod>2026-11-21T01:49:32+00:00</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>0.8</priority>
+    </url>
+<url>
+        <loc>https://careers.opentext.com/us/en/job/54027/Director-Product-Management</loc>
+        <lastmod>2026-11-21T01:49:32+00:00</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>0.8</priority>
+    </url>
+</urlset>

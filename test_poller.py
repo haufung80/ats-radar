@@ -246,6 +246,8 @@ INTUIT = {"name": "Intuit", "ats": "jsonld", "slug": "jobs.intuit.com"}
 MACKENZIE = {"name": "Mackenzie Investments", "ats": "jsonld", "slug": "careersen-mackenzieinvestments.icims.com"}
 INTUIT_MAP = "https://jobs.intuit.com/sitemap.xml"
 MACKENZIE_MAP = "https://careersen-mackenzieinvestments.icims.com/sitemap.xml"
+OPENTEXT = {"name": "OpenText", "ats": "jsonld", "slug": "careers.opentext.com"}
+OPENTEXT_MAP = "https://careers.opentext.com/sitemap.xml"
 GOOGLE = {"name": "Google", "ats": "google", "slug": "google.com"}
 
 
@@ -1577,6 +1579,12 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(request.get_header("User-agent"), poller.USER_AGENT)
         self.assertEqual(urlopen.call_args.kwargs["timeout"], 12)
 
+    def test_a_link_with_non_ascii_characters_is_percent_encoded(self):
+        with mock.patch("urllib.request.urlopen", return_value=self.Response(b'{"ok": 1}')) as urlopen:
+            REAL_HTTP_JSON("https://careers.adobe.com/us/en/job/R1/Senior-Engineer-—-AI?a=b%20c&d=é")
+        self.assertEqual(urlopen.call_args.args[0].full_url,
+                         "https://careers.adobe.com/us/en/job/R1/Senior-Engineer-%E2%80%94-AI?a=b%20c&d=%C3%A9")
+
     def test_asks_for_gzip_and_decompresses_it(self):
         body = gzip.compress('{"jobs": ["é"]}'.encode("utf-8"))
         response = self.Response(body, headers={"Content-Encoding": "gzip"})
@@ -2872,8 +2880,8 @@ class SingleEmployerTests(PollerTestCase):
 
 
 class JsonLdTests(PollerTestCase):
-    """Intuit, Moody's (Radancy) and Mackenzie, Kinaxis (iCIMS): a careers site's sitemap lists its job pages, and
-    each page's JSON-LD describes the job."""
+    """Intuit, Moody's (Radancy), Mackenzie, Kinaxis (iCIMS) and OpenText (Phenom): a careers site's sitemap lists its
+    job pages, and each page's JSON-LD describes the job."""
 
     def setUp(self):
         super().setUp()
@@ -2989,6 +2997,41 @@ class JsonLdTests(PollerTestCase):
         self.poll()
         [alert] = self.texts()
         self.assertIn("Senior Software Engineer", alert)
+
+    def test_a_phenom_sitemap_lists_jobs_whose_place_is_on_their_page(self):
+        self.web.routes[OPENTEXT_MAP] = fixture_bytes("jsonld_phenom_sitemap.xml")
+        jobs = poller.fetch_board(OPENTEXT)  # the home and country pages are not jobs
+        self.assertEqual([j.id for j in jobs], ["52474", "53410", "28667", "54027"])
+        java = jobs[0]
+        self.assertEqual((java.title, java.location, java.partial_location), ("Senior Software Developer Java", "", True))
+        url = "https://careers.opentext.com/us/en/job/52474/Senior-Software-Developer-Java"
+        self.assertEqual((java.apply_url, java.details_url, java.lookup_url), (url, url, url))  # its page has the Apply button
+        self.assertEqual(java.posted_at, toronto_day(2026, 12, 4))  # its <lastmod>, until its page gives datePosted
+        posting = poller.jsonld_posting(fixture_bytes("jsonld_phenom_job.html"))
+        poller.apply_jsonld_posting(java, posting)  # one jobLocation, not a list
+        self.assertEqual((java.title, java.location, java.partial_location),
+                         ("Senior Software Developer (Java)", "Richmond Hill, Ontario, Canada", False))
+        self.assertEqual(java.posted_at, toronto_day(2026, 11, 22))
+        self.assertIn("Java", java.description)
+        self.web.routes[OPENTEXT_MAP] = sitemap("https://careers.opentext.com/global/en/job/R0077739/Software-Engineer-3")
+        self.assertEqual([j.id for j in poller.fetch_board(OPENTEXT)], ["R0077739"])  # other locales, lettered ids
+
+    def test_a_closed_phenom_role_without_a_job_posting_waits_for_the_next_run(self):
+        self.write_config(companies=[OPENTEXT])
+        self.web.routes[OPENTEXT_MAP] = sitemap()
+        self.seed()
+        role = "https://careers.opentext.com/us/en/job/52474/Senior-Software-Developer-Java"
+        self.web.routes[OPENTEXT_MAP] = sitemap(role)
+        self.web.routes[role] = b'<html><head><script type="application/ld+json"></script></head></html>'  # its "expired" page
+        self.poll()
+        self.assertEqual(self.tg.sent, [])
+        self.assertNotIn("52474", self.board("jsonld/careers.opentext.com")["jobs"])  # undecided, never "not in Canada"
+        self.web.routes[role] = jsonld_page("Senior Software Developer (Java)", ("Toronto", "Ontario", "CAN"),
+                                            posted=NOW.date().isoformat())
+        self.poll()
+        [alert] = self.texts()
+        self.assertTrue(alert.startswith("🔥 <b>OpenText</b> · Senior Software Developer (Java)"), alert)
+        self.assertIn("📍 Toronto", alert)
 
 
 class GoogleTests(PollerTestCase):

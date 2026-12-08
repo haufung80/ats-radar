@@ -94,6 +94,9 @@ GOOGLE_DATA = re.compile(r"AF_initDataCallback\(\{key: 'ds:1',.*?data:(.*?), sid
 NEWEST_ONLY = ("google",)  # boards that list only their newest roles: a role that drops off has not closed
 RADANCY_JOB = re.compile(r"(?:/[a-z]{2})?/job/(?P<city>[^/]+)/(?P<title>[^/]+)/\d+/(?P<id>\d+)/?")  # /job/toronto/<title>/27595/<id>
 ICIMS_JOB = re.compile(r"/jobs/(?P<id>\d+)/(?P<title>[^/]+)/job/?")  # /jobs/6071/<title>/job: no place
+PHENOM_JOB = re.compile(r"/[a-z]{2,6}/[a-z]{2}/job/(?P<id>[A-Za-z0-9]+)/(?P<title>[^/]+)/?")  # /us/en/job/R0077739/<title>: no place
+PLACELESS_JOBS = ((ICIMS_JOB, "?mode=apply", "?in_iframe=1"),  # (link shape, Apply suffix, suffix to read the page):
+                  (PHENOM_JOB, "", ""))                        # iCIMS read without its frame; Phenom's page has Apply
 JSONLD = re.compile(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", re.S | re.I)
 WORKDAY_DOMAIN = "myworkdayjobs.com"
 WORKDAY_GAP = 1.5          # seconds between any two Workday requests: every tenant sits behind the same Cloudflare
@@ -934,9 +937,9 @@ def _parse_jsonld(company, payload):
     """A careers site's /sitemap.xml -> a Job per job page link, completed from that page's JSON-LD when it matters.
 
     Radancy links name the city (/job/toronto/<title>/27595/<id>), so only a new role passing the title and location
-    rules has its page read.  iCIMS links name no place (/jobs/<id>/<title>/job): each new role passing the title rule
-    has its page read for the place; its <lastmod> dates it meanwhile (Radancy's is the sitemap's own build time).
-    Links off the careers site are ignored.
+    rules has its page read.  iCIMS (/jobs/<id>/<title>/job) and Phenom (/us/en/job/<id>/<title>) links name no
+    place: each new role passing the title rule has its page read for the place; its <lastmod> dates it meanwhile
+    (Radancy's is the sitemap's own build time).  Links off the careers site are ignored.
     """
     host = careers_host(company["slug"])
     try:
@@ -955,11 +958,13 @@ def _parse_jsonld(company, payload):
             continue
         if match := RADANCY_JOB.fullmatch(parts.path):
             where = dict(location=deslug(match["city"]), apply_url=url, lookup_url=url)
-        elif match := ICIMS_JOB.fullmatch(parts.path):  # the place is on the page (read without its frame)
-            where = dict(location="", partial_location=True, apply_url=f"{url}?mode=apply", lookup_url=f"{url}?in_iframe=1",
+        else:  # the place is on the page
+            match, apply_to, read_at = next(((found, apply_to, read_at) for shape, apply_to, read_at in PLACELESS_JOBS
+                                             if (found := shape.fullmatch(parts.path))), (None, "", ""))
+            if not match:
+                continue  # a category or search page
+            where = dict(location="", partial_location=True, apply_url=url + apply_to, lookup_url=url + read_at,
                          posted_at=workday_day(field.get("lastmod")), day_only=True)  # when it last changed, until the page says
-        else:
-            continue  # a category or search page
         jobs.append(_job(company, "jsonld", id=match["id"], title=deslug(match["title"]), details_url=url, **where))
     if off_site and not jobs:  # the site moved: not "no jobs"
         raise ValueError(f"every link ({off_site}) points off the careers site {host}")
@@ -1085,7 +1090,9 @@ def http_bytes(url, body=None, headers=None):
 
     One retry after 2 s on timeouts and 5xx; a 4xx (including 429, "too many requests") is raised at once.
     Extra `headers` never replace our own User-Agent.  A host in keep_cookies gets back the cookies it set.
+    A link with non-ASCII characters (a sitemap's "…-engineer-—-ai") is percent-encoded first, as a browser does.
     """
+    url = urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%~")  # only what urllib can't send; escapes stay as they are
     cookies = (urllib.parse.urlsplit(url).hostname or "") in _cookie_hosts
     open_url = _cookie_opener.open if cookies else urllib.request.urlopen
     headers = {**(headers or {}), "User-Agent": USER_AGENT, "Accept": "application/json", "Accept-Encoding": "gzip"}
