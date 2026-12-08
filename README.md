@@ -312,7 +312,7 @@ Workday board and (S) a SuccessFactors one. `targets.json` is the source of trut
 | Sector | Companies |
 |---|---|
 | **Banks** (9) | ★ TD (W), ★ RBC (W), ★ BMO (W), ★ CIBC (W), ★ Capital One (W), ★ Citi (W), ★ Scotiabank (S), EQ Bank, Bank of America (W) |
-| **Capital markets, exchanges and pensions** (18) | ★ Questrade, ★ TMX Group (W), ★ CPP Investments (W), ★ Fidelity Canada (W), Ontario Teachers' (W), HOOPP (W), OMERS (W), State Street (W), Northern Trust (W), Broadridge (W), Synechron (W), Morningstar (W), CI Financial (W), Brookfield (W), SS&C (W), IMCO (W), SimCorp (W), Nasdaq |
+| **Capital markets, exchanges and pensions** (18) | ★ Questrade, ★ TMX Group (W), ★ CPP Investments (W), ★ Fidelity Canada (W), ★ Nasdaq, Ontario Teachers' (W), HOOPP (W), OMERS (W), State Street (W), Northern Trust (W), Broadridge (W), Synechron (W), Morningstar (W), CI Financial (W), Brookfield (W), SS&C (W), IMCO (W), SimCorp (W) |
 | **Trading firms** (9) | Jane Street, Hudson River Trading, Jump Trading, Optiver, IMC Trading, DRW, Tower Research Capital, Five Rings, Virtu Financial |
 | **Consulting and IT services** (8) | ★ Capco, ★ Accenture (W), Quantiphi (W), Konrad Group, BDO Canada (W), Bounteous, Levio, MobSquad |
 | **Insurers** (7) | ★ Manulife (W), Sun Life (W), Intact (W), Aviva (W), Foresters (W), PolicyMe, Gore Mutual Insurance |
