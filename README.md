@@ -2,7 +2,7 @@
 
 Get a Telegram alert within minutes of a matching job going live, then apply from your phone.
 
-ATS Radar watches the public job boards of **234 companies**: banks, capital-markets firms, insurers, payment
+ATS Radar watches the public job boards of **233 companies**: banks, capital-markets firms, insurers, payment
 networks, fintech, crypto and big tech. It sends you every new engineering role in the **Greater Toronto Area** or
 **open to Canada**, scored against your skills, so the best fits ring and the rest wait quietly.
 
@@ -306,13 +306,13 @@ Identical postings (same company, title and description, e.g. one requisition po
 
 ## Companies watched
 
-**234 boards:** 94 Greenhouse, 61 Workday, 55 Ashby, 22 Lever and 2 SuccessFactors. ★ marks a priority company (+2 fit); (W) marks a
+**233 boards:** 94 Greenhouse, 60 Workday, 55 Ashby, 22 Lever and 2 SuccessFactors. ★ marks a priority company (+2 fit); (W) marks a
 Workday board and (S) a SuccessFactors one. `targets.json` is the source of truth; this table is updated with it.
 
 | Sector | Companies |
 |---|---|
 | **Banks** (9) | ★ TD (W), ★ RBC (W), ★ BMO (W), ★ CIBC (W), ★ Capital One (W), ★ Citi (W), ★ Scotiabank (S), EQ Bank, Bank of America (W) |
-| **Capital markets, exchanges and pensions** (18) | ★ Questrade, ★ TMX Group (W), ★ CPP Investments (W), ★ Fidelity Canada (W), Nasdaq (W), Ontario Teachers' (W), HOOPP (W), OMERS (W), State Street (W), Northern Trust (W), Broadridge (W), Synechron (W), Morningstar (W), CI Financial (W), Brookfield (W), SS&C (W), IMCO (W), SimCorp (W) |
+| **Capital markets, exchanges and pensions** (17) | ★ Questrade, ★ TMX Group (W), ★ CPP Investments (W), ★ Fidelity Canada (W), Ontario Teachers' (W), HOOPP (W), OMERS (W), State Street (W), Northern Trust (W), Broadridge (W), Synechron (W), Morningstar (W), CI Financial (W), Brookfield (W), SS&C (W), IMCO (W), SimCorp (W) |
 | **Trading firms** (9) | Jane Street, Hudson River Trading, Jump Trading, Optiver, IMC Trading, DRW, Tower Research Capital, Five Rings, Virtu Financial |
 | **Consulting and IT services** (8) | ★ Capco, ★ Accenture (W), Quantiphi (W), Konrad Group, BDO Canada (W), Bounteous, Levio, MobSquad |
 | **Insurers** (7) | ★ Manulife (W), Sun Life (W), Intact (W), Aviva (W), Foresters (W), PolicyMe, Gore Mutual Insurance |
@@ -340,6 +340,7 @@ URL with `f_TPR=r7200&sortBy=DD` shows roles from the last 2 hours, newest first
 | National Bank | Avature (`emplois.bnc.ca`) | No standard feed |
 | Rippling | Its own recruiting product | No standard feed |
 | ecobee, FreshBooks, League, DraftKings, Miratech, Index Exchange | Other hiring sites | Not on Greenhouse, Lever, Ashby or Workday (checked 2026-12-02) |
+| Nasdaq | Workday (`nasdaq.wd1/Global_External_Site`) | Its job feed has answered HTTP 403 since 2026-12-07 (an HTML error page); re-add when it answers again |
 | Loblaw Digital | Workday (`myview.wd3/Loblaw-Digital_Careers_Carrieres`) | Lists no jobs today; add it when it does |
 | Amazon | Its own careers site (`amazon.jobs`) | Public JSON search: about 90 Toronto software roles (checked 2026-12-07); a reader is feasible |
 | Shopify, Uber, Atlassian, Google, Microsoft, Meta | Their own careers sites | No public feed (Microsoft's and Google's answer 403 / 404) |

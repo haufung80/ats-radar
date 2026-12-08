@@ -118,7 +118,6 @@
     {"name": "Capital One", "ats": "workday", "slug": "capitalone.wd12/Capital_One", "priority": true},
     {"name": "Citi", "ats": "workday", "slug": "citi.wd5/2", "priority": true},
     {"name": "TMX Group", "ats": "workday", "slug": "tmx.wd3/TMX_Careers", "priority": true},
-    {"name": "Nasdaq", "ats": "workday", "slug": "nasdaq.wd1/Global_External_Site"},
     {"name": "CPP Investments", "ats": "workday", "slug": "cppib.wd10/cppinvestments", "priority": true},
     {"name": "Ontario Teachers'", "ats": "workday", "slug": "otppb.wd3/OntarioTeachers_Careers"},
     {"name": "HOOPP", "ats": "workday", "slug": "hoopp.wd10/HOOPP"},
