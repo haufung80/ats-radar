@@ -397,6 +397,11 @@ URL with `f_TPR=r7200&sortBy=DD` shows roles from the last 2 hours, newest first
 
 2. Add `{"name": "…", "ats": "…", "slug": "…"}` to `companies` in `targets.json`. Add `"priority": true` for a
    favourite.
+   - **Ashby companies that embed their board.** Some companies show their Ashby board inside their own careers
+     page and switch off `jobs.ashbyhq.com/<slug>`, so a job link there says "job not found". For those, add
+     `"careers_page": "<their careers page>"` (Didero: `https://www.didero.ai/careers`), and alerts link to
+     `<careers page>?ashby_jid=<job id>`, which opens the role on their page (its form is behind the page's
+     Application tab, one tap away).
 3. Commit. Telegram confirms within a few minutes: a wrong slug fails the check (Greenhouse, Workday and Eightfold
    answer 404 or 403, Lever and Ashby answer with an empty list, which shows as "0 jobs").
 

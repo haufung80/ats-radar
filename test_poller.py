@@ -551,6 +551,29 @@ class ParsingTests(PollerTestCase):
         self.assertEqual(jobs[0].apply_url, "https://jobs.ashbyhq.com/initech/a1/application")
         self.assertEqual(jobs[1].description, "Java role")
 
+    def test_an_embedded_ashby_board_links_to_the_companys_own_page(self):
+        # Didero switched off jobs.ashbyhq.com/didero (every link there says "job not found"), but its own careers
+        # page opens a role from ?ashby_jid=<id>.
+        payload = {"jobs": [ashby_job("6161c8f9", "Senior Forward Deployed Engineer", location="Toronto")]}
+        for page, link in (("https://www.didero.ai/careers", "https://www.didero.ai/careers?ashby_jid=6161c8f9"),
+                           ("https://x.example/jobs?lang=en", "https://x.example/jobs?lang=en&ashby_jid=6161c8f9")):
+            job, = poller.parse_jobs("ashby", {**INITECH, "careers_page": page}, payload)
+            self.assertEqual((job.apply_url, job.details_url), (link, link))
+            self.assertNotIn("ashbyhq", json.dumps(poller.alert_buttons(real_config(), job)))
+
+    def test_careers_page_must_be_an_ashby_companys_https_page(self):
+        good = {**INITECH, "careers_page": "https://www.didero.ai/careers"}
+        self.assertEqual(poller.validate_config({**copy.deepcopy(BASE_CONFIG), "companies": [good]}), [])
+        for company in ({**INITECH, "careers_page": "http://www.didero.ai/careers"},
+                        {**INITECH, "careers_page": "www.didero.ai/careers"},
+                        {**INITECH, "careers_page": "https://www.didero.ai/careers#jobs"},
+                        {**INITECH, "careers_page": "https://[bad"},  # urlsplit raises: a problem, not a crash
+                        {**INITECH, "careers_page": 7},
+                        {**INITECH, "careers_page": "https://www.didero.ai/careers "},  # a phone edit's stray space
+                        {**GLOBEX, "careers_page": "https://globex.example/careers"}):
+            problems = poller.validate_config({**copy.deepcopy(BASE_CONFIG), "companies": [company]})
+            self.assertIn("careers_page is for an Ashby company", "\n".join(problems))
+
     def test_unexpected_payload_is_a_fetch_error_not_a_crash(self):
         self.web.routes[LEVER_LIST] = {"ok": False}
         with self.assertRaisesRegex(poller.FetchError, "unexpected payload"):
@@ -2582,7 +2605,7 @@ class EightfoldTests(PollerTestCase):
         self.assertEqual(java.posted_at, datetime(2026, 9, 25, 21, 55, 30, tzinfo=timezone.utc))
         self.assertTrue(java.priority)
 
-    def test_descriptions_come_from_each_apis_job_page(self):
+    def test_descriptions_come_from_each_apis_careers_page(self):
         lookups = poller.Lookups()
         job = poller.parse_jobs("eightfold", EF, ("pcsx", [ef_position(1, "Senior Java Developer")]))[0]
         self.web.routes[ef_details(1)] = fixture("eightfold_pcsx_details.json")

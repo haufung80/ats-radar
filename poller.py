@@ -237,7 +237,7 @@ WORKDAY_POSTED = re.compile(r"posted\s+(today|yesterday|(\d+)\+?\s+days?\s+ago)"
 FILTER_KEYS = ("role", "never", "junior", "senior", "places", "places_in_ontario")
 SCORING_KEYS = ("skills", "penalties", "priority_bonus", "hot_score")
 ALERT_KEYS = ("quiet_below_hot", "max_per_run", "digest_days", "checkin_hour")
-COMPANY_KEYS = ("name", "ats", "slug", "priority")
+COMPANY_KEYS = ("name", "ats", "slug", "priority", "careers_page")
 TOP_KEYS = ("filters", "scoring", "alerts", "companies")
 
 
@@ -350,6 +350,9 @@ def validate_config(raw):
                 problems.append(f"{label}: slug must be letters, digits, '.', '_' or '-'")
         if "priority" in company and not isinstance(company["priority"], bool):
             problems.append(f"{label}: priority must be true or false")
+        if "careers_page" in company and not (ats == "ashby" and is_careers_page(company["careers_page"])):
+            problems.append(f"{label}: careers_page is for an Ashby company: its own careers page, like "
+                            "https://www.didero.ai/careers")
         if slug_ok and ats in ATS_NAMES:
             key = board_key(company)
             if key in seen:
@@ -714,7 +717,20 @@ def _ashby_country(entry):
     return ((entry.get("address") or {}).get("postalAddress") or {}).get("addressCountry") or ""
 
 
+def is_careers_page(url):
+    """Whether `url` can be an embedded Ashby board's careers page: https, a host, no #fragment or spaces."""
+    try:
+        parts = urllib.parse.urlsplit(url) if isinstance(url, str) else None
+    except ValueError:
+        return False
+    return bool(parts and parts.scheme == "https" and parts.hostname and not parts.fragment
+                and not re.search(r"\s", url))
+
+
 def _parse_ashby(company, payload):
+    # A company that embeds its board can switch off jobs.ashbyhq.com, whose links then say "job not found";
+    # its own page opens a role with ?ashby_jid=<id>, Ashby's link for embedded boards.
+    page = company.get("careers_page")
     jobs = []
     for j in payload["jobs"]:
         if j.get("isListed") is False:
@@ -724,8 +740,11 @@ def _parse_ashby(company, payload):
                               *(location_element(s.get("location"), _ashby_country(s), remote)
                                 for s in j.get("secondaryLocations") or []))
         job_url = j.get("jobUrl") or ""
+        apply_url = j.get("applyUrl") or job_url
+        if page:
+            job_url = apply_url = page + ("&" if "?" in page else "?") + urllib.parse.urlencode({"ashby_jid": j["id"]})
         jobs.append(_job(company, "ashby", id=str(j["id"]), title=clean(j.get("title")), location=location,
-                         apply_url=j.get("applyUrl") or job_url, details_url=job_url,
+                         apply_url=apply_url, details_url=job_url,
                          posted_at=parse_dt(j.get("publishedAt")),
                          description=clean(j.get("descriptionPlain")) or html_to_text(j.get("descriptionHtml"))))
     return jobs

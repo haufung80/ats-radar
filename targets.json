@@ -249,7 +249,7 @@
     {"name": "Solink", "ats": "ashby", "slug": "solink"},
     {"name": "turbopuffer", "ats": "ashby", "slug": "turbopuffer"},
     {"name": "Staffbase", "ats": "greenhouse", "slug": "staffbase"},
-    {"name": "Didero", "ats": "ashby", "slug": "didero"},
+    {"name": "Didero", "ats": "ashby", "slug": "didero", "careers_page": "https://www.didero.ai/careers"},
     {"name": "IXL Learning", "ats": "greenhouse", "slug": "ixllearning"},
     {"name": "Cresta", "ats": "greenhouse", "slug": "cresta"},
     {"name": "LanceDB", "ats": "ashby", "slug": "lancedb"},
