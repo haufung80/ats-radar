@@ -25,6 +25,7 @@ import argparse
 import gzip
 import html
 import http.client
+import http.cookiejar
 import io
 import json
 import os
@@ -68,8 +69,10 @@ EIGHTFOLD_CHECK_BUDGET = 240  # seconds of Eightfold listing for --check, --dry-
 EIGHTFOLD_PAGE = 10        # postings per Eightfold request (it ignores a bigger num)
 EIGHTFOLD_MAX_POSTINGS = 400  # Canadian postings; more means the location filter did not apply
 EIGHTFOLD_RETRY_WAITS = (10,)  # seconds before retrying an Eightfold request answered with HTTP 429
-SINGLE_BOARDS = {"amazon": "amazon.jobs", "ibm": "ibm.com", "atlassian": "atlassian.com"}  # an employer's own site: fixed slug
-ATS_NAMES = ("greenhouse", "lever", "ashby", "workday", "successfactors", "eightfold", *SINGLE_BOARDS)
+SINGLE_BOARDS = {"amazon": "amazon.jobs", "ibm": "ibm.com", "atlassian": "atlassian.com",  # an employer's own site:
+                 "google": "google.com"}  # one fixed slug each
+ATS_NAMES = ("greenhouse", "lever", "ashby", "workday", "successfactors", "eightfold", "jsonld", *SINGLE_BOARDS)
+SITEMAP_HOSTS = ("successfactors", "jsonld")  # ATSs whose slug is a careers host, read from its /sitemap.xml
 AMAZON_SEARCH = "https://www.amazon.jobs/en/search.json?country=CAN&result_limit={limit}&offset={start}&sort=recent"
 AMAZON_PAGE = 100          # postings per Amazon request
 AMAZON_MAX_POSTINGS = 1000  # Canadian postings (349 on 2026-12-08); more means the country filter did not apply
@@ -83,6 +86,15 @@ IBM_QUERY = {"appId": "careers", "scopes": ["careers2"], "query": {"bool": {"mus
              "_source": ["title", "url", "field_keyword_17", "field_keyword_19", "dcdate"]}  # workplace, city, date
 ATLASSIAN_LISTINGS = "https://www.atlassian.com/endpoint/careers/listings"  # every Atlassian job (1.5 MB)
 ATLASSIAN_EVERY = timedelta(minutes=55)  # the whole list each time: hourly
+GOOGLE_RESULTS = ("https://www.google.com/about/careers/applications/jobs/results"
+                  "?location=Toronto%2C%20ON%2C%20Canada&sort_by=date")  # page 1 only: robots.txt disallows ?page=
+GOOGLE_JOB = "https://www.google.com/about/careers/applications/jobs/results/{id}"
+GOOGLE_EVERY = timedelta(minutes=25)  # a 1.5 MB page; Google posts a few Toronto-area roles a day, far fewer than 20
+GOOGLE_DATA = re.compile(r"AF_initDataCallback\(\{key: 'ds:1',.*?data:(.*?), sideChannel: \{\}\}\);", re.S)
+NEWEST_ONLY = ("google",)  # boards that list only their newest roles: a role that drops off has not closed
+RADANCY_JOB = re.compile(r"(?:/[a-z]{2})?/job/(?P<city>[^/]+)/(?P<title>[^/]+)/\d+/(?P<id>\d+)/?")  # /job/toronto/<title>/27595/<id>
+ICIMS_JOB = re.compile(r"/jobs/(?P<id>\d+)/(?P<title>[^/]+)/job/?")  # /jobs/6071/<title>/job: no place
+JSONLD = re.compile(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", re.S | re.I)
 WORKDAY_DOMAIN = "myworkdayjobs.com"
 WORKDAY_GAP = 1.5          # seconds between any two Workday requests: every tenant sits behind the same Cloudflare
 WORKDAY_EVERY = timedelta(minutes=25)  # a Workday board is fetched again after this: about every third 10-minute run
@@ -128,6 +140,7 @@ ENDPOINTS = {
     "lever": "https://api.lever.co/v0/postings/{slug}?mode=json",
     "ashby": "https://api.ashbyhq.com/posting-api/job-board/{slug}",
     "successfactors": "https://{slug}/sitemap.xml",  # slug: the careers host; an RSS feed of every job (/services/ is robots-disallowed)
+    "jsonld": "https://{slug}/sitemap.xml",  # slug: the careers host; its job pages' links (Radancy, iCIMS)
 }
 GREENHOUSE_APPLY = "https://job-boards.greenhouse.io/embed/job_app?for={slug}&token={id}"
 LINKEDIN_PEOPLE = "https://www.linkedin.com/search/results/people/?network=%5B%22F%22%2C%22S%22%5D"  # 1st and 2nd degree
@@ -198,7 +211,7 @@ WORKDAY_SLUG = re.compile(r"(?P<tenant>[\w-]+)\.(?P<wd>wd\d+)/(?P<site>[\w.-]+)"
 WORKDAY_URL = re.compile(  # a careers URL pasted as the slug: https://td.wd3.myworkdayjobs.com/en-US/TD_Bank_Careers/...
     r"(?:https?://)?(?P<tenant>[\w-]+)\.(?P<wd>wd\d+)\.myworkdayjobs\.com/(?:[a-z]{2}-[a-z]{2}/)?(?P<site>[\w.-]+)", re.I)
 HOST = r"[a-z0-9-]+(?:\.[a-z0-9-]+)+"
-SUCCESSFACTORS_HOST = re.compile(rf"(?:https?://)?(?P<host>{HOST})(?:[/?#].*)?", re.I)
+CAREERS_HOST = re.compile(rf"(?:https?://)?(?P<host>{HOST})(?:[/?#].*)?", re.I)
 EIGHTFOLD_SLUG = re.compile(rf"(?P<host>{HOST})(?:/(?P<domain>{HOST}))?", re.I)  # jobs.autodesk.com, hsbc.eightfold.ai/hsbc.com
 EIGHTFOLD_URL = re.compile(rf"https?://(?P<host>{HOST})(?:[/?#].*)?", re.I)  # a careers URL pasted as the slug
 SUCCESSFACTORS_LOCATION = re.compile(r"\s*\((?:[^()]|\([^()]*\))*,\s*[A-Z]{2,3},\s*[A-Z]{2}(?:,\s*[A-Za-z0-9 ]+)?\)\s*$")
@@ -306,14 +319,14 @@ def validate_config(raw):
             problems.append(f'{label}: ats must be one of {", ".join(ATS_NAMES)}')
         slug = company.get("slug")
         slug_ok = isinstance(slug, str) and (bool(workday_parts(slug)) if ats == "workday"
-                                             else bool(successfactors_host(slug)) if ats == "successfactors"
+                                             else bool(careers_host(slug)) if ats in SITEMAP_HOSTS
                                              else bool(eightfold_parts(slug)) if ats == "eightfold"
                                              else slug == SINGLE_BOARDS[ats] if ats in SINGLE_BOARDS
                                              else bool(re.fullmatch(r"[\w.-]+", slug)))
         if not slug_ok:
             if ats == "workday":
                 problems.append(f"{label}: slug must look like td.wd3/TD_Bank_Careers (or be the careers page URL)")
-            elif ats == "successfactors":
+            elif ats in SITEMAP_HOSTS:
                 problems.append(f"{label}: slug must be the careers site's host, like jobs.scotiabank.com")
             elif ats in SINGLE_BOARDS:
                 problems.append(f'{label}: slug must be "{SINGLE_BOARDS[ats]}"')
@@ -510,9 +523,9 @@ def workday_parts(slug):
     return f"{tenant}.{wd}.{WORKDAY_DOMAIN}", tenant, match["site"]
 
 
-def successfactors_host(slug):
+def careers_host(slug):
     """"jobs.scotiabank.com" from that or a pasted careers URL; None when it is neither."""
-    match = SUCCESSFACTORS_HOST.fullmatch((slug or "").strip())
+    match = CAREERS_HOST.fullmatch((slug or "").strip())
     return match["host"].lower() if match else None
 
 
@@ -544,9 +557,9 @@ def eightfold_parts(slug):
 def board_key(company):
     """"greenhouse/acme"; a Workday board is "workday/td.wd3/TD_Bank_Careers", a SuccessFactors one
     "successfactors/jobs.scotiabank.com", an Eightfold one "eightfold/jobs.autodesk.com", however the slug was written."""
-    host = successfactors_host(company["slug"]) if company["ats"] == "successfactors" else None
+    host = careers_host(company["slug"]) if company["ats"] in SITEMAP_HOSTS else None
     if host:
-        return f"successfactors/{host}"
+        return f"{company['ats']}/{host}"
     parts = eightfold_parts(company["slug"]) if company["ats"] == "eightfold" else None
     if parts:
         return f"eightfold/{parts[0]}"
@@ -784,20 +797,25 @@ def apply_workday_page(job, info):
         job.apply_url = job.details_url + "/apply"
 
 
+def local_name(tag):
+    """An XML tag without its namespace: "{http://www.sitemaps.org/schemas/sitemap/0.9}loc" -> "loc"."""
+    return tag.rsplit("}", 1)[-1]
+
+
 def _parse_successfactors(company, payload):
     """A SAP SuccessFactors careers site's /sitemap.xml (an RSS feed of every job) -> Jobs.
 
     Streamed item by item: Scotiabank's is 34 MB.  The feed carries no posting date, so `posted_at` stays None.
     A feed without a <channel>, or that is not XML at all, is an API change, never "no jobs".
     """
-    jobs, channel, off_site, host = [], False, 0, successfactors_host(company["slug"])
+    jobs, channel, off_site, host = [], False, 0, careers_host(company["slug"])
     try:
         for _, node in ET.iterparse(io.BytesIO(payload)):  # end events: a <channel> that never closes is a ParseError
             if node.tag == "channel":
                 channel = True
             if node.tag != "item":
                 continue
-            field = {child.tag.rsplit("}", 1)[-1]: child.text or "" for child in node}  # g:id, g:location, ...
+            field = {local_name(child.tag): child.text or "" for child in node}  # g:id, g:location, ...
             node.clear()
             parts = urllib.parse.urlsplit(clean(field.get("link")))
             if parts.hostname != host:  # the Apply button opens this: it must stay on the careers site
@@ -907,6 +925,47 @@ def _parse_eightfold(company, payload):
     return jobs
 
 
+def deslug(text):
+    """"senior-staff-software-developer" -> "Senior Staff Software Developer" (a job link's words, until its page is read)."""
+    return " ".join(word[:1].upper() + word[1:] for word in urllib.parse.unquote(text).replace("-", " ").split())
+
+
+def _parse_jsonld(company, payload):
+    """A careers site's /sitemap.xml -> a Job per job page link, completed from that page's JSON-LD when it matters.
+
+    Radancy links name the city (/job/toronto/<title>/27595/<id>), so only a new role passing the title and location
+    rules has its page read.  iCIMS links name no place (/jobs/<id>/<title>/job): each new role passing the title rule
+    has its page read for the place; its <lastmod> dates it meanwhile (Radancy's is the sitemap's own build time).
+    Links off the careers site are ignored.
+    """
+    host = careers_host(company["slug"])
+    try:
+        root = ET.fromstring(payload)
+    except ET.ParseError as e:
+        raise ValueError(f"not an XML sitemap: {e}") from None
+    if local_name(root.tag) != "urlset":
+        raise ValueError("the sitemap has no <urlset>")
+    jobs, off_site = [], 0
+    for node in root:
+        field = {local_name(child.tag): clean(child.text) for child in node}  # loc, lastmod
+        url = field.get("loc", "")
+        parts = urllib.parse.urlsplit(url)
+        if parts.hostname != host or parts.scheme != "https":
+            off_site += 1
+            continue
+        if match := RADANCY_JOB.fullmatch(parts.path):
+            where = dict(location=deslug(match["city"]), apply_url=url, lookup_url=url)
+        elif match := ICIMS_JOB.fullmatch(parts.path):  # the place is on the page (read without its frame)
+            where = dict(location="", partial_location=True, apply_url=f"{url}?mode=apply", lookup_url=f"{url}?in_iframe=1",
+                         posted_at=workday_day(field.get("lastmod")), day_only=True)  # when it last changed, until the page says
+        else:
+            continue  # a category or search page
+        jobs.append(_job(company, "jsonld", id=match["id"], title=deslug(match["title"]), details_url=url, **where))
+    if off_site and not jobs:  # the site moved: not "no jobs"
+        raise ValueError(f"every link ({off_site}) points off the careers site {host}")
+    return jobs
+
+
 def _parse_amazon(company, postings):
     """amazon.jobs search results (Canada) -> Jobs.  Each location is a JSON string; the description is in the listing."""
     jobs = []
@@ -974,9 +1033,31 @@ def _parse_atlassian(company, listings):
     return jobs
 
 
+def _parse_google(company, postings):
+    """Google's newest Toronto-area roles (page 1 of its careers search) -> Jobs.  A YouTube or DeepMind role keeps that name.
+
+    Each is a list: [id, title, apply link, responsibilities, qualifications, _, _, company, _, places, about, _,
+    created (seconds, nanos), ...]; places are [name, addresses, city, postcode, region, country].
+    """
+    jobs = []
+    for j in postings:
+        job_id, title, apply, owner, places, created = j[0], j[1], j[2], j[7], j[9], j[12]
+        if not isinstance(job_id, str) or not isinstance(places, list):
+            raise ValueError("unexpected Google job layout")
+        text = " ".join(str(part[1]) for part in (j[10], j[3], j[4]) if isinstance(part, list) and len(part) > 1 and part[1])
+        name = clean(owner) if isinstance(owner, str) and clean(owner) not in ("", "Google") else None
+        details = GOOGLE_JOB.format(id=urllib.parse.quote(job_id))
+        jobs.append(_job({**company, "name": name} if name else company, "google", id=job_id, title=clean(title),
+                         location=join_parts(*(country_place(place[0])[0] for place in places if place and isinstance(place[0], str))),
+                         apply_url=on_site(apply, "google.com") or details, details_url=details,
+                         posted_at=parse_dt(created[0] * 1000) if isinstance(created, list) and _is_int(created[0]) else None,
+                         description=html_to_text(text)))
+    return jobs
+
+
 PARSERS = {"greenhouse": _parse_greenhouse, "lever": _parse_lever, "ashby": _parse_ashby,
-           "successfactors": _parse_successfactors, "eightfold": _parse_eightfold, "amazon": _parse_amazon,
-           "ibm": _parse_ibm, "atlassian": _parse_atlassian}
+           "successfactors": _parse_successfactors, "eightfold": _parse_eightfold, "jsonld": _parse_jsonld,
+           "amazon": _parse_amazon, "ibm": _parse_ibm, "atlassian": _parse_atlassian, "google": _parse_google}
 
 
 def parse_jobs(ats, company, payload):
@@ -986,12 +1067,27 @@ def parse_jobs(ats, company, payload):
 
 # --------------------------------------------------------------------------- HTTP
 
+_cookie_hosts = set()  # hosts whose visitor cookies are kept for the run (never saved): see keep_cookies
+_cookie_opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+
+def keep_cookies(host):
+    """Send `host` back the cookies it sets, as a browser would, for the rest of this run.
+
+    Microsoft's Eightfold site answers HTTP 429 to a request without its visitor cookies, and sets them in that
+    answer; Eightfold's usual retry after a 429 (paced_get) then sends them, and is answered.  Other hosts get no cookies.
+    """
+    _cookie_hosts.add(host.lower())
+
+
 def http_bytes(url, body=None, headers=None):
     """GET a document, or POST `body` as JSON (gzip when the server offers it); the response bytes.
 
     One retry after 2 s on timeouts and 5xx; a 4xx (including 429, "too many requests") is raised at once.
-    Extra `headers` never replace our own User-Agent.
+    Extra `headers` never replace our own User-Agent.  A host in keep_cookies gets back the cookies it set.
     """
+    cookies = (urllib.parse.urlsplit(url).hostname or "") in _cookie_hosts
+    open_url = _cookie_opener.open if cookies else urllib.request.urlopen
     headers = {**(headers or {}), "User-Agent": USER_AGENT, "Accept": "application/json", "Accept-Encoding": "gzip"}
     data = None if body is None else json.dumps(body).encode("utf-8")
     if data is not None:
@@ -1000,7 +1096,7 @@ def http_bytes(url, body=None, headers=None):
     for attempt in (1, 2):
         try:
             request = urllib.request.Request(url, data=data, headers=headers, method="GET" if data is None else "POST")
-            with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT) as response:
+            with open_url(request, timeout=HTTP_TIMEOUT) as response:
                 body = response.read(HTTP_MAX_BYTES + 1)
                 if response.headers.get("Content-Encoding") == "gzip":
                     unzip = zlib.decompressobj(zlib.MAX_WBITS | 16)
@@ -1113,7 +1209,7 @@ def check_parsed(jobs):
     broken = sum(1 for job in jobs if not (job.id and job.title and is_http_url(job.apply_url)))
     if broken * 2 > len(jobs):
         raise FetchError(f"unexpected payload: {broken} of {len(jobs)} postings lack an id, title or apply link")
-    unplaced = sum(1 for job in jobs if not job.location)
+    unplaced = sum(1 for job in jobs if not job.location and not job.partial_location)  # partial: its page has it
     if len(jobs) >= 5 and unplaced * 10 > len(jobs) * 9:
         raise FetchError(f"unexpected payload: {unplaced} of {len(jobs)} postings have no location")
 
@@ -1331,12 +1427,27 @@ def fetch_atlassian():
     return listings
 
 
-SINGLE_FETCHERS = {"amazon": fetch_amazon, "ibm": fetch_ibm, "atlassian": fetch_atlassian}
+def fetch_google():
+    """The newest 20 Toronto-area roles on Google's careers site: the data its results page carries (page 1 only)."""
+    found = GOOGLE_DATA.search(paced_get(http_bytes, GOOGLE_RESULTS).decode("utf-8", "replace"))
+    if not found:
+        raise FetchError("unexpected payload: no job data on Google's results page")
+    data = json.loads(found[1])
+    if not (isinstance(data, list) and len(data) > 2 and _is_int(data[2])):
+        raise FetchError("unexpected payload: Google's job data has no count")
+    jobs = data[0] if data[0] is not None or data[2] else []  # no list at all only when it found nothing
+    if not isinstance(jobs, list):
+        raise FetchError("unexpected payload: Google's job data has no list")
+    return jobs
+
+
+SINGLE_FETCHERS = {"amazon": fetch_amazon, "ibm": fetch_ibm, "atlassian": fetch_atlassian, "google": fetch_google}
 
 
 def fetch_eightfold(company):
     """(api, positions) of an Eightfold board: the PCSX API, or the older v2 one for a tenant without PCSX (HTTP 403)."""
     host, domain = eightfold_parts(company["slug"])
+    keep_cookies(host)
     try:
         return "pcsx", eightfold_listing(host, domain, "pcsx")
     except NoPcsx:
@@ -1354,12 +1465,12 @@ def fetch_board(company, cfg=None, now=None, plans=None, known=None):
             postings = SINGLE_FETCHERS[company["ats"]]()
             jobs = Board(parse_jobs(company["ats"], company, postings), len(postings))
         else:
-            xml = company["ats"] == "successfactors"  # an RSS feed of the whole job list, not a JSON API
-            url = ENDPOINTS[company["ats"]].format(slug=successfactors_host(company["slug"]) if xml else company["slug"])
+            xml = company["ats"] in SITEMAP_HOSTS  # a sitemap: an RSS feed of every job, or every job page's link
+            url = ENDPOINTS[company["ats"]].format(slug=careers_host(company["slug"]) if xml else company["slug"])
             payload = paced_get(http_bytes, url) if xml else get_json(url)
             jobs = parse_jobs(company["ats"], company, payload)
             jobs = Board(jobs, len(jobs))
-    except (KeyError, TypeError, AttributeError, ValueError) as e:
+    except (LookupError, TypeError, AttributeError, ValueError) as e:  # LookupError: KeyError, IndexError
         raise FetchError(f"unexpected payload ({type(e).__name__}: {e})") from None
     check_parsed(jobs)
     return jobs
@@ -1573,8 +1684,8 @@ class Lookups:
         return self.deadline is None or time.monotonic() < self.deadline
 
 
-def job_page(job, lookups, headers, read):
-    """`read`(the JSON at job.lookup_url), cached for the run; None when it cannot be had this run.
+def job_page(job, lookups, headers, read, fetch=None):
+    """`read`(the JSON at job.lookup_url, or what `fetch` returns), cached for the run; None when it cannot be had now.
 
     A Workday or Eightfold job page: not asked for once its family stopped answering or the run's lookup time is up.
     """
@@ -1583,7 +1694,7 @@ def job_page(job, lookups, headers, read):
     if refusing(job.ats) or not lookups.open():
         return None
     try:
-        info = read(get_json(job.lookup_url, headers=headers, family=job.ats))
+        info = read(paced_get(fetch or http_json, job.lookup_url, None, headers, job.ats if job.ats in FAMILIES else None))
     except (FetchError, KeyError, TypeError, AttributeError):
         info = None  # unreachable, or a changed shape: undecided, never "no location"
     lookups.pages[job.lookup_url] = info
@@ -1609,12 +1720,56 @@ def eightfold_description(job, lookups):
                     lambda data: html_to_text(eightfold_unwrap(api, data)[api.description])) or ""
 
 
-def fill_from_workday_page(cfg, job, lookups):
-    """Complete a Workday job from its job page (locations, description, day, URL); False when there is none."""
-    info = workday_page(job, lookups)
+def jsonld_posting(page):
+    """The schema.org JobPosting a job page carries (in a <script type="application/ld+json">); None when it has none."""
+    for block in JSONLD.findall(page.decode("utf-8", "replace")):
+        try:
+            data = json.loads(block, strict=False)  # descriptions may hold raw line breaks
+        except ValueError:
+            continue
+        items = data.get("@graph", [data]) if isinstance(data, dict) else data if isinstance(data, list) else []
+        for item in items:
+            if isinstance(item, dict) and item.get("@type") == "JobPosting" and item.get("title"):
+                return item
+    return None
+
+
+def address_text(address):
+    """A schema.org PostalAddress -> "Toronto, Ontario, Canada" (iCIMS writes "UNAVAILABLE" for what it lacks)."""
+    parts = [clean(str(address.get(key) or "")) for key in ("addressLocality", "addressRegion", "addressCountry")]
+    return country_place(", ".join(part for part in parts if part not in ("", "UNAVAILABLE")))[0]
+
+
+def apply_jsonld_posting(job, posting):
+    """Fill a job from its page's JobPosting: the real title, every place, the posting day and the description."""
+    remote = str(posting.get("jobLocationType") or "").upper() == "TELECOMMUTE"
+    places = posting.get("jobLocation") or []
+    places = places if isinstance(places, list) else [places]
+    addresses = [place.get("address") for place in places if isinstance(place, dict)]
+    location = join_parts(*(location_element(address_text(a), "", remote) for a in addresses if isinstance(a, dict)))
+    if location:
+        job.location, job.partial_location = location, False
+    job.title = html_to_text(str(posting["title"])) or job.title
+    job.description = html_to_text(str(posting.get("description") or "")) or job.description
+    job.posted_at = workday_day(posting.get("datePosted")) or job.posted_at
+    job.day_only = True
+
+
+def jsonld_page(job, lookups):
+    """The JobPosting on a JSON-LD careers site's job page; None when it cannot be had this run."""
+    return job_page(job, lookups, None, jsonld_posting, fetch=http_bytes)
+
+
+PAGE_READERS = {"workday": (workday_page, apply_workday_page), "jsonld": (jsonld_page, apply_jsonld_posting)}
+
+
+def fill_from_page(cfg, job, lookups):
+    """Complete a job from its own page (places, description, day; see PAGE_READERS); False when there is none yet."""
+    read, apply = PAGE_READERS[job.ats]
+    info = read(job, lookups)
     if info is None:
         return False
-    apply_workday_page(job, info)
+    apply(job, info)
     job.where = judge_location(cfg, job.location) or job.where
     return True
 
@@ -1634,7 +1789,9 @@ def complete_location(cfg, job, lookups):
             return False
         job.location = join_parts(job.location, *lookups.offices[job.slug].get(job.id, []))
     job.where = judge_location(cfg, job.location)
-    return bool(job.where) or not job.partial_location or fill_from_workday_page(cfg, job, lookups)
+    if job.where or not job.partial_location:
+        return True
+    return fill_from_page(cfg, job, lookups)
 
 
 def select_matches(cfg, jobs, lookups=None):
@@ -1690,13 +1847,13 @@ def rank_key(job):
 
 
 def score_jobs(cfg, jobs, lookups=None):
-    """Score each job.  Greenhouse, Workday and Eightfold listings have no descriptions: fetch them, within the run's budget."""
+    """Score each job.  Greenhouse, Workday, Eightfold and JSON-LD listings have no descriptions: fetch them, within the run's budget."""
     lookups = lookups or Lookups()
     for job in jobs:
         if not job.description and job.ats == "greenhouse" and lookups.open():
             job.description = greenhouse_description(job.slug, job.id)
-        elif not job.description and job.ats == "workday":
-            fill_from_workday_page(cfg, job, lookups)
+        elif not job.description and job.ats in PAGE_READERS:
+            fill_from_page(cfg, job, lookups)
         elif not job.description and job.ats == "eightfold":
             job.description = eightfold_description(job, lookups)
         job.title_only = not job.description  # its lookup failed, or (IBM) there is none
@@ -1710,8 +1867,8 @@ def newest_first(jobs):
 def rank_recent(cfg, jobs, now, days, lookups=None):
     """Jobs posted within `days`, scored, best first."""
     recent = newest_first(job for job in jobs if is_recent(job, now, days))  # newest first: the budget goes to them
-    score_jobs(cfg, recent, lookups)
-    return sorted(recent, key=rank_key)
+    score_jobs(cfg, recent, lookups)  # a job page may date an undated job (JSON-LD sites): older ones drop out
+    return sorted((job for job in recent if is_recent(job, now, days)), key=rank_key)
 
 
 def group_postings(queue):
@@ -2071,7 +2228,7 @@ def cap_pending(boards):
 def refresh_every(ats):
     """How long before a board of this kind is fetched again; None: every run.  (Read at call time: tests patch them.)"""
     return {"workday": WORKDAY_EVERY, "successfactors": SUCCESSFACTORS_EVERY, "eightfold": EIGHTFOLD_EVERY,
-            "atlassian": ATLASSIAN_EVERY}.get(ats)
+            "atlassian": ATLASSIAN_EVERY, "google": GOOGLE_EVERY}.get(ats)
 
 
 def board_due(company, board, now):
@@ -2141,7 +2298,7 @@ def poll_once(cfg, state, notifier, now):
         if key not in results:
             continue  # a slow board that is not due (or did not fit in this run): nothing about it changes
         outcome = results[key]
-        if (company["ats"] == "successfactors" and not isinstance(outcome, FetchError)
+        if (company["ats"] in SITEMAP_HOSTS and not isinstance(outcome, FetchError)
                 and board.get("count", 0) >= 20 and len(outcome) * 2 < board["count"]
                 and board["fails"] < FAIL_ALERT_AT):  # ...unless it stays that small: then it is the new size
             # the whole job list shrank by half in one fetch: an incomplete feed, not 50% of the jobs closing at once
@@ -2181,7 +2338,8 @@ def poll_once(cfg, state, notifier, now):
         ids = {job.id for job in outcome}
         new_jobs.extend((job, board) for job in outcome if job.id not in board["jobs"])
         board["jobs"] = {i: d for i, d in board["jobs"].items() if i in ids or d >= prune_before}
-        board["pending"] = {i: e for i, e in board["pending"].items() if i in ids}  # closed roles leave the digest
+        if company["ats"] not in NEWEST_ONLY:  # closed roles leave the digest
+            board["pending"] = {i: e for i, e in board["pending"].items() if i in ids}
 
     if health:
         send_chunks(notifier, chunk_message(health[0], health[1:]))
@@ -2255,7 +2413,8 @@ def send_seed_digest(cfg, notifier, now, today, seeded, lookups=None):
     tiers = Counter(job.tier for job in recent)
     listed = newest_first(job for job in recent if job.tier != DIGEST)
     names = [company["name"] for company, _, _ in seeded]
-    undated = [company["name"] for company, _, board_jobs in seeded if board_jobs and not any(j.posted_at for j in board_jobs)]
+    undated = [company["name"] for company, _, board_jobs in seeded  # (a JSON-LD site dates a job on its page)
+               if board_jobs and company["ats"] != "jsonld" and not any(j.posted_at for j in board_jobs)]
     shown = ", ".join(names[:6]) + (f" and {len(names) - 6} more" if len(names) > 6 else "")
     header = f"👀 Now watching <b>{esc(shown)}</b> — {plural(len(matches), 'matching role')} open."
     lines = []

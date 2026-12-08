@@ -1,7 +1,9 @@
 """Tests for poller.py.  No network: HTTP and Telegram are replaced by in-memory fakes."""
 import copy
+import email.message
 import gzip
 import http.client
+import http.cookiejar
 import importlib.util
 import io
 import json
@@ -12,6 +14,8 @@ import tempfile
 import unittest
 import urllib.error
 import urllib.parse
+import urllib.request
+import urllib.response
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
@@ -238,6 +242,47 @@ def atlassian_job(job_id, title, places=("Canada -     Canada", "Remote - Remote
             "applyUrl": f"https://careers-americas.icims.com/jobs/{job_id}/x/job?mode=apply"}
 
 
+INTUIT = {"name": "Intuit", "ats": "jsonld", "slug": "jobs.intuit.com"}
+MACKENZIE = {"name": "Mackenzie Investments", "ats": "jsonld", "slug": "careersen-mackenzieinvestments.icims.com"}
+INTUIT_MAP = "https://jobs.intuit.com/sitemap.xml"
+MACKENZIE_MAP = "https://careersen-mackenzieinvestments.icims.com/sitemap.xml"
+GOOGLE = {"name": "Google", "ats": "google", "slug": "google.com"}
+
+
+def sitemap(*urls):
+    return ('<?xml version="1.0" encoding="utf-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+            + "".join(f"<url><loc>{url}</loc></url>" for url in urls) + "</urlset>").encode("utf-8")
+
+
+def intuit_job(job_id, title, city="toronto"):
+    return f"https://jobs.intuit.com/job/{city}/{title}/27595/{job_id}"
+
+
+def mackenzie_job(job_id, title):
+    return f"https://careersen-mackenzieinvestments.icims.com/jobs/{job_id}/{title}/job"
+
+
+def jsonld_page(title, place=("Toronto", "Ontario", "Canada"), text="Java, Kafka and payments.", posted="2026-12-07"):
+    """A careers page carrying a schema.org JobPosting, shaped like the real ones."""
+    posting = {"@context": "http://schema.org", "@type": "JobPosting", "title": title, "datePosted": posted,
+               "description": f"&lt;p&gt;{text}&lt;/p&gt;", "jobLocation": [{"@type": "Place", "address": {
+                   "@type": "PostalAddress", "addressLocality": place[0], "addressRegion": place[1], "addressCountry": place[2]}}]}
+    return f'<html><head><script type="application/ld+json">{json.dumps(posting)}</script></head></html>'.encode("utf-8")
+
+
+def google_page(jobs, total=None):
+    data = [jobs, None, len(jobs) if total is None else total, 20]
+    return (f"<html><script>AF_initDataCallback({{key: 'ds:1', hash: '2', data:{json.dumps(data)}, sideChannel: {{}}}});"
+            "</script></html>").encode("utf-8")
+
+
+def google_job(job_id, title, places=("Toronto, ON, Canada",), owner="Google", days=1, text="Java and Kafka."):
+    created = int((NOW - timedelta(days=days)).timestamp())
+    return [job_id, title, f"https://www.google.com/about/careers/applications/signin?jobId={job_id}", [None, "<ul><li>Build</li></ul>"],
+            [None, f"<p>{text}</p>"], "projects/x", None, owner, "en-US", [[p, [], "", "", "", ""] for p in places],
+            [None, "About the role"], [2], [created, 0], [created, 0], [created, 0]]
+
+
 def sf_item(job_id, title, location="Toronto, ON, CA", text="Java, Spring Boot and Kafka for payments.", link=None):
     """One <item> of a SuccessFactors feed, shaped like the real ones."""
     link = link or f"https://jobs.scotiabank.com/job/Toronto-{job_id}/{job_id}/"
@@ -356,7 +401,8 @@ class PollerTestCase(unittest.TestCase):
         self.sleep = no_sleep(self)
         poller._refused.clear()
         every = mock.patch.multiple(poller, WORKDAY_EVERY=timedelta(0), SUCCESSFACTORS_EVERY=timedelta(0),
-                                    EIGHTFOLD_EVERY=timedelta(0), ATLASSIAN_EVERY=timedelta(0))  # slow boards: every run
+                                    EIGHTFOLD_EVERY=timedelta(0), ATLASSIAN_EVERY=timedelta(0),
+                                    GOOGLE_EVERY=timedelta(0))  # slow boards: every run
         every.start()
         self.addCleanup(every.stop)
         quiet = mock.patch("sys.stdout", io.StringIO())  # the poller logs progress; keep test output readable
@@ -1592,6 +1638,35 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(request.get_header("Origin"), "https://x.test")
         self.assertEqual(request.get_header("Content-type"), "application/json")
 
+    def test_a_visitor_check_is_passed_with_the_cookies_it_sets_on_kept_hosts_only(self):
+        seen = []
+
+        class Site(urllib.request.BaseHandler):  # stands in for the network: 429 plus a cookie until the cookie comes back
+            handler_order = 100  # before urllib's own HTTPS handler: nothing leaves the machine
+            def https_open(self, request):
+                seen.append((request.host, request.get_header("Cookie")))
+                ok = request.get_header("Cookie") == "visitor=1"
+                headers = email.message.Message()
+                if not ok:
+                    headers["Set-Cookie"] = "visitor=1; Path=/"
+                response = urllib.response.addinfourl(io.BytesIO(b'{"ok": 1}' if ok else b"limit"), headers,
+                                                      request.full_url, 200 if ok else 429)
+                response.msg = "OK" if ok else "Too Many Requests"
+                return response
+        opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()), Site())
+        with mock.patch.object(poller, "_cookie_opener", opener), mock.patch.object(poller, "_cookie_hosts", set()), \
+                mock.patch("urllib.request.urlopen", side_effect=self.http_error(429)) as plain:
+            with self.assertRaises(poller.FetchError):
+                REAL_HTTP_JSON("https://careers.example.test/api")  # not kept: no cookies, a 429 is final
+            poller.keep_cookies("Careers.Example.test")
+            with self.assertRaises(poller.FetchError):  # refused, but its cookie is kept...
+                REAL_HTTP_JSON("https://careers.example.test/api")
+            self.assertEqual(REAL_HTTP_JSON("https://careers.example.test/api"), {"ok": 1})  # ...so the retry works
+            self.assertEqual(REAL_HTTP_JSON("https://careers.example.test/api"), {"ok": 1})  # the jar lasts the run
+        self.assertEqual(plain.call_count, 1)
+        self.assertEqual(seen, [("careers.example.test", None), ("careers.example.test", "visitor=1"),
+                                ("careers.example.test", "visitor=1")])
+
     def test_which_failures_are_worth_trying_again(self):
         import socket
         gai = lambda code: urllib.error.URLError(socket.gaierror(code, "dns"))
@@ -2794,6 +2869,185 @@ class SingleEmployerTests(PollerTestCase):
             self.assertNotIn(poller.ATLASSIAN_LISTINGS, self.web.calls)
             self.poll(NOW + timedelta(minutes=60))
             self.assertIn(poller.ATLASSIAN_LISTINGS, self.web.calls)
+
+
+class JsonLdTests(PollerTestCase):
+    """Intuit, Moody's (Radancy) and Mackenzie, Kinaxis (iCIMS): a careers site's sitemap lists its job pages, and
+    each page's JSON-LD describes the job."""
+
+    def setUp(self):
+        super().setUp()
+        self.write_config(companies=[INTUIT, MACKENZIE])
+
+    def test_a_radancy_sitemap_lists_jobs_with_their_city(self):
+        self.web.routes[INTUIT_MAP] = fixture_bytes("jsonld_radancy_sitemap.xml")
+        jobs = poller.fetch_board(INTUIT)
+        self.assertEqual(len(jobs), 5)  # the home and category pages are not jobs
+        ios = next(j for j in jobs if j.id == "104048618704")
+        self.assertEqual((ios.title, ios.location, ios.partial_location), ("Swe 1 Mobile Developer Native Ios", "Toronto", False))
+        self.assertEqual(ios.apply_url, "https://jobs.intuit.com/job/toronto/swe-1-mobile-developer-native-ios/27595/104048618704")
+        self.assertEqual((ios.details_url, ios.lookup_url), (ios.apply_url, ios.apply_url))
+        self.assertEqual({j.location for j in jobs}, {"Toronto", "Bengaluru", "Mountain View"})
+
+    def test_an_icims_sitemap_lists_jobs_whose_place_is_on_their_page(self):
+        self.web.routes[MACKENZIE_MAP] = fixture_bytes("jsonld_icims_sitemap.xml")
+        jobs = poller.fetch_board(MACKENZIE)  # no places yet, which is not a broken board
+        self.assertEqual([j.id for j in jobs], ["6011", "6071", "5769", "5776"])
+        pam = jobs[1]
+        self.assertEqual(pam.title, "Platform Engineering Lead Privileged Access Management (pam) Vault Engineer")
+        self.assertEqual((pam.location, pam.partial_location), ("", True))
+        self.assertTrue(pam.apply_url.endswith("-vault-engineer/job?mode=apply"))
+        self.assertTrue(pam.lookup_url.endswith("-vault-engineer/job?in_iframe=1"))
+        self.assertEqual(pam.posted_at, toronto_day(2026, 12, 4))  # its <lastmod>, until its page gives datePosted
+
+    def test_job_pages_give_the_real_title_place_day_and_description(self):
+        radancy = poller.jsonld_posting(fixture_bytes("jsonld_radancy_job.html"))
+        job = make_job(ats="jsonld", title="Senior Staff Software Developer", location="Toronto")
+        poller.apply_jsonld_posting(job, radancy)
+        self.assertEqual((job.title, job.location), ("Senior Staff Software Developer", "Toronto, Ontario, Canada"))
+        self.assertEqual(job.posted_at, toronto_day(2026, 8, 11))
+        self.assertGreater(len(job.description), 1000)
+        self.assertNotIn("<", job.description)
+        icims = poller.jsonld_posting(fixture_bytes("jsonld_icims_job.html"))
+        job = make_job(ats="jsonld", title="Platform Engineering Lead", location="", partial_location=True)
+        poller.apply_jsonld_posting(job, icims)
+        self.assertEqual(job.title, "Platform Engineering Lead - Privileged Access Management (PAM) Vault Engineer")
+        self.assertEqual((job.location, job.partial_location), ("Greater Toronto Area, ON, Canada", False))
+        self.assertEqual(job.posted_at, toronto_day(2026, 12, 4))
+        self.assertIsNone(poller.jsonld_posting(b"<html><script type='application/ld+json'>{oops</script></html>"))
+
+    def test_slugs_are_the_careers_host(self):
+        def problems(slug):
+            return poller.validate_config({**copy.deepcopy(BASE_CONFIG), "companies": [{**INTUIT, "slug": slug}]})
+        for good in ("jobs.intuit.com", "https://jobs.intuit.com/search-jobs?k=java"):
+            self.assertEqual(problems(good), [])
+            self.assertEqual(poller.board_key({**INTUIT, "slug": good}), "jsonld/jobs.intuit.com")
+        for bad in ("", "jobs intuit", 5):
+            self.assertTrue(any("careers site's host" in p for p in problems(bad)), bad)
+
+    def test_a_changed_sitemap_is_an_error_and_an_empty_one_is_not(self):
+        for change, payload in {"not XML": b"<html><body>Maintenance", "an RSS feed": b"<rss><channel/></rss>"}.items():
+            with self.subTest(change=change):
+                self.web.routes[INTUIT_MAP] = payload
+                with self.assertRaisesRegex(poller.FetchError, "unexpected payload"):
+                    poller.fetch_board(INTUIT)
+        self.web.routes[INTUIT_MAP] = sitemap("https://evil.example/job/toronto/x/1/2")
+        with self.assertRaisesRegex(poller.FetchError, "points off the careers site"):  # the site moved: not "no jobs"
+            poller.fetch_board(INTUIT)
+        self.web.routes[INTUIT_MAP] = sitemap("https://jobs.intuit.com", intuit_job(1, "developer"),
+                                              "https://evil.example/job/toronto/x/1/2")
+        self.assertEqual([j.id for j in poller.fetch_board(INTUIT)], ["1"])  # links off the site are never jobs
+        self.web.routes[INTUIT_MAP] = sitemap("https://jobs.intuit.com")
+        self.assertEqual(poller.fetch_board(INTUIT), [])
+
+    def test_only_new_roles_that_pass_the_rules_have_their_page_read(self):
+        self.web.routes[INTUIT_MAP] = sitemap(intuit_job(1, "payroll-specialist"))
+        self.web.routes[MACKENZIE_MAP] = sitemap(mackenzie_job(1, "district-sales-associate"))
+        self.seed()
+        toronto, bengaluru = intuit_job(2, "senior-backend-developer"), intuit_job(3, "senior-backend-developer", "bengaluru")
+        mack, mack_sales = mackenzie_job(2, "senior-software-engineer-%28investments%29"), mackenzie_job(3, "sales-associate")
+        self.web.routes[INTUIT_MAP] = sitemap(intuit_job(1, "payroll-specialist"), toronto, bengaluru, intuit_job(4, "marketing-lead"))
+        self.web.routes[MACKENZIE_MAP] = sitemap(mackenzie_job(1, "district-sales-associate"), mack, mack_sales)
+        self.web.routes[toronto] = jsonld_page("Senior Backend Developer (Payments)")
+        self.web.routes[mack + "?in_iframe=1"] = jsonld_page("Senior Software Engineer (Investments)", ("Greater Toronto Area", "ON", "CA"))
+        self.web.calls.clear()
+        self.poll()
+        self.assertEqual(sorted(u for u in self.web.calls if "sitemap" not in u), sorted([toronto, mack + "?in_iframe=1"]))
+        texts = self.texts()
+        self.assertEqual(len(texts), 2, texts)
+        intuit = next(t for t in texts if "Intuit" in t)
+        self.assertTrue(intuit.startswith("🔥 <b>Intuit</b> · Senior Backend Developer (Payments)"), intuit)
+        self.assertIn("🧩 java · kafka · payments", intuit)
+        mackenzie = next(t for t in texts if "Mackenzie" in t)
+        self.assertIn("📍 Toronto", mackenzie)  # "Greater Toronto Area": its page named the place
+        self.assertEqual(self.board("jsonld/jobs.intuit.com")["jobs"].keys(), {"1", "2", "3", "4"})
+
+    def test_the_first_look_lists_only_roles_whose_page_dates_them_recent(self):
+        old, new = intuit_job(1, "senior-backend-developer"), intuit_job(2, "senior-java-developer")
+        self.web.routes[INTUIT_MAP] = sitemap(old, new)
+        self.web.routes[MACKENZIE_MAP] = sitemap()
+        self.web.routes[old] = jsonld_page("Senior Backend Developer", posted="2026-08-11")
+        self.web.routes[new] = jsonld_page("Senior Java Developer", posted=(NOW - timedelta(days=2)).date().isoformat())
+        self.poll()
+        [first_look] = self.texts()
+        self.assertIn("Senior Java Developer", first_look)
+        self.assertNotIn("Senior Backend Developer", first_look)  # months old, though undated until its page was read
+        self.assertIn("2 matching roles open", first_look)
+        self.assertNotIn("no posting dates", first_look)
+
+    def test_a_page_that_cannot_be_read_leaves_an_icims_role_for_the_next_run(self):
+        self.web.routes[MACKENZIE_MAP] = sitemap()
+        self.web.routes[INTUIT_MAP] = sitemap()
+        self.seed()
+        mack = mackenzie_job(2, "senior-software-engineer")
+        self.web.routes[MACKENZIE_MAP] = sitemap(mack)
+        self.web.routes[mack + "?in_iframe=1"] = poller.FetchError("HTTP 503", 503, transient=True)
+        self.poll()
+        self.assertEqual(self.tg.sent, [])
+        self.assertNotIn("2", self.board("jsonld/careersen-mackenzieinvestments.icims.com")["jobs"])  # undecided
+        self.web.routes[mack + "?in_iframe=1"] = jsonld_page("Senior Software Engineer", ("Toronto", "ON", "CA"))
+        self.poll()
+        [alert] = self.texts()
+        self.assertIn("Senior Software Engineer", alert)
+
+
+class GoogleTests(PollerTestCase):
+    """Google: the newest Toronto-area roles, from the first page of its careers search (robots.txt allows only that)."""
+
+    def setUp(self):
+        super().setUp()
+        self.write_config(companies=[GOOGLE])
+
+    def test_the_real_sample_parses_into_complete_postings(self):
+        self.web.routes[poller.GOOGLE_RESULTS] = fixture_bytes("google_results.html")
+        jobs = poller.fetch_board(GOOGLE)
+        self.assertEqual(len(jobs), 4)
+        for job in jobs:
+            self.assertTrue(job.id.isdigit() and job.title and job.description and job.posted_at, job)
+            self.assertTrue(job.apply_url.startswith("https://www.google.com/about/careers/applications/signin?jobId="))
+            self.assertEqual(job.details_url, f"https://www.google.com/about/careers/applications/jobs/results/{job.id}")
+        forward = next(j for j in jobs if j.title.startswith("Forward Deployed Developer II"))
+        self.assertEqual(forward.location, "Toronto, ON, Canada | Waterloo, ON, Canada")
+        self.assertEqual(forward.posted_at.date(), datetime(2026, 12, 4).date())
+
+    def test_a_youtube_or_deepmind_role_keeps_that_name(self):
+        [job] = poller.parse_jobs("google", GOOGLE, [google_job("1", "Software Engineer", owner="YouTube")])
+        self.assertEqual(job.company, "YouTube")
+
+    def test_a_changed_page_is_an_error_and_an_empty_search_is_not(self):
+        changes = {"no job data": b"<html>Sorry...</html>",
+                   "no count": google_page([]).replace(b"[[], null, 0, 20]", b"{}"),
+                   "jobs not a list": google_page([]).replace(b"[[], null, 0, 20]", b'["x", null, 3, 20]'),
+                   "ids not text": google_page([[1, "Developer"] + [None] * 13]),
+                   "jobs shorter": google_page([["1", "Developer", "https://www.google.com/x"]])}
+        for change, payload in changes.items():
+            with self.subTest(change=change):
+                self.web.routes[poller.GOOGLE_RESULTS] = payload
+                with self.assertRaisesRegex(poller.FetchError, "unexpected payload"):
+                    poller.fetch_board(GOOGLE)
+        self.web.routes[poller.GOOGLE_RESULTS] = google_page([]).replace(b"[[], null, 0, 20]", b"[null, null, 0, 20]")
+        self.assertEqual(poller.fetch_board(GOOGLE), [])
+
+    def test_a_role_that_drops_off_the_first_page_stays_in_the_check_in(self):
+        self.web.routes[poller.GOOGLE_RESULTS] = google_page([google_job("1", "Account Executive")])
+        self.seed()
+        self.web.routes[poller.GOOGLE_RESULTS] = google_page([google_job("2", "Sales Engineer, Google Cloud", text="")])
+        self.poll()
+        self.assertIn("2", self.board("google/google.com")["pending"])  # a weak fit: it waits for the check-in
+        self.web.routes[poller.GOOGLE_RESULTS] = google_page([google_job("3", "Account Executive")])  # 2 is on page 2 now
+        self.poll()
+        self.assertIn("2", self.board("google/google.com")["pending"])
+
+    def test_a_new_role_alerts(self):
+        self.web.routes[poller.GOOGLE_RESULTS] = google_page([google_job("1", "Account Executive")])
+        self.seed()
+        self.web.routes[poller.GOOGLE_RESULTS] = google_page([google_job("2", "Senior Software Engineer, Payments"),
+                                                              google_job("1", "Account Executive")])
+        self.poll()
+        [alert] = self.tg.sent
+        self.assertTrue(alert["text"].startswith("🔥 <b>Google</b> · Senior Software Engineer, Payments"), alert["text"])
+        self.assertEqual(alert["reply_markup"]["inline_keyboard"][0][0]["url"],
+                         "https://www.google.com/about/careers/applications/signin?jobId=2")
 
 
 class ReadmeTests(unittest.TestCase):
