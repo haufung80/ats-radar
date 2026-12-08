@@ -351,5 +351,15 @@
  {"title": "Junior Engineering Manager", "expect": "match", "penalized": true},
  {"title": "Technical Account Manager I", "expect": "no role word"},
  {"title": "Campus C++ Software Engineer (Full-Time)", "expect": "never"},
- {"title": "Campus Full Time 2027 - Software Developer", "expect": "never"}
+ {"title": "Campus Full Time 2027 - Software Developer", "expect": "never"},
+ {"title": "IP Silicon Validation Engineer", "expect": "match", "penalized": true},
+ {"title": "Senior Firmware Engineer", "expect": "match", "penalized": true},
+ {"title": "Principal FPGA Software Engineer", "expect": "match", "penalized": true},
+ {"title": "Principal ASIC Design Engineer", "expect": "match", "penalized": true},
+ {"title": "SoC Lead Engineer – LEC & Low Power Signoff", "expect": "match", "penalized": true},
+ {"title": "Hardware & Embedded Systems Engineer - AI-Edge Devices", "expect": "match", "penalized": true},
+ {"title": "Senior Software Engineer - GPU Profiling Tools", "expect": "match", "penalized": false},
+ {"title": "Principal Software Development Engineer", "expect": "match", "penalized": false},
+ {"title": "Senior Infrastructure Engineer - Streaming Compute", "expect": "match", "penalized": false},
+ {"title": "Engineer - AI-Driven Software & Automation", "expect": "match", "penalized": false}
 ]

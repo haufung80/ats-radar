@@ -11,7 +11,7 @@
     "skills": {"java": 2, "spring": 2, "kafka": 2, "payments": 2, "money movement": 2, "ledger": 2, "entitlements": 2, "access control": 2, "authorization": 2, "iam": 1, "microservices": 1, "event-driven": 1, "distributed systems": 1, "kotlin": 1, "mongodb": 1, "kubernetes": 1, "aws": 1, "grpc": 1, "fintech": 1, "settlement": 2, "clearing": 2, "securities": 2, "custody": 1, "reconciliation": 1, "treasury": 1, "trading": 1, "brokerage": 1, "swift messaging": 2, "swift payments": 2, "swift network": 2, "iso 20022": 2},
     "penalties": {
       "-1": ["ii", "intermediate", "associate", "security engineer", "product security", "security architect", "appsec", "documentation", "marketing"],
-      "-2": ["mobile", "qa", "quality assurance", "in test", "sdet", "machine learning engineer", "ml engineer", "research", "it", "incident response", "detection and response", "security operations", "infosec", "forward deployed", "enterprise systems", "client platform"],
+      "-2": ["mobile", "qa", "quality assurance", "in test", "sdet", "machine learning engineer", "ml engineer", "research", "it", "incident response", "detection and response", "security operations", "infosec", "forward deployed", "enterprise systems", "client platform", "silicon", "firmware", "fpga", "asic", "rtl", "soc", "pcb", "analog", "hardware"],
       "-3": ["frontend", "front end", "web developer", "ios", "android", "design", "designer", "grc", "security analyst", "salesforce", "manager", "implementation", "integration reliability", "partner engineer", "gtm", "workplace", "endpoint", "atlassian", "corporate it", "creative"],
       "-4": ["director", "head of", "vp of", "vice president of", "program manager", "product manager", "developer relations", "developer advocate", "customer reliability", "professional services", "demo"],
       "-5": ["sales engineer", "solutions engineer", "solution engineer", "solutions architect", "solution architect", "solutions consultant", "customer engineer", "customer success", "support engineer", "field engineer", "talent development"]
@@ -298,6 +298,9 @@
     {"name": "IBM", "ats": "ibm", "slug": "ibm.com"},
     {"name": "Atlassian", "ats": "atlassian", "slug": "atlassian.com"},
     {"name": "Google", "ats": "google", "slug": "google.com"},
+    {"name": "Shopify", "ats": "shopify", "slug": "shopify.com"},
+    {"name": "AMD", "ats": "amd", "slug": "amd.com"},
+    {"name": "Huawei Canada", "ats": "recruitee", "slug": "huaweicanada"},
     {"name": "Intuit", "ats": "jsonld", "slug": "jobs.intuit.com"},
     {"name": "Moody's", "ats": "jsonld", "slug": "careers.moodys.com"},
     {"name": "Mackenzie Investments", "ats": "jsonld", "slug": "careersen-mackenzieinvestments.icims.com"},

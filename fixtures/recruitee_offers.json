@@ -1,0 +1,527 @@
+{
+ "offers": [
+  {
+   "position": 1801,
+   "dynamic_fields": [],
+   "min_hours_per_week": null,
+   "state_name": "Ontario",
+   "min_hours": null,
+   "max_hours_per_week": null,
+   "locations_question_type": "multiple_choice",
+   "guid": "ba13r",
+   "sharing_description": "Huawei Canada is looking for a Research Engineer — AI Data Security",
+   "requirements": "<p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">About the ideal candidate</span></span></strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">:</span></span></p><ul><li><p class=\"MsoNormal\"><span style=\"color:#121317\">A PhD degree in Computer Science, Computer Engineering, or a closely related field (or a Master’s degree with 3+ years of dedicated, hands-on experience in related security fields).</span></p></li><li><p class=\"MsoNormal\"><span style=\"color:#121317\">Deep theoretical and practical understanding of advanced system-level security and privacy protection technologies, with proven expertise in at least one of the following: identity and access control, authentication, authorization, data sanitization, data loss prevention (DLP), information flow control, or confidential computing.</span></p></li><li><p class=\"MsoNormal\">",
+   "country_code": "CA",
+   "updated_at": "2026-08-13 20:53:34 UTC",
+   "salary": {
+    "max": null,
+    "min": null,
+    "period": null,
+    "currency": null
+   },
+   "sharing_image": "https://recruitee-main.s3.eu-central-1.amazonaws.com/offers/2683639/normal_sharing_dbb4c19fl47l.png",
+   "careers_apply_url": "https://huaweicanada.recruitee.com/o/research-engineer-ai-data-security/c/new",
+   "on_site": true,
+   "highlight": null,
+   "employment_type_code": "contract",
+   "location": "Waterloo, Ontario, Canada",
+   "options_cover_letter": "off",
+   "locations_question_required": true,
+   "department": "Digital Trust Lab",
+   "state_code": "ON",
+   "slug": "research-engineer-ai-data-security",
+   "cover_image": null,
+   "max_hours": null,
+   "careers_url": "https://huaweicanada.recruitee.com/o/research-engineer-ai-data-security",
+   "translations": {
+    "en": {
+     "description": "<p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">Huawei Canada has an immediate 12-month contract opening for a Research Engineer.</span></span></strong></p><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">About the team:",
+     "title": "Research Engineer - AI Data Security",
+     "highlight": null,
+     "requirements": "<p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">About the ideal candidate</span></span></strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">:</span></span></p><ul><li><p class=\"MsoNormal\"><span style=\"color:#121317\">A PhD degree in Computer Science, Computer Engine",
+     "sharing_image": "https://recruitee-main.s3.eu-central-1.amazonaws.com/offers/2683639/normal_sharing_dbb4c19fl47l.png",
+     "locations_question": "What is your preferred work location?",
+     "sharing_description": "Huawei Canada is looking for a Research Engineer — AI Data Security",
+     "sharing_title": "Research Engineer — AI Data Security"
+    }
+   },
+   "options_phone": "optional",
+   "country": "Canada",
+   "experience_code": "entry_level",
+   "options_cv": "required",
+   "category_code": "information_technology",
+   "location_question_visible": true,
+   "description": "<p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">Huawei Canada has an immediate 12-month contract opening for a Research Engineer.</span></span></strong></p><p style=\"min-height: 1.7em;\"></p><p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">About the team:</span></span></strong></p><p><span style=\"color:#121317\">The Huawei Digital Trust Lab is on a mission to enhance consumer, embedded and enterprise computing platforms by building security features from the ground up. We believe that everyone deserves to have a secure computing foundation to build upon. Our research lab collaborates with product and customer facing departments to understand the most challenging system and data security problems, analyzing and prototyping promising technologies, and delivering solutions to achieve the highest customer value.</span></p><p><span style=\"color:#121317\">",
+   "hybrid": false,
+   "company_name": "Huawei Technologies Canada Co., Ltd.",
+   "postal_code": "N2L 0A4",
+   "options_salutation": "off",
+   "remote": false,
+   "tags": [
+    "L17",
+    "RC-Waterloo"
+   ],
+   "locations": [
+    {
+     "id": 99961,
+     "name": "Waterloo, 300 Hagey Boulevard",
+     "state": "Ontario",
+     "country": "Canada",
+     "city": "Waterloo",
+     "translations": {
+      "en": {
+       "name": "Waterloo, 300 Hagey Boulevard",
+       "city": "Waterloo",
+       "postal_code": "N2L 0A4",
+       "street": "300 Hagey Boulevard",
+       "note": null
+      }
+     },
+     "country_code": "CA",
+     "state_code": "ON",
+     "postal_code": "N2L 0A4",
+     "street": "300 Hagey Boulevard",
+     "note": null
+    },
+    {
+     "id": 99954,
+     "name": "Markham, 19 Allstate Parkway",
+     "state": "Ontario",
+     "country": "Canada",
+     "city": "Markham",
+     "translations": {
+      "en": {
+       "name": "Markham, 19 Allstate Parkway",
+       "city": "Markham",
+       "postal_code": " L3R 5B4",
+       "street": "19 Allstate Parkway",
+       "note": null
+      }
+     },
+     "country_code": "CA",
+     "state_code": "ON",
+     "postal_code": " L3R 5B4",
+     "street": "19 Allstate Parkway",
+     "note": null
+    }
+   ],
+   "education_code": "master_degree",
+   "sharing_title": "Research Engineer — AI Data Security",
+   "city": "Waterloo",
+   "id": 2683639,
+   "created_at": "2026-07-20 18:48:45 UTC",
+   "options_photo": "off",
+   "title": "Research Engineer - AI Data Security",
+   "published_at": "2026-07-21 20:26:48 UTC",
+   "locations_question": "What is your preferred work location?",
+   "close_at": null,
+   "status": "published",
+   "open_questions": [
+    {
+     "id": 4258248,
+     "position": 1,
+     "options": {},
+     "required": false,
+     "body": "Are you currently legally entitled to work for Huawei in Canada?",
+     "kind": "boolean",
+     "translations": {
+      "en": {
+       "body": "Are you currently legally entitled to work for Huawei in Canada?"
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4258249,
+     "position": 2,
+     "options": {},
+     "required": false,
+     "body": "Are you willing to work onsite in Waterloo? Please note that travel or relocation support will not be available.",
+     "kind": "string",
+     "translations": {
+      "en": {
+       "body": "Are you willing to work onsite in Waterloo? Please note that travel or relocation support will not be available."
+      }
+     },
+     "open_question_options": []
+    }
+   ],
+   "options_title": "off"
+  },
+  {
+   "position": 1883,
+   "dynamic_fields": [],
+   "min_hours_per_week": null,
+   "state_name": "Ontario",
+   "min_hours": null,
+   "max_hours_per_week": null,
+   "locations_question_type": "multiple_choice",
+   "guid": "a7ypo",
+   "sharing_description": "Huawei Canada has an immediate 12-month contract opening for an Engineer. About the team: Founded in 2012, the Noah’s Ark lab has evolved into a prominent research organization with notable achievemen",
+   "requirements": "<p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">About the ideal candidate:</span></span></strong></p><ul><li><p><span style=\"color:#121317\">Master’s degree or exceptional Bachelor’s degree in Computer Science, Information Technology, or a related field.</span></p></li><li><p><span style=\"color:#121317\">Familiar with software engineering principles and the full SDLC (Software Development Life Cycle); proven experience in software development projects.</span></p></li><li><p><span style=\"color:#121317\">Proficient in Python, Java, or other high-level languages; capable of independently developing and deploying automation tools.</span></p></li><li><p><span style=\"color:#121317\">Practical experience in using AI tools to assist project delivery, improve code quality, and accelerate development.</span></p></li><li><p><span style=\"color:#121317\">Strong \"hands-on\" problem-solv",
+   "country_code": "CA",
+   "updated_at": "2026-11-24 02:36:48 UTC",
+   "salary": {
+    "max": null,
+    "min": null,
+    "period": null,
+    "currency": null
+   },
+   "sharing_image": null,
+   "careers_apply_url": "https://huaweicanada.recruitee.com/o/engineer-ai-driven-software-automation-3/c/new",
+   "on_site": true,
+   "highlight": null,
+   "employment_type_code": "contract",
+   "location": "Markham, Ontario, Canada",
+   "options_cover_letter": "off",
+   "locations_question_required": true,
+   "department": "Noah's Ark Laboratory",
+   "state_code": "ON",
+   "slug": "engineer-ai-driven-software-automation-3",
+   "cover_image": null,
+   "max_hours": null,
+   "careers_url": "https://huaweicanada.recruitee.com/o/engineer-ai-driven-software-automation-3",
+   "translations": {
+    "en": {
+     "description": "<p style=\"text-align:start;\"><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">Huawei Canada has an immediate 12-month contract opening for an Engineer.</span></span></strong></p><p style=\"text-align:start;min-height: 1.7em;\"></p><p style=\"text-align:start;\"><strong>",
+     "title": "Engineer - AI-Driven Software & Automation",
+     "highlight": null,
+     "requirements": "<p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">About the ideal candidate:</span></span></strong></p><ul><li><p><span style=\"color:#121317\">Master’s degree or exceptional Bachelor’s degree in Computer Science, Information Technology, or a related field.</span></p></li><li><p>",
+     "sharing_image": null,
+     "locations_question": "What is your preferred work location?",
+     "sharing_description": "Huawei Canada has an immediate 12-month contract opening for an Engineer. About the team: Founded in 2012, the Noah’s Ark lab has evolved into a prominent research organization with notable achievemen",
+     "sharing_title": "Engineer - AI-Driven Software & Automation"
+    }
+   },
+   "options_phone": "optional",
+   "country": "Canada",
+   "experience_code": "mid_level",
+   "options_cv": "required",
+   "category_code": "other",
+   "location_question_visible": false,
+   "description": "<p style=\"text-align:start;\"><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">Huawei Canada has an immediate 12-month contract opening for an Engineer.</span></span></strong></p><p style=\"text-align:start;min-height: 1.7em;\"></p><p style=\"text-align:start;\"><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">About the team:</span></span></strong></p><p><span style=\"color:#121317\">Founded in 2012, the Noah’s Ark lab has evolved into a prominent research organization with notable achievements in academia and industry. The lab’s mission focuses on advancing artificial intelligence and related fields to benefit the company and society. Driven by impactful, long-term projects, the aim is to enhance state-of-the-art research while integrating innovations into the company's products and services, including LLMs, RL, NLP, computer vision, AI theory, and Autonomous ",
+   "hybrid": false,
+   "company_name": "Huawei Technologies Canada Co., Ltd.",
+   "postal_code": " L3R 5B4",
+   "options_salutation": "off",
+   "remote": false,
+   "tags": [
+    "L15",
+    "RC-Toronto"
+   ],
+   "locations": [
+    {
+     "id": 99954,
+     "name": "Markham, 19 Allstate Parkway",
+     "state": "Ontario",
+     "country": "Canada",
+     "city": "Markham",
+     "translations": {
+      "en": {
+       "name": "Markham, 19 Allstate Parkway",
+       "city": "Markham",
+       "postal_code": " L3R 5B4",
+       "street": "19 Allstate Parkway",
+       "note": null
+      }
+     },
+     "country_code": "CA",
+     "state_code": "ON",
+     "postal_code": " L3R 5B4",
+     "street": "19 Allstate Parkway",
+     "note": null
+    }
+   ],
+   "education_code": "bachelor_degree",
+   "sharing_title": "Engineer - AI-Driven Software & Automation",
+   "city": "Markham",
+   "id": 2836277,
+   "created_at": "2026-11-20 22:29:19 UTC",
+   "options_photo": "off",
+   "title": "Engineer - AI-Driven Software & Automation",
+   "published_at": "2026-11-24 02:36:48 UTC",
+   "locations_question": "What is your preferred work location?",
+   "close_at": null,
+   "status": "published",
+   "open_questions": [
+    {
+     "id": 4520445,
+     "position": 1,
+     "options": {},
+     "required": true,
+     "body": "Are you currently legally entitled to work for Huawei in Canada?",
+     "kind": "boolean",
+     "translations": {
+      "en": {
+       "body": "Are you currently legally entitled to work for Huawei in Canada?"
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4520446,
+     "position": 2,
+     "options": {},
+     "required": true,
+     "body": "Are you open to work fully onsite?",
+     "kind": "boolean",
+     "translations": {
+      "en": {
+       "body": "Are you open to work fully onsite?"
+      }
+     },
+     "open_question_options": []
+    }
+   ],
+   "options_title": "off"
+  },
+  {
+   "position": 1892,
+   "dynamic_fields": [],
+   "min_hours_per_week": null,
+   "state_name": "Quebec",
+   "min_hours": null,
+   "max_hours_per_week": null,
+   "locations_question_type": "multiple_choice",
+   "guid": "h341d",
+   "sharing_description": "Huawei Canada has an immediate internship opening for an intern Researcher. About the team: Founded in 2012, the Noah’s Ark lab has evolved into a prominent research organization with notable achievem",
+   "requirements": "<p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">About the ideal candidate:</span></span></strong></p><ul><li><p><span style=\"color:#121317\">Currently pursuing a Master’s or PhD degree in Computer Science, Robotics, Electrical Engineering, or related fields</span></p></li><li><p><span style=\"color:#121317\">Strong background in robotics, world models, multimodal systems, reasoning and planning, imitation learning or reinforcement learning.</span></p></li><li><p><span style=\"color:#121317\">Proven research track record with publications in top-tier venues such as NeurIPS, ICRA, CoRL, ICML, ICLR, CVPR, ICCV or ECCV.</span></p></li><li><p><span style=\"color:#121317\">Hands-on experience with robotics systems, including decision-making, planning, and control; experience with real robots or ROS is an asset.</span></p></li><li><p><span style=\"color:#121317\">Proficient in Pytho",
+   "country_code": "CA",
+   "updated_at": "2026-12-07 16:04:47 UTC",
+   "salary": {
+    "max": null,
+    "min": null,
+    "period": null,
+    "currency": null
+   },
+   "sharing_image": null,
+   "careers_apply_url": "https://huaweicanada.recruitee.com/o/intern-researcher-embodied-ai-4/c/new",
+   "on_site": true,
+   "highlight": "<p style=\"min-height: 1.7em;\"></p><p style=\"min-height: 1.7em;\"></p>",
+   "employment_type_code": "internship",
+   "location": "Montréal , Quebec, Canada",
+   "options_cover_letter": "optional",
+   "locations_question_required": true,
+   "department": "Noah's Ark Laboratory",
+   "state_code": "QC",
+   "slug": "intern-researcher-embodied-ai-4",
+   "cover_image": null,
+   "max_hours": null,
+   "careers_url": "https://huaweicanada.recruitee.com/o/intern-researcher-embodied-ai-4",
+   "translations": {
+    "en": {
+     "description": "<p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">Huawei Canada has an immediate internship opening for an intern Researcher.</span></span></strong></p><p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\"><br>About the team:</span></span></strong></p>",
+     "title": "Intern Researcher - Embodied AI",
+     "highlight": "<p style=\"min-height: 1.7em;\"></p><p style=\"min-height: 1.7em;\"></p>",
+     "requirements": "<p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">About the ideal candidate:</span></span></strong></p><ul><li><p><span style=\"color:#121317\">Currently pursuing a Master’s or PhD degree in Computer Science, Robotics, Electrical Engineering, or related fields</span></p></li><li><p>",
+     "sharing_image": null,
+     "locations_question": "What is your preferred work location?",
+     "sharing_description": "Huawei Canada has an immediate internship opening for an intern Researcher. About the team: Founded in 2012, the Noah’s Ark lab has evolved into a prominent research organization with notable achievem",
+     "sharing_title": "Intern Researcher - Embodied AI"
+    },
+    "fr": {
+     "description": "<p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">Huawei Canada a une ouverture de contrat immédiate de 12 mois pour un chercheur.</span></span></strong></p><p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\"><br>À propos de l'équipe :</span></span></strong></p>",
+     "title": "Chercheur - IA Physique (4)",
+     "highlight": "<p style=\"min-height: 1.7em;\"></p><p style=\"min-height: 1.7em;\"></p>",
+     "requirements": "<p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">Profil du candidat idéal :</span></span></strong></p><ul><li><p><span style=\"color:#121317\">Doctorat en informatique, robotique ou dans un domaine connexe (ou Master avec une expérience équivalente).</span></p></li><li><p>",
+     "sharing_image": null,
+     "locations_question": "Quel est votre lieu de travail préféré ?",
+     "sharing_description": "Huawei Canada a une ouverture de contrat immédiate de 12 mois pour un chercheur. À propos de l'équipe : Fondé en 2012, le laboratoire Noah’s Ark est devenu une organisation de recherche de premier pla",
+     "sharing_title": "Chercheur - IA Physique (4)"
+    }
+   },
+   "options_phone": "required",
+   "country": "Canada",
+   "experience_code": "experienced",
+   "options_cv": "required",
+   "category_code": "information_technology",
+   "location_question_visible": false,
+   "description": "<p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">Huawei Canada has an immediate internship opening for an intern Researcher.</span></span></strong></p><p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\"><br>About the team:</span></span></strong></p><p class=\"MsoNormal\"><span style=\"font-size:0.9em\"><span style=\"color:#0E101A\">Founded in 2012, the Noah’s Ark lab has evolved into a prominent research organization with notable achievements in academia and industry. The lab’s mission focuses on advancing artificial intelligence and related fields to benefit the company and society. Driven by impactful, long-term projects, the aim is to enhance state-of-the-art research while integrating innovations into the company's products and services, including Next Generation Foundation Model, Agentic Models, Physical AI and Reinforcement Learning.</span></span></p>",
+   "hybrid": false,
+   "company_name": "Huawei Technologies Canada Co., Ltd.",
+   "postal_code": "H3N 1X9",
+   "options_salutation": "off",
+   "remote": false,
+   "tags": [
+    "Interns",
+    "RC-Montreal"
+   ],
+   "locations": [
+    {
+     "id": 99963,
+     "name": "Montréal, 7101 Avenue du Parc",
+     "state": "Quebec",
+     "country": "Canada",
+     "city": "Montréal ",
+     "translations": {
+      "en": {
+       "name": "Montréal, 7101 Avenue du Parc",
+       "city": "Montréal ",
+       "postal_code": "H3N 1X9",
+       "street": "7101 Avenue du Parc",
+       "note": null
+      },
+      "fr": {
+       "name": "Montréal, 7101 Avenue du Parc",
+       "city": "Montréal ",
+       "postal_code": "H3N 1X9",
+       "street": "7101 Avenue du Parc",
+       "note": null
+      }
+     },
+     "country_code": "CA",
+     "state_code": "QC",
+     "postal_code": "H3N 1X9",
+     "street": "7101 Avenue du Parc",
+     "note": null
+    }
+   ],
+   "education_code": "doctorate",
+   "sharing_title": "Intern Researcher - Embodied AI",
+   "city": "Montréal ",
+   "id": 2852954,
+   "created_at": "2026-12-02 22:50:13 UTC",
+   "options_photo": "off",
+   "title": "Intern Researcher - Embodied AI",
+   "published_at": "2026-12-07 15:55:24 UTC",
+   "locations_question": "What is your preferred work location?",
+   "close_at": null,
+   "status": "published",
+   "open_questions": [
+    {
+     "id": 4547901,
+     "position": 1,
+     "options": {},
+     "required": true,
+     "body": "Are you currently legally entitled to work for Huawei in Canada?",
+     "kind": "boolean",
+     "translations": {
+      "en": {
+       "body": "Are you currently legally entitled to work for Huawei in Canada?"
+      },
+      "fr": {
+       "body": "Êtes-vous actuellement légalement autorisé à travailler pour Huawei au Canada ?"
+      }
+     },
+     "open_question_options": []
+    },
+    {
+     "id": 4547902,
+     "position": 2,
+     "options": {},
+     "required": true,
+     "body": "Are you open to work fully onsite?",
+     "kind": "boolean",
+     "translations": {
+      "en": {
+       "body": "Are you open to work fully onsite?"
+      },
+      "fr": {
+       "body": "Êtes-vous ouvert à travailler entièrement sur site ?"
+      }
+     },
+     "open_question_options": []
+    }
+   ],
+   "options_title": "off"
+  },
+  {
+   "position": 1894,
+   "dynamic_fields": [],
+   "min_hours_per_week": null,
+   "state_name": "Ontario",
+   "min_hours": null,
+   "max_hours_per_week": null,
+   "locations_question_type": "multiple_choice",
+   "guid": "v5a44",
+   "sharing_description": "Huawei Canada is looking for a Procurement Assistant ",
+   "requirements": "<p class=\"MsoNormal\"><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">About the ideal candidate:</span></span></strong><span style=\"color:#121317\">&nbsp;</span></p><ul><li><p class=\"MsoNormal\"><span style=\"color:#121317\">Bachelor's degree in Business Administration, Supply Chain Management, Procurement, or a related discipline.</span></p></li><li><p><span style=\"color:#121317\">5+ years of experience in vendor management, procurement coordination, office administration, or business operations.</span></p></li><li><p><span style=\"color:#121317\">Experience in vendor sourcing, contract administration, invoice processing, and supplier performance management.</span></p></li><li><p><span style=\"color:#121317\">Strong organizational, communication, negotiation, and problem-solving skills.</span></p></li><li><p><span style=\"color:#121317\">Proficiency in Microsoft Office (Excel, Wor",
+   "country_code": "CA",
+   "updated_at": "2026-12-07 17:05:04 UTC",
+   "salary": {
+    "max": null,
+    "min": null,
+    "period": null,
+    "currency": null
+   },
+   "sharing_image": "https://recruitee-main.s3.eu-central-1.amazonaws.com/offers/2857993/normal_sharing_wyvan78tgpaf.png",
+   "careers_apply_url": "https://huaweicanada.recruitee.com/o/associate-administrative-manager/c/new",
+   "on_site": true,
+   "highlight": null,
+   "employment_type_code": "contract",
+   "location": "Markham, Ontario, Canada",
+   "options_cover_letter": "off",
+   "locations_question_required": true,
+   "department": "Quality & Operation Department",
+   "state_code": "ON",
+   "slug": "associate-administrative-manager",
+   "cover_image": null,
+   "max_hours": null,
+   "careers_url": "https://huaweicanada.recruitee.com/o/associate-administrative-manager",
+   "translations": {
+    "en": {
+     "description": "<p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">Huawei Canada has an immediate 12-month contract&nbsp;opening for an Associate Administrative Manager.</span></span></strong></p><p style=\"min-height: 1.7em;\"></p><p class=\"MsoNormal\"><strong><span style=\"font-size:1.2em\">",
+     "title": "Associate Administrative Manager",
+     "highlight": null,
+     "requirements": "<p class=\"MsoNormal\"><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">About the ideal candidate:</span></span></strong><span style=\"color:#121317\">&nbsp;</span></p><ul><li><p class=\"MsoNormal\"><span style=\"color:#121317\">Bachelor's degree in Business Administration, Supply Chain Man",
+     "sharing_image": "https://recruitee-main.s3.eu-central-1.amazonaws.com/offers/2857993/normal_sharing_wyvan78tgpaf.png",
+     "locations_question": "What is your preferred work location?",
+     "sharing_description": "Huawei Canada is looking for a Procurement Assistant ",
+     "sharing_title": "Associate Administrative Manager"
+    }
+   },
+   "options_phone": "optional",
+   "country": "Canada",
+   "experience_code": "mid_level",
+   "options_cv": "required",
+   "category_code": "procurement",
+   "location_question_visible": false,
+   "description": "<p><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">Huawei Canada has an immediate 12-month contract&nbsp;opening for an Associate Administrative Manager.</span></span></strong></p><p style=\"min-height: 1.7em;\"></p><p class=\"MsoNormal\"><strong><span style=\"font-size:1.2em\"><span style=\"color:#121317\">About the Team:</span></span></strong></p><p class=\"MsoNormal\"><span style=\"color:#121317\">From Procurement to Finance to IT services and much more, the Quality &amp; Operation Department provides critical support for all of Huawei Canada. This department prides itself on its ability to solve complex problems, often under tight deadlines, while provided world class service. The department’s name reflects its commitment to quality and operational excellence.</span></p><p class=\"MsoNormal\" style=\"min-height: 1.7em;\"></p><p class=\"MsoNormal\"><strong>",
+   "hybrid": false,
+   "company_name": "Huawei Technologies Canada Co., Ltd.",
+   "postal_code": " L3R 5B4",
+   "options_salutation": "off",
+   "remote": false,
+   "tags": [
+    "L15",
+    "RC-Toronto"
+   ],
+   "locations": [
+    {
+     "id": 99954,
+     "name": "Markham, 19 Allstate Parkway",
+     "state": "Ontario",
+     "country": "Canada",
+     "city": "Markham",
+     "translations": {
+      "en": {
+       "name": "Markham, 19 Allstate Parkway",
+       "city": "Markham",
+       "postal_code": " L3R 5B4",
+       "street": "19 Allstate Parkway",
+       "note": null
+      }
+     },
+     "country_code": "CA",
+     "state_code": "ON",
+     "postal_code": " L3R 5B4",
+     "street": "19 Allstate Parkway",
+     "note": null
+    }
+   ],
+   "education_code": "bachelor_degree",
+   "sharing_title": "Associate Administrative Manager",
+   "city": "Markham",
+   "id": 2857993,
+   "created_at": "2026-12-04 20:44:22 UTC",
+   "options_photo": "off",
+   "title": "Associate Administrative Manager",
+   "published_at": "2026-12-07 17:05:04 UTC",
+   "locations_question": "What is your preferred work location?",
+   "close_at": null,
+   "status": "published",
+   "open_questions": [],
+   "options_title": "off"
+  }
+ ]
+}
