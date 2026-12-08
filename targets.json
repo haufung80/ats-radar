@@ -224,7 +224,7 @@
     {"name": "Alpaca", "ats": "greenhouse", "slug": "alpaca"},
     {"name": "Magna", "ats": "workday", "slug": "magna.wd3/Magna"},
     {"name": "MaintainX", "ats": "ashby", "slug": "maintainx"},
-    {"name": "KEV Group", "ats": "greenhouse", "slug": "kevgroup"},
+    {"name": "KEV Group", "ats": "ashby", "slug": "kev-group"},
     {"name": "BDO Canada", "ats": "workday", "slug": "bdo.wd3/BDO"},
     {"name": "Emburse", "ats": "lever", "slug": "emburse"},
     {"name": "Very Good Security", "ats": "lever", "slug": "verygoodsecurity"},
