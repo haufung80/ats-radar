@@ -955,7 +955,7 @@ def sitemap_entries(payload):
 
 
 def placeless(url, lastmod, **links):
-    """A sitemap job whose link names no place: its page has it, and its <lastmod> dates it meanwhile (apply_microdata_posting completes it)."""
+    """A sitemap job whose link names no place: its page has it, and its <lastmod> dates it meanwhile."""
     return dict(location="", partial_location=True, apply_url=url, lookup_url=url, posted_at=workday_day(lastmod),
                 day_only=True) | links
 
@@ -992,7 +992,8 @@ def _parse_jsonld(company, payload):
 
 def _parse_shopify(company, entries):
     """Shopify's careers sitemap -> a Job per role (/careers/<title>_<uuid>).  The link names no place: a new role
-    passing the title rule has its page read (see shopify_posting); its <lastmod> dates it meanwhile (apply_microdata_posting completes it)."""
+    passing the title rule has its page read (shopify_posting, apply_microdata_posting); its <lastmod> dates it
+    meanwhile."""
     jobs = []
     for entry in entries:
         url = on_site(entry.get("loc"), "www.shopify.com")
