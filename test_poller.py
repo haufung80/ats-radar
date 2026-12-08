@@ -156,6 +156,43 @@ class Web:
         return copy.deepcopy(value)
 
 
+EF = {"name": "Autodesk", "ats": "eightfold", "slug": "jobs.autodesk.com"}
+EF_HSBC = {"name": "HSBC", "ats": "eightfold", "slug": "hsbc.eightfold.ai/hsbc.com", "priority": True}
+
+
+def ef_search(start=0, host="jobs.autodesk.com", domain="autodesk.com"):
+    return f"https://{host}/api/pcsx/search?domain={domain}&query=&location=Canada&start={start}&sort_by=timestamp"
+
+
+def ef_v2(start=0, host="hsbc.eightfold.ai", domain="hsbc.com"):
+    return f"https://{host}/api/apply/v2/jobs?domain={domain}&start={start}&num=10&location=Canada&sort_by=timestamp"
+
+
+def ef_details(job_id, host="jobs.autodesk.com", domain="autodesk.com"):
+    return f"https://{host}/api/pcsx/position_details?position_id={job_id}&domain={domain}&hl=en"
+
+
+def ef_position(job_id, name, places=("Toronto, ON, CA",), days=1, option="onsite"):
+    """One PCSX search result, shaped like the real ones."""
+    return {"id": job_id, "displayJobId": f"R{job_id}", "name": name, "locations": list(places),
+            "standardizedLocations": list(places), "postedTs": int((NOW - timedelta(days=days)).timestamp()),
+            "department": "Engineering", "workLocationOption": option, "positionUrl": f"/careers/job/{job_id}"}
+
+
+def ef_serve(web, positions, count=None, host="jobs.autodesk.com", domain="autodesk.com"):
+    """Route an Eightfold PCSX listing, 10 postings a page, as the real API pages it."""
+    count = len(positions) if count is None else count
+    for start in range(0, max(len(positions), 1), 10):
+        web.routes[ef_search(start, host, domain)] = {"status": 200, "error": None,
+                                                      "data": {"positions": positions[start:start + 10], "count": count}}
+
+
+def ef_description(text):
+    detail = fixture("eightfold_pcsx_details.json")
+    detail["data"]["jobDescription"] = f"<p>{text}</p>"
+    return detail
+
+
 def sf_item(job_id, title, location="Toronto, ON, CA", text="Java, Spring Boot and Kafka for payments.", link=None):
     """One <item> of a SuccessFactors feed, shaped like the real ones."""
     link = link or f"https://jobs.scotiabank.com/job/Toronto-{job_id}/{job_id}/"
@@ -272,8 +309,9 @@ class PollerTestCase(unittest.TestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
         self.sleep = no_sleep(self)
-        poller._refused["count"] = 0
-        every = mock.patch.multiple(poller, WORKDAY_EVERY=timedelta(0), SUCCESSFACTORS_EVERY=timedelta(0))  # slow boards: every run
+        poller._refused.clear()
+        every = mock.patch.multiple(poller, WORKDAY_EVERY=timedelta(0), SUCCESSFACTORS_EVERY=timedelta(0),
+                                    EIGHTFOLD_EVERY=timedelta(0))  # slow boards: every run
         every.start()
         self.addCleanup(every.stop)
         quiet = mock.patch("sys.stdout", io.StringIO())  # the poller logs progress; keep test output readable
@@ -2329,6 +2367,227 @@ class SuccessFactorsTests(PollerTestCase):
         self.assertEqual(names, ["Acme", "Scotiabank", "Manulife"])  # one Workday probe, the rest as usual
 
 
+class EightfoldTests(PollerTestCase):
+    """Autodesk, Microsoft, HSBC...: Eightfold careers sites, read through the API their own pages use."""
+
+    def setUp(self):
+        super().setUp()
+        self.write_config(companies=[EF])
+
+    def test_the_real_samples_parse_into_complete_postings(self):
+        self.web.routes[ef_search()] = fixture("eightfold_pcsx_search.json")
+        jobs = poller.fetch_board(EF)
+        self.assertEqual(len(jobs), 6)
+        for job in jobs:
+            self.assertTrue(job.id.isdigit() and job.title and "Canada" in job.location, job)
+            self.assertEqual(job.apply_url, f"https://jobs.autodesk.com/careers/job/{job.id}")
+            self.assertEqual(job.details_url, job.apply_url)  # one page: no separate Details button
+            self.assertIsNotNone(job.posted_at)
+            self.assertEqual(job.lookup_url, ef_details(job.id))  # the description comes from there, for matches only
+        manager = next(j for j in jobs if j.title == "Software Development Manager, Horizontal Services")
+        self.assertEqual(manager.location, "Montreal, QC, Canada | Toronto, ON, Canada")  # the US places are left out
+        scientist = next(j for j in jobs if j.title == "Principal Data Scientist")
+        self.assertIn("ON, Canada", scientist.location)  # "ON,CA": Ontario
+        remote = next(j for j in jobs if "Learning Development" in j.title)
+        self.assertIn("Toronto, ON, Canada (Remote)", remote.location)  # remote_local: remote within the country
+
+        self.web.routes[ef_search(host="hsbc.eightfold.ai", domain="hsbc.com")] = poller.FetchError("HTTP 403", 403)
+        self.web.routes[ef_v2()] = fixture("eightfold_v2_jobs.json")
+        hsbc = poller.fetch_board(EF_HSBC)  # no PCSX for this tenant: the older API
+        self.assertEqual(len(hsbc), 4)
+        java = next(j for j in hsbc if "Senior Java Technical Lead" in j.title)
+        self.assertEqual((java.location, java.apply_url), ("Toronto, Ontario, Canada",
+                                                           f"https://hsbc.eightfold.ai/careers/job/{java.id}"))
+        self.assertEqual(java.posted_at, datetime(2026, 9, 25, 21, 55, 30, tzinfo=timezone.utc))
+        self.assertTrue(java.priority)
+
+    def test_descriptions_come_from_each_apis_job_page(self):
+        lookups = poller.Lookups()
+        job = poller.parse_jobs("eightfold", EF, ("pcsx", [ef_position(1, "Senior Java Developer")]))[0]
+        self.web.routes[ef_details(1)] = fixture("eightfold_pcsx_details.json")
+        text = poller.eightfold_description(job, lookups)
+        self.assertGreater(len(text), 1000)
+        self.assertNotIn("<", text)
+        hsbc = poller.parse_jobs("eightfold", EF_HSBC, ("v2", fixture("eightfold_v2_jobs.json")["positions"]))[0]
+        self.web.routes[hsbc.lookup_url] = fixture("eightfold_v2_job.json")
+        self.assertEqual(hsbc.lookup_url, f"https://hsbc.eightfold.ai/api/apply/v2/jobs/{hsbc.id}?domain=hsbc.com")
+        self.assertIn("HSBC", poller.eightfold_description(hsbc, lookups))
+        changed = poller.parse_jobs("eightfold", EF, ("pcsx", [ef_position(2, "Senior Java Developer")]))[0]
+        self.web.routes[ef_details(2)] = {"data": {"description": "moved"}}  # a changed shape: scored on the title
+        self.assertEqual(poller.eightfold_description(changed, lookups), "")
+        self.assertEqual(len([u for u in self.web.calls if u == ef_details(2)]), 1)  # cached for the run
+
+    def test_postings_outside_canada_are_dropped(self):
+        positions = [ef_position(1, "Senior Java Developer", ["São Paulo, SP, BR"]),  # the Canada search is fuzzy
+                     ef_position(2, "Senior Java Developer", ["CA,US"]),  # California
+                     ef_position(3, "Senior Java Developer", ["ON,CA", "NY,US"]),
+                     ef_position(4, "Senior Java Developer", ["CA"])]
+        jobs = poller.parse_jobs("eightfold", EF, ("pcsx", positions))
+        self.assertEqual([(j.id, j.location) for j in jobs], [("3", "ON, Canada"), ("4", "Canada")])
+
+    def test_slugs_are_the_careers_host_with_the_domain_when_eightfold_hosts_it(self):
+        def problems(slug):
+            return poller.validate_config({**copy.deepcopy(BASE_CONFIG), "companies": [{**EF, "slug": slug}]})
+        good = {"jobs.autodesk.com": ("jobs.autodesk.com", "autodesk.com"),
+                "JOBS.Autodesk.com": ("jobs.autodesk.com", "autodesk.com"),
+                "https://jobs.autodesk.com/careers?start=0&location=Canada&pid=14&sort_by=match": ("jobs.autodesk.com", "autodesk.com"),
+                "apply.careers.microsoft.com": ("apply.careers.microsoft.com", "microsoft.com"),
+                "hsbc.eightfold.ai/hsbc.com": ("hsbc.eightfold.ai", "hsbc.com"),
+                "https://hsbc.eightfold.ai/careers?query=java&domain=hsbc.com": ("hsbc.eightfold.ai", "hsbc.com")}
+        for slug, parts in good.items():
+            self.assertEqual(problems(slug), [], slug)
+            self.assertEqual(poller.eightfold_parts(slug), parts, slug)
+            self.assertEqual(poller.board_key({**EF, "slug": slug}), f"eightfold/{parts[0]}")
+        for bad in ("", "autodesk", "jobs autodesk.com", "hsbc.eightfold.ai", "https://hsbc.eightfold.ai/careers",
+                    "https://jobs.autodesk.com/careers?domain=a%20b", "jobs.autodesk.com/careers", 5):
+            self.assertTrue(any("careers site's host" in p for p in problems(bad)), bad)
+
+    def test_a_listing_is_read_page_by_page_with_the_careers_pages_headers(self):
+        positions = [ef_position(i, f"Senior Java Developer {i}") for i in range(1, 24)]
+        ef_serve(self.web, positions)
+        jobs = poller.fetch_board(EF)
+        self.assertEqual(len(jobs), 23)
+        self.assertEqual(self.web.calls, [ef_search(0), ef_search(10), ef_search(20)])
+        for _, _, headers in self.web.requests:
+            self.assertEqual(headers, {"Origin": "https://jobs.autodesk.com", "Referer": "https://jobs.autodesk.com/careers"})
+
+    def test_a_listing_short_of_its_count_is_an_error_not_closed_jobs(self):
+        ef_serve(self.web, [ef_position(i, f"Developer {i}") for i in range(1, 11)], count=30)
+        self.web.routes[ef_search(10)] = {"data": {"positions": [], "count": 30}}
+        with self.assertRaisesRegex(poller.FetchError, "listed 10 of 30"):
+            poller.fetch_board(EF)
+
+    def test_only_a_refused_first_page_means_the_older_api(self):
+        ef_serve(self.web, [ef_position(i, f"Developer {i}") for i in range(1, 11)], count=15)
+        self.web.routes[ef_search(10)] = poller.FetchError("HTTP 403", 403)  # refused part-way: a block, not an old tenant
+        with self.assertRaisesRegex(poller.FetchError, "HTTP 403"):
+            poller.fetch_board(EF)
+        self.assertFalse(any("/api/apply/v2/" in url for url in self.web.calls))
+        job = poller.parse_jobs("eightfold", EF, ("pcsx", [ef_position(1, "Developer")]))[0]
+        job.lookup_url = "https://elsewhere.example/1"
+        self.assertEqual(poller.eightfold_description(job, poller.Lookups()), "")  # no API's page: scored on the title
+
+    def test_a_listing_over_the_cap_is_an_error(self):
+        ef_serve(self.web, [ef_position(1, "Developer")], count=poller.EIGHTFOLD_MAX_POSTINGS + 1)
+        with self.assertRaisesRegex(poller.FetchError, "over 400"):
+            poller.fetch_board(EF)
+
+    def test_a_changed_api_shape_is_an_error_not_an_empty_board(self):
+        good = fixture("eightfold_pcsx_search.json")
+
+        def changed(edit):
+            payload = copy.deepcopy(good)
+            edit(payload)
+            return payload
+        changes = {
+            "no data": changed(lambda p: p.pop("data")),
+            "positions renamed": changed(lambda p: p["data"].update(jobs=p["data"].pop("positions"))),
+            "count gone": changed(lambda p: p["data"].pop("count")),
+            "count not a number": changed(lambda p: p["data"].update(count="6")),
+            "ids renamed": changed(lambda p: p["data"].update(positions=renamed(p["data"]["positions"], "id", "uid"))),
+            "names renamed": changed(lambda p: p["data"].update(positions=renamed(p["data"]["positions"], "name", "title"))),
+            "locations gone": changed(lambda p: p["data"].update(
+                positions=without(p["data"]["positions"], "locations", "standardizedLocations"))),
+        }
+        for change, payload in changes.items():
+            with self.subTest(change=change):
+                self.web.routes[ef_search()] = payload
+                with self.assertRaisesRegex(poller.FetchError, "unexpected payload"):
+                    poller.fetch_board(EF)
+
+    def test_a_genuinely_empty_board_is_not_an_error(self):
+        ef_serve(self.web, [])
+        self.assertEqual(poller.fetch_board(EF), [])
+
+    def test_a_new_posting_alerts_with_its_description_fetched_for_matches_only(self):
+        ef_serve(self.web, [ef_position(1, "Finance Business Partner", days=3)])
+        self.seed()
+        ef_serve(self.web, [ef_position(2, "Senior Backend Developer"), ef_position(3, "Payroll Specialist"),
+                            ef_position(1, "Finance Business Partner", days=3)])
+        self.web.routes[ef_details(2)] = ef_description("Java and Kafka services for payments.")
+        self.web.calls.clear()
+        self.poll()
+        [alert] = self.tg.sent
+        self.assertTrue(alert["text"].startswith("🔥 <b>Autodesk</b> · Senior Backend Developer"), alert["text"])
+        self.assertIn("📍 Toronto", alert["text"])
+        self.assertIn("🧩 java · kafka · payments", alert["text"])
+        rows = alert["reply_markup"]["inline_keyboard"]
+        self.assertEqual(labels(rows)[0], ["Apply ↗", "🔗 Job link"])
+        self.assertEqual(rows[0][0]["url"], "https://jobs.autodesk.com/careers/job/2")
+        self.assertEqual([u for u in self.web.calls if "position_details" in u], [ef_details(2)])  # not the payroll role
+        self.assertEqual(self.board("eightfold/jobs.autodesk.com")["jobs"].keys(), {"1", "2", "3"})
+
+    def test_a_description_that_cannot_be_had_scores_on_the_title(self):
+        ef_serve(self.web, [])
+        self.seed()
+        ef_serve(self.web, [ef_position(2, "Senior Backend Developer")])
+        self.web.routes[ef_details(2)] = poller.FetchError("HTTP 500", 500, transient=True)
+        self.poll()
+        [alert] = self.tg.sent
+        self.assertIn("Senior Backend Developer", alert["text"])
+        self.assertIn("title only", alert["text"])
+
+    def test_a_board_that_goes_empty_or_fails_is_reported(self):
+        ef_serve(self.web, [ef_position(1, "Finance Business Partner")])
+        self.seed()
+        ef_serve(self.web, [])
+        self.poll()
+        self.poll()
+        self.assertEqual(len(self.tg.sent), 1)
+        self.assertIn("returned 0 jobs", self.texts()[0])
+        self.tg.sent.clear()
+        self.web.routes[ef_search()] = poller.FetchError("HTTP 404", 404)
+        for _ in range(3):
+            self.poll()
+        [failed] = self.texts()
+        self.assertIn("<b>Autodesk</b> (eightfold/jobs.autodesk.com) failed 3 runs in a row: HTTP 404", failed)
+
+    def test_eightfold_tenants_share_one_pace(self):
+        hsbc = "https://hsbc.eightfold.ai/api/apply/v2/jobs"
+        self.web.routes.update({"https://jobs.autodesk.com/x": {}, hsbc: {}})
+        with mock.patch.object(poller.time, "monotonic", side_effect=[100.0, 100.2]):
+            poller._host_ready.clear()
+            poller.get_json("https://jobs.autodesk.com/x", family="eightfold")
+            poller.get_json(hsbc, family="eightfold")
+        self.assertAlmostEqual(self.sleep.call_args.args[0], poller.EIGHTFOLD_GAP - 0.2)
+
+    def test_eightfold_refusing_stops_eightfold_for_the_run_but_not_workday(self):
+        boards = [EF, {"name": "Microsoft", "ats": "eightfold", "slug": "apply.careers.microsoft.com"},
+                  {"name": "Qualcomm", "ats": "eightfold", "slug": "careers.qualcomm.com"}, WD]
+        for company in boards[:3]:
+            host, domain = poller.eightfold_parts(company["slug"])
+            self.web.routes[ef_search(0, host, domain)] = poller.FetchError("HTTP 429", 429, transient=True)
+        self.web.routes[WD_LIST] = wd_listing([wd_posting("R1", "Senior Java Developer")])
+        results = poller.fetch_boards(boards, polling=True)
+        self.assertEqual(set(results), {"eightfold/jobs.autodesk.com", "eightfold/apply.careers.microsoft.com",
+                                        "workday/manulife.wd3/MFCJH_Jobs"})  # Qualcomm is left for the next run
+        self.assertEqual(results["eightfold/jobs.autodesk.com"].status, 429)
+        self.assertEqual(len(results["workday/manulife.wd3/MFCJH_Jobs"]), 1)
+        self.assertIn(mock.call(poller.EIGHTFOLD_RETRY_WAITS[0]), self.sleep.call_args_list)  # each was retried once
+        self.assertTrue(poller.refusing("eightfold"))
+        self.assertFalse(poller.refusing("workday"))
+
+    def test_a_board_that_does_not_fit_in_the_time_budget_waits_for_the_next_run(self):
+        ef_serve(self.web, [ef_position(2, "Senior Backend Developer")])
+        with mock.patch.object(poller, "EIGHTFOLD_RUN_BUDGET", -1):
+            self.poll()
+        self.assertIsNone(self.board("eightfold/jobs.autodesk.com")["seeded"])  # not fetched: nothing about it changed
+        self.poll()
+        self.assertIsNotNone(self.board("eightfold/jobs.autodesk.com")["seeded"])
+
+    def test_a_board_is_listed_about_every_25_minutes(self):
+        ef_serve(self.web, [ef_position(2, "Senior Backend Developer")])
+        with mock.patch.object(poller, "EIGHTFOLD_EVERY", timedelta(minutes=25)):
+            self.poll()
+            before = self.board("eightfold/jobs.autodesk.com")
+            self.web.calls.clear()
+            self.poll(NOW + timedelta(minutes=10))
+            self.assertNotIn(ef_search(), self.web.calls)
+            self.assertEqual(self.board("eightfold/jobs.autodesk.com"), before)
+            self.poll(NOW + timedelta(minutes=30))
+            self.assertIn(ef_search(), self.web.calls)
+
+
 class ReadmeTests(unittest.TestCase):
     """README.md is the user's manual: every board in its company table, and screenshots of today's messages."""
 
@@ -2362,29 +2621,38 @@ class ReadmeTests(unittest.TestCase):
             self.assertNotIn(private, shown)
 
 
-class WorkdayCapacityTests(unittest.TestCase):
-    """Adding Workday boards must not push their refresh past what the polls can read in their time budget."""
+class CapacityTests(unittest.TestCase):
+    """Adding Workday or Eightfold boards must not push their refresh past what the polls can read in their budget."""
 
-    REQUESTS_PER_BOARD = 4  # measured 2026-12-08: a Workday board takes about 3.8 requests to read (facets, then pages of 20)
+    # requests to read one board, measured 2026-12-08: Workday about 3.8 (facets, then pages of 20); Eightfold 34 for
+    # 6 boards (Autodesk and Qualcomm 11 each, HSBC 2: pages of 10)
+    REQUESTS_PER_BOARD = {"workday": 4, "eightfold": 6}
 
-    @classmethod
-    def setUpClass(cls):
-        raw = json.loads((ROOT / "targets.json").read_text(encoding="utf-8"))
-        cls.boards = sum(c["ats"] == "workday" for c in raw["companies"])
-        cls.seconds = cls.boards * cls.REQUESTS_PER_BOARD * poller.WORKDAY_GAP
+    def each_family(self):
+        companies = real_raw()["companies"]
+        for family, requests in self.REQUESTS_PER_BOARD.items():
+            boards = sum(c["ats"] == family for c in companies)
+            rules = poller.family_rules(family)
+            with self.subTest(family=family):
+                yield family, boards, rules, boards * requests * rules.gap
 
-    def test_every_workday_board_is_read_within_45_minutes_of_10_minute_polls(self):
-        polls = math.ceil(self.seconds / poller.WORKDAY_RUN_BUDGET)
-        self.assertLessEqual(polls * 10, 45, f"{self.boards} Workday boards need {polls} polls: raise "
-                             "WORKDAY_RUN_BUDGET (and check the poll still ends well inside its 10-minute timeout)")
+    def test_every_board_is_read_within_45_minutes_of_10_minute_polls(self):
+        for family, boards, rules, seconds in self.each_family():
+            polls = math.ceil(seconds / rules.run_budget)
+            refresh = max(polls * 10, poller.refresh_every(family).total_seconds() / 60 + 10)
+            self.assertLessEqual(refresh, 45, f"{boards} {family} boards need {polls} polls: raise its run budget "
+                                 "(and check the poll still ends well inside its 10-minute timeout)")
 
-    def test_the_check_has_time_for_every_workday_board(self):
-        self.assertLessEqual(self.seconds, poller.WORKDAY_CHECK_BUDGET, "the check can no longer read every Workday board: "
-                             "raise WORKDAY_CHECK_BUDGET (validate.yml times out at 600 s) or split the check")
+    def test_the_check_has_time_for_every_board(self):
+        for family, boards, rules, seconds in self.each_family():
+            self.assertLessEqual(seconds, rules.check_budget, f"the check can no longer read every {family} board: raise "
+                                 "its check budget (validate.yml times out at 600 s) or split the check")
 
     def test_a_check_and_a_poll_end_inside_the_workflow_timeouts(self):
-        self.assertLessEqual(poller.WORKDAY_CHECK_BUDGET + 60, 600)  # validate.yml: timeout-minutes: 10
-        self.assertLessEqual(poller.WORKDAY_RUN_BUDGET + poller.LOOKUP_DEADLINE + 60, 600)  # poll.yml: timeout-minutes: 10
+        # each family is listed in its own thread, in parallel, so the slowest one sets the time
+        rules = [poller.family_rules(family) for family in poller.FAMILIES]
+        self.assertLessEqual(max(r.check_budget for r in rules) + 60, 600)  # validate.yml: timeout-minutes: 10
+        self.assertLessEqual(max(r.run_budget for r in rules) + poller.LOOKUP_DEADLINE + 60, 600)  # poll.yml: 10 min
 
 
 class RepoGuardTests(unittest.TestCase):

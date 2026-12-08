@@ -1,0 +1,79 @@
+{
+ "domain": "hsbc.com",
+ "positions": [
+  {
+   "id": 563774612377289,
+   "name": "eTrading Full Stack Engineering - Compute",
+   "posting_name": "eTrading Full Stack Engineering - Compute",
+   "location": "Toronto, Ontario, Canada",
+   "locations": [
+    "Toronto, Ontario, Canada"
+   ],
+   "department": "Technology",
+   "business_unit": "GCIO",
+   "t_update": 1796447793,
+   "t_create": 1790702683,
+   "ats_job_id": "61850",
+   "display_job_id": "61850",
+   "job_description": "",
+   "work_location_option": "hybrid",
+   "canonicalPositionUrl": "https://portal.careers.hsbc.com/careers/job/563774612377289"
+  },
+  {
+   "id": 563774612377290,
+   "name": "eTrading Full Stack Engineering - Network",
+   "posting_name": "eTrading Full Stack Engineering - Network",
+   "location": "Toronto, Ontario, Canada",
+   "locations": [
+    "Toronto, Ontario, Canada"
+   ],
+   "department": "Technology",
+   "business_unit": "GCIO",
+   "t_update": 1796447793,
+   "t_create": 1790702566,
+   "ats_job_id": "61849",
+   "display_job_id": "61849",
+   "job_description": "",
+   "work_location_option": "hybrid",
+   "canonicalPositionUrl": "https://portal.careers.hsbc.com/careers/job/563774612377290"
+  },
+  {
+   "id": 563774612377287,
+   "name": "eTrading Engineering Lead",
+   "posting_name": "eTrading Engineering Lead",
+   "location": "Toronto, Ontario, Canada",
+   "locations": [
+    "Toronto, Ontario, Canada"
+   ],
+   "department": "Technology",
+   "business_unit": "GCIO",
+   "t_update": 1796447792,
+   "t_create": 1790702266,
+   "ats_job_id": "61847",
+   "display_job_id": "61847",
+   "job_description": "",
+   "work_location_option": "hybrid",
+   "canonicalPositionUrl": "https://portal.careers.hsbc.com/careers/job/563774612377287"
+  },
+  {
+   "id": 563774612353223,
+   "name": "Senior Java Technical Lead, Foreign Exchange (FX) Options Primary Trading",
+   "posting_name": "Senior Java Technical Lead, Foreign Exchange (FX) Options Primary Trading",
+   "location": "Toronto, Ontario, Canada",
+   "locations": [
+    "Toronto, Ontario, Canada"
+   ],
+   "department": "Technology",
+   "business_unit": "GCIO",
+   "t_update": 1795583739,
+   "t_create": 1790373330,
+   "ats_job_id": "61520",
+   "display_job_id": "61520",
+   "job_description": "",
+   "work_location_option": "hybrid",
+   "canonicalPositionUrl": "https://portal.careers.hsbc.com/careers/job/563774612353223"
+  }
+ ],
+ "count": 4,
+ "location_used": "Canada"
+}

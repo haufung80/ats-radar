@@ -264,7 +264,6 @@
     {"name": "TransUnion", "ats": "workday", "slug": "transunion.wd5/TransUnion"},
     {"name": "Equifax", "ats": "workday", "slug": "equifax.wd5/External"},
     {"name": "PwC", "ats": "workday", "slug": "pwc.wd3/Global_Experienced_Careers"},
-    {"name": "Autodesk", "ats": "workday", "slug": "autodesk.wd1/Ext"},
     {"name": "Wolters Kluwer", "ats": "workday", "slug": "wk.wd3/External"},
     {"name": "Perseus", "ats": "workday", "slug": "talentmanagementsolution.wd3/perseus-careers"},
     {"name": "Clario", "ats": "workday", "slug": "clarioclinical.wd1/clarioclinical_careers"},
@@ -285,6 +284,12 @@
     {"name": "LexisNexis", "ats": "workday", "slug": "relx.wd3/LexisNexisLegal"},
     {"name": "Corpay", "ats": "workday", "slug": "corpay.wd103/Ext_001"},
     {"name": "Scotiabank", "ats": "successfactors", "slug": "jobs.scotiabank.com", "priority": true},
-    {"name": "Rogers", "ats": "successfactors", "slug": "jobs.rogers.com"}
+    {"name": "Rogers", "ats": "successfactors", "slug": "jobs.rogers.com"},
+    {"name": "Autodesk", "ats": "eightfold", "slug": "jobs.autodesk.com", "priority": true},
+    {"name": "Microsoft", "ats": "eightfold", "slug": "apply.careers.microsoft.com"},
+    {"name": "HSBC", "ats": "eightfold", "slug": "hsbc.eightfold.ai/hsbc.com"},
+    {"name": "Qualcomm", "ats": "eightfold", "slug": "careers.qualcomm.com"},
+    {"name": "Ericsson", "ats": "eightfold", "slug": "jobs.ericsson.com"},
+    {"name": "Morgan Stanley", "ats": "eightfold", "slug": "morganstanley.eightfold.ai/morganstanley.com"}
   ]
 }

@@ -60,8 +60,15 @@ TELEGRAM_LIMIT = 4096
 DIGEST_MAX = 100           # roles listed in one digest; longer digests are split across messages
 PENDING_MAX = 150          # weaker fits waiting for the check-in, across all boards
 STATE_VERSION = 1
-ATS_NAMES = ("greenhouse", "lever", "ashby", "workday", "successfactors")
-LOOKUP_DEADLINE = 120      # seconds per run for follow-up requests (Greenhouse offices/descriptions, Workday job pages)
+ATS_NAMES = ("greenhouse", "lever", "ashby", "workday", "successfactors", "eightfold")
+LOOKUP_DEADLINE = 120      # seconds per run for follow-up requests (Greenhouse offices/descriptions, Workday/Eightfold job pages)
+EIGHTFOLD_GAP = 2.5        # seconds between any two Eightfold requests: its tenants share one backend (HTTP 429 after ~35 quick ones)
+EIGHTFOLD_EVERY = timedelta(minutes=25)  # an Eightfold board is listed 10 postings a request: about every third run
+EIGHTFOLD_RUN_BUDGET = 90  # seconds of Eightfold listing per poll (alongside Workday's, in parallel); the rest go first next run
+EIGHTFOLD_CHECK_BUDGET = 240  # seconds of Eightfold listing for --check, --dry-run and --audit
+EIGHTFOLD_PAGE = 10        # postings per Eightfold request (it ignores a bigger num)
+EIGHTFOLD_MAX_POSTINGS = 400  # Canadian postings; more means the location filter did not apply
+EIGHTFOLD_RETRY_WAITS = (10,)  # seconds before retrying an Eightfold request answered with HTTP 429
 WORKDAY_DOMAIN = "myworkdayjobs.com"
 WORKDAY_GAP = 1.5          # seconds between any two Workday requests: every tenant sits behind the same Cloudflare
 WORKDAY_EVERY = timedelta(minutes=25)  # a Workday board is fetched again after this: about every third 10-minute run
@@ -72,7 +79,7 @@ WORKDAY_PAGE = 20          # the most postings Workday returns per request (21 o
 WORKDAY_MAX_POSTINGS = 400  # left after the Canada and job-family filters; more means the filters did not apply
 WORKDAY_MAX_PAGES = WORKDAY_MAX_POSTINGS // WORKDAY_PAGE
 WORKDAY_RETRY_WAITS = (5, 15)  # seconds before retrying a Workday request answered with HTTP 429 (it often works)
-WORKDAY_REFUSALS_TO_STOP = 2  # Workday requests in a row refused even after retrying: stop asking for this run
+REFUSALS_TO_STOP = 2       # Workday (or Eightfold) requests in a row refused even after retrying: stop asking for this run
 CANADA_ID = "a30a87ed25634629aa6c3958aa2b91ea"  # Workday's id for the country Canada, the same in every tenant
 TECH_FAMILY_WORDS = (      # a Workday job family whose name has one of these is always fetched...
     "technology", "technologies", "tech", "technical", "information technology", "it", "software", "engineering",
@@ -176,7 +183,10 @@ NON_TECH_FAMILY = word_regex(NON_TECH_FAMILY_WORDS)
 WORKDAY_SLUG = re.compile(r"(?P<tenant>[\w-]+)\.(?P<wd>wd\d+)/(?P<site>[\w.-]+)")
 WORKDAY_URL = re.compile(  # a careers URL pasted as the slug: https://td.wd3.myworkdayjobs.com/en-US/TD_Bank_Careers/...
     r"(?:https?://)?(?P<tenant>[\w-]+)\.(?P<wd>wd\d+)\.myworkdayjobs\.com/(?:[a-z]{2}-[a-z]{2}/)?(?P<site>[\w.-]+)", re.I)
-SUCCESSFACTORS_HOST = re.compile(r"(?:https?://)?(?P<host>[a-z0-9-]+(?:\.[a-z0-9-]+)+)(?:[/?#].*)?", re.I)
+HOST = r"[a-z0-9-]+(?:\.[a-z0-9-]+)+"
+SUCCESSFACTORS_HOST = re.compile(rf"(?:https?://)?(?P<host>{HOST})(?:[/?#].*)?", re.I)
+EIGHTFOLD_SLUG = re.compile(rf"(?P<host>{HOST})(?:/(?P<domain>{HOST}))?", re.I)  # jobs.autodesk.com, hsbc.eightfold.ai/hsbc.com
+EIGHTFOLD_URL = re.compile(rf"https?://(?P<host>{HOST})(?:[/?#].*)?", re.I)  # a careers URL pasted as the slug
 SUCCESSFACTORS_LOCATION = re.compile(r"\s*\((?:[^()]|\([^()]*\))*,\s*[A-Z]{2,3},\s*[A-Z]{2}(?:,\s*[A-Za-z0-9 ]+)?\)\s*$")
 WORKDAY_MULTI = re.compile(r"\s*(?:\d+|multiple)\s+locations\s*", re.I)  # "2 Locations": the rest is on the job page
 WORKDAY_POSTED = re.compile(r"posted\s+(today|yesterday|(\d+)\+?\s+days?\s+ago)", re.I)
@@ -283,12 +293,16 @@ def validate_config(raw):
         slug = company.get("slug")
         slug_ok = isinstance(slug, str) and (bool(workday_parts(slug)) if ats == "workday"
                                              else bool(successfactors_host(slug)) if ats == "successfactors"
+                                             else bool(eightfold_parts(slug)) if ats == "eightfold"
                                              else bool(re.fullmatch(r"[\w.-]+", slug)))
         if not slug_ok:
             if ats == "workday":
                 problems.append(f"{label}: slug must look like td.wd3/TD_Bank_Careers (or be the careers page URL)")
             elif ats == "successfactors":
                 problems.append(f"{label}: slug must be the careers site's host, like jobs.scotiabank.com")
+            elif ats == "eightfold":
+                problems.append(f"{label}: slug must be the careers site's host, like jobs.autodesk.com "
+                                "(an *.eightfold.ai host needs its domain too: hsbc.eightfold.ai/hsbc.com)")
             else:
                 problems.append(f"{label}: slug must be letters, digits, '.', '_' or '-'")
         if "priority" in company and not isinstance(company["priority"], bool):
@@ -478,12 +492,40 @@ def successfactors_host(slug):
     return match["host"].lower() if match else None
 
 
+def eightfold_parts(slug):
+    """(careers host, Eightfold domain) from "jobs.autodesk.com", "hsbc.eightfold.ai/hsbc.com" or a pasted careers URL.
+
+    The domain names the employer to Eightfold's API: autodesk.com for jobs.autodesk.com (the host's last two labels)
+    unless given; a shared *.eightfold.ai host says nothing about it, so there it must be given.  None when unusable.
+    """
+    slug = (slug or "").strip()
+    match = EIGHTFOLD_SLUG.fullmatch(slug)
+    if match:
+        host, domain = match["host"], match["domain"] or ""
+    elif match := EIGHTFOLD_URL.fullmatch(slug):
+        host = match["host"]
+        domain = (urllib.parse.parse_qs(urllib.parse.urlsplit(slug).query).get("domain") or [""])[0]
+        if domain and not re.fullmatch(HOST, domain, re.I):
+            return None
+    else:
+        return None
+    host, domain = host.lower(), domain.lower()
+    if not domain:
+        if host.endswith(".eightfold.ai"):
+            return None
+        domain = ".".join(host.split(".")[-2:])
+    return host, domain
+
+
 def board_key(company):
     """"greenhouse/acme"; a Workday board is "workday/td.wd3/TD_Bank_Careers", a SuccessFactors one
-    "successfactors/jobs.scotiabank.com", however the slug was written."""
+    "successfactors/jobs.scotiabank.com", an Eightfold one "eightfold/jobs.autodesk.com", however the slug was written."""
     host = successfactors_host(company["slug"]) if company["ats"] == "successfactors" else None
     if host:
         return f"successfactors/{host}"
+    parts = eightfold_parts(company["slug"]) if company["ats"] == "eightfold" else None
+    if parts:
+        return f"eightfold/{parts[0]}"
     parts = workday_parts(company["slug"]) if company["ats"] == "workday" else None
     if parts:
         host, _, site = parts
@@ -580,7 +622,7 @@ def location_element(name, country="", remote=False):
     return text
 
 
-LEVER_COUNTRIES = {"CA": "Canada", "US": "United States"}
+COUNTRY_CODES = {"CA": "Canada", "US": "United States"}  # as Lever and Eightfold write them
 
 
 def _job(company, ats, **fields):
@@ -606,7 +648,7 @@ def _parse_lever(company, payload):
         remote = j.get("workplaceType") == "remote"
         code = (j.get("country") or "").upper()
         primary = clean(categories.get("location"))
-        location = join_parts(location_element(primary, LEVER_COUNTRIES.get(code, code), remote),
+        location = join_parts(location_element(primary, COUNTRY_CODES.get(code, code), remote),
                               *(location_element(other, "", remote) for other in categories.get("allLocations") or []
                                 if clean(other) != primary))
         description = " ".join([j.get("descriptionPlain") or "", j.get("additionalPlain") or "",
@@ -748,8 +790,85 @@ def _parse_successfactors(company, payload):
     return jobs
 
 
+def eightfold_place(place):
+    """("Toronto, ON, Canada", True) from "Toronto, ON, CA" or "Toronto, Ontario, Canada"; (text, False) elsewhere.
+
+    The country is the last part: "ON,CA" is Ontario, "CA,US" is California.
+    """
+    parts = [clean(part) for part in str(place or "").split(",") if clean(part)]
+    if not parts:
+        return "", False
+    canadian = parts[-1] in ("CA", "Canada")
+    parts[-1] = COUNTRY_CODES.get(parts[-1], parts[-1])
+    return ", ".join(parts), canadian
+
+
+@dataclass(frozen=True)
+class EightfoldApi:
+    """What differs between Eightfold's two job APIs: the newer PCSX one and the older v2 one some tenants still use."""
+    search: str     # a page of the Canada search ({host}, {domain}, {start})
+    details: str    # one job, with its description ({host}, {id}, {domain})
+    wrapper: str    # the key the payload sits under ("" = top level)
+    places: tuple   # posting fields holding its locations, first found wins
+    workplace: str  # "onsite", "hybrid", "remote_local"...
+    posted: str     # Unix seconds
+    description: str
+
+
+EIGHTFOLD_APIS = {
+    "pcsx": EightfoldApi(
+        "https://{host}/api/pcsx/search?domain={domain}&query=&location=Canada&start={start}&sort_by=timestamp",
+        "https://{host}/api/pcsx/position_details?position_id={id}&domain={domain}&hl=en",
+        "data", ("standardizedLocations", "locations"), "workLocationOption", "postedTs", "jobDescription"),
+    "v2": EightfoldApi(
+        "https://{host}/api/apply/v2/jobs?domain={domain}&start={start}&num=" + str(EIGHTFOLD_PAGE)
+        + "&location=Canada&sort_by=timestamp",
+        "https://{host}/api/apply/v2/jobs/{id}?domain={domain}",
+        "", ("locations", "location"), "work_location_option", "t_create", "job_description"),
+}
+
+
+def eightfold_unwrap(api, payload):
+    return payload[api.wrapper] if api.wrapper else payload
+
+
+def eightfold_job_url(host, job_id):
+    """The posting on the employer's careers site; also where Apply starts."""
+    return f"https://{host}/careers/job/{job_id}"
+
+
+def _parse_eightfold(company, payload):
+    """An Eightfold listing ((api, positions) from fetch_eightfold) -> its Canadian Jobs.
+
+    PCSX postings carry standardizedLocations ("Toronto, ON, CA"); the older v2 API plain "locations".  The API's
+    Canada search is fuzzy (it can return Brazilian jobs), so a posting with no Canadian location is dropped.  Its
+    description comes from a second request, for matches only (see eightfold_description).
+    """
+    name, positions = payload
+    api, (host, domain) = EIGHTFOLD_APIS[name], eightfold_parts(company["slug"])
+    jobs, unplaced = [], 0
+    for p in positions:
+        places = next((p[key] for key in api.places if p.get(key)), [])
+        places = [place for place in ([places] if isinstance(places, str) else places) if isinstance(place, str) and place.strip()]
+        unplaced += not places
+        remote = str(p.get(api.workplace) or "").startswith("remote")
+        canadian = [text for text, home in map(eightfold_place, places) if home]
+        if not canadian:
+            continue
+        job_id = urllib.parse.quote(str(p["id"]))
+        posted = p.get(api.posted)
+        details = api.details.format(host=host, id=job_id, domain=domain)
+        url = eightfold_job_url(host, job_id)
+        jobs.append(_job(company, "eightfold", id=job_id, title=clean(p["name"]), apply_url=url, details_url=url,
+                         location=join_parts(*(location_element(text, "", remote) for text in canadian)),
+                         posted_at=parse_dt(posted * 1000) if _is_int(posted) else None, lookup_url=details))
+    if unplaced * 2 > len(positions):  # dropped as "not Canadian" they would read as an empty board
+        raise ValueError(f"{unplaced} of {len(positions)} Eightfold postings have no locations")
+    return jobs
+
+
 PARSERS = {"greenhouse": _parse_greenhouse, "lever": _parse_lever, "ashby": _parse_ashby,
-           "successfactors": _parse_successfactors}
+           "successfactors": _parse_successfactors, "eightfold": _parse_eightfold}
 
 
 def parse_jobs(ats, company, payload):
@@ -808,39 +927,49 @@ _host_lock = threading.Lock()
 _host_ready = {}
 
 
-def pace(url):
-    """(key, gap): requests sharing a key are spaced `gap` seconds apart.  All Workday tenants share one key."""
-    host = urllib.parse.urlsplit(url).netloc.lower()
-    if host.endswith("." + WORKDAY_DOMAIN):
-        return WORKDAY_DOMAIN, WORKDAY_GAP
-    return host, HOST_GAP
+FAMILIES = ("workday", "eightfold")  # job systems whose tenants share one backend, and so one pace and one patience
 
 
-_refused = {"count": 0}  # Workday requests in a row refused even after retrying; reset when a run starts fetching
+@dataclass(frozen=True)
+class FamilyRules:
+    gap: float          # seconds between any two of the family's requests
+    retry_waits: tuple  # seconds before retrying a request answered with HTTP 429
+    run_budget: int     # seconds of listing per poll; boards not reached go first next run
+    check_budget: int   # seconds of listing for --check, --dry-run and --audit
 
 
-def refusing():
-    """True once WORKDAY_REFUSALS_TO_STOP Workday requests in a row were refused: ask nothing more this run."""
-    return _refused["count"] >= WORKDAY_REFUSALS_TO_STOP
+def family_rules(family):
+    """A family's pace and budgets.  (Read at call time: tests patch the constants.)"""
+    return {"workday": FamilyRules(WORKDAY_GAP, WORKDAY_RETRY_WAITS, WORKDAY_RUN_BUDGET, WORKDAY_CHECK_BUDGET),
+            "eightfold": FamilyRules(EIGHTFOLD_GAP, EIGHTFOLD_RETRY_WAITS, EIGHTFOLD_RUN_BUDGET, EIGHTFOLD_CHECK_BUDGET)}[family]
 
 
-def get_json(url, body=None, headers=None):
+_refused = Counter()  # family -> its requests in a row refused even after retrying; cleared when a run starts fetching
+
+
+def refusing(family):
+    """True once REFUSALS_TO_STOP of a family's requests in a row were refused: ask it nothing more this run."""
+    return _refused[family] >= REFUSALS_TO_STOP
+
+
+def get_json(url, body=None, headers=None, family=None):
     """http_json, paced (see paced_get)."""
-    return paced_get(http_json, url, body, headers)
+    return paced_get(http_json, url, body, headers, family)
 
 
-def paced_get(fetch, url, body=None, headers=None):
-    """`fetch` (http_json, or http_bytes for an XML feed), spaced out per host (all Workday hosts together); safe across threads.
+def paced_get(fetch, url, body=None, headers=None, family=None):
+    """`fetch` (http_json, or http_bytes for an XML feed), spaced out per host (a family's hosts together); safe across threads.
 
     From GitHub's runners Workday's Cloudflare refuses about one request in five (HTTP 429), at any pace; the same
-    request a few seconds later usually works, so Workday requests are retried after WORKDAY_RETRY_WAITS.  Once
-    requests keep being refused even so, Workday is not asked again this run (see `refusing`).
+    request a few seconds later usually works, so a family's requests are retried after a pause (family_rules).
+    Once its requests keep being refused even so, that family is not asked again this run (see `refusing`).
+    Every Workday host is recognized by name; Eightfold's (jobs.autodesk.com, hsbc.eightfold.ai) are named by the caller.
     """
-    key, gap = pace(url)
-    workday = key == WORKDAY_DOMAIN
-    if workday and refusing():
-        raise FetchError("skipped: Workday is refusing requests (HTTP 429)", 429, transient=True)
-    waits = WORKDAY_RETRY_WAITS if workday else ()
+    host = urllib.parse.urlsplit(url).netloc.lower()
+    family = family or ("workday" if host.endswith("." + WORKDAY_DOMAIN) else None)
+    if family and refusing(family):
+        raise FetchError(f"skipped: {family.title()} is refusing requests (HTTP 429)", 429, transient=True)
+    key, gap, waits = (family, family_rules(family).gap, family_rules(family).retry_waits) if family else (host, HOST_GAP, ())
     for attempt in range(len(waits) + 1):
         with _host_lock:
             now = time.monotonic()
@@ -852,13 +981,13 @@ def paced_get(fetch, url, body=None, headers=None):
             answer = fetch(url, body, headers)
         except FetchError as e:
             if e.status != 429 or attempt == len(waits):
-                if workday and e.status == 429:
-                    _refused["count"] += 1
+                if family and e.status == 429:
+                    _refused[family] += 1
                 raise
             time.sleep(waits[attempt])
         else:
-            if workday:
-                _refused["count"] = 0
+            if family:
+                _refused[family] = 0
             return answer
 
 
@@ -985,10 +1114,10 @@ def workday_listing(url, headers, applied, max_pages=WORKDAY_MAX_PAGES, cap=None
     return postings, total, facets
 
 
-def complete_workday(postings, total):
+def complete_listing(postings, total, system="Workday"):
     """A listing that came back short of its total is an error, never a partial board."""
     if len(postings) < total - max(2, total // 20):
-        raise FetchError(f"unexpected payload: Workday listed {len(postings)} of {total} postings")
+        raise FetchError(f"unexpected payload: {system} listed {len(postings)} of {total} postings")
 
 
 def fetch_workday(company, cfg=None, now=None, plans=None, known=None):
@@ -1002,7 +1131,7 @@ def fetch_workday(company, cfg=None, now=None, plans=None, known=None):
     if known is not None:
         try:
             listing = workday_listing(url, headers, known, cap=WORKDAY_MAX_POSTINGS)
-            complete_workday(*listing[:2])
+            complete_listing(*listing[:2])
         except FetchError as e:
             if e.status == 429:
                 raise
@@ -1017,16 +1146,66 @@ def fetch_workday(company, cfg=None, now=None, plans=None, known=None):
         if plans is not None:
             plans[board_key(company)] = plan
     postings, total, facets = listing
-    complete_workday(postings, total)
+    complete_listing(postings, total)
     if listed is None:  # with cached filters: page 1's facet counts are 0 only when the whole board is empty
         listed = total or sum(v.count for v in facet_values(facets))
     return Board(_parse_workday(company, postings, now or datetime.now(timezone.utc)), listed)
+
+
+def eightfold_headers(host):
+    """What the careers page sends with its own API requests (Eightfold refuses requests without them)."""
+    return {"Origin": f"https://{host}", "Referer": f"https://{host}/careers"}
+
+
+class NoPcsx(FetchError):
+    """The tenant refused the first PCSX request (HTTP 403): it serves only the older v2 API."""
+
+
+def eightfold_listing(host, domain, name):
+    """Every posting of an Eightfold tenant's Canada search, page by page (10 a request), through one API.
+
+    A listing that ends short of its count is an error, never a partial board (as for Workday).
+    """
+    positions, ids, count = [], set(), None
+    while count is None or len(positions) < count:
+        url = EIGHTFOLD_APIS[name].search.format(host=host, domain=domain, start=len(positions))
+        try:
+            data = get_json(url, headers=eightfold_headers(host), family="eightfold")
+        except FetchError as e:
+            if e.status == 403 and name == "pcsx" and not positions:
+                raise NoPcsx(str(e), 403) from None
+            raise
+        data = eightfold_unwrap(EIGHTFOLD_APIS[name], data)
+        batch, count = data["positions"], data["count"]
+        if not _is_int(count) or not isinstance(batch, list):
+            raise FetchError("unexpected payload: the Eightfold listing has no count or positions")
+        if count > EIGHTFOLD_MAX_POSTINGS:
+            raise FetchError(f"{count} postings in Eightfold's Canada search (over {EIGHTFOLD_MAX_POSTINGS}); run --audit")
+        fresh = [p for p in batch if p["id"] not in ids]
+        ids.update(p["id"] for p in fresh)
+        positions += fresh
+        if not fresh:
+            break
+    complete_listing(positions, count, "Eightfold")
+    return positions
+
+
+def fetch_eightfold(company):
+    """(api, positions) of an Eightfold board: the PCSX API, or the older v2 one for a tenant without PCSX (HTTP 403)."""
+    host, domain = eightfold_parts(company["slug"])
+    try:
+        return "pcsx", eightfold_listing(host, domain, "pcsx")
+    except NoPcsx:
+        return "v2", eightfold_listing(host, domain, "v2")
 
 
 def fetch_board(company, cfg=None, now=None, plans=None, known=None):
     try:
         if company["ats"] == "workday":
             jobs = fetch_workday(company, cfg, now, plans, (known or {}).get(board_key(company)))
+        elif company["ats"] == "eightfold":
+            listing = fetch_eightfold(company)
+            jobs = Board(parse_jobs("eightfold", company, listing), len(listing[1]))
         else:
             xml = company["ats"] == "successfactors"  # an RSS feed of the whole job list, not a JSON API
             url = ENDPOINTS[company["ats"]].format(slug=successfactors_host(company["slug"]) if xml else company["slug"])
@@ -1042,24 +1221,25 @@ def fetch_board(company, cfg=None, now=None, plans=None, known=None):
 def fetch_boards(companies, cfg=None, now=None, plans=None, polling=False, known=None, retry=False):
     """Fetch every board; the ATS hosts run in parallel, each one sequentially.
 
-    Returns {board_key: Board | FetchError} so one broken board never aborts the run.  A Workday board that does
-    not fit in the time budget (WORKDAY_RUN_BUDGET when `polling`), or comes after Workday stopped answering, is
+    Returns {board_key: Board | FetchError} so one broken board never aborts the run.  A Workday or Eightfold board
+    that does not fit in its family's time budget (fetch_budget), or comes after the family stopped answering, is
     left out of the result: callers pass the oldest first, and the next run takes it first.  With `retry`, a board
-    that timed out or got a 5xx is tried once more while its host still has time (never a Workday board: its
+    that timed out or got a 5xx is tried once more while its host still has time (never a family's board: its
     requests are retried already, and its refusals are counted across boards).
     """
-    _refused["count"] = 0  # a new run: Workday gets a fresh chance
+    _refused.clear()  # a new run: every family gets a fresh chance
     by_ats = {}
     for company in companies:
         by_ats.setdefault(company["ats"], []).append(company)
 
     def worker(group):
-        workday = group[0]["ats"] == "workday"
-        budget = (WORKDAY_RUN_BUDGET if polling else WORKDAY_CHECK_BUDGET) if workday else FETCH_BUDGET
+        family = group[0]["ats"] if group[0]["ats"] in FAMILIES else None
+        rules = family and family_rules(family)
+        budget = (rules.run_budget if polling else rules.check_budget) if rules else FETCH_BUDGET
         results, started = {}, time.monotonic()
         for company in group:
             key, late = board_key(company), time.monotonic() - started > budget
-            if workday and (late or refusing()):
+            if family and (late or refusing(family)):
                 continue  # left out: not fetched this run
             if late:
                 results[key] = FetchError("skipped: host too slow this run", transient=True)
@@ -1068,7 +1248,7 @@ def fetch_boards(companies, cfg=None, now=None, plans=None, polling=False, known
                 results[key] = fetch_board(company, cfg, now, plans, known)
             except FetchError as e:
                 results[key] = e
-                if retry and e.transient and e.status != 429 and not workday and time.monotonic() - started <= budget:
+                if retry and e.transient and e.status != 429 and not family and time.monotonic() - started <= budget:
                     try:
                         results[key] = fetch_board(company, cfg, now, plans, known)
                     except FetchError as again:
@@ -1231,7 +1411,7 @@ def names_a_place(location):
 # --------------------------------------------------------------------------- matching, scoring and tiers
 
 class Lookups:
-    """One run's follow-up requests, cached and time-boxed: Greenhouse offices and descriptions, Workday job pages.
+    """One run's follow-up requests, cached and time-boxed: Greenhouse offices and descriptions, Workday and Eightfold job pages.
 
     Past the deadline (or once Workday stops answering) nothing more is fetched: a job whose location is still
     unknown stays undecided and is judged again next run; a job without its description is scored on its title.
@@ -1240,25 +1420,46 @@ class Lookups:
     def __init__(self, seconds=None):
         self.deadline = None if seconds is None else time.monotonic() + seconds
         self.offices = {}  # Greenhouse board slug -> {job id: [office names]}, or None when the lookup failed
-        self.pages = {}    # Workday lookup_url -> jobPostingInfo, or None when the lookup failed
+        self.pages = {}    # lookup_url -> a Workday jobPostingInfo or an Eightfold description, or None when it failed
 
     def open(self):
         return self.deadline is None or time.monotonic() < self.deadline
 
 
-def workday_page(job, lookups):
-    """The job page behind a Workday posting (cached for the run); None when it cannot be had this run."""
+def job_page(job, lookups, headers, read):
+    """`read`(the JSON at job.lookup_url), cached for the run; None when it cannot be had this run.
+
+    A Workday or Eightfold job page: not asked for once its family stopped answering or the run's lookup time is up.
+    """
     if job.lookup_url in lookups.pages:
         return lookups.pages[job.lookup_url]
-    if refusing() or not lookups.open():
+    if refusing(job.ats) or not lookups.open():
         return None
     try:
-        info = get_json(job.lookup_url, headers=workday_api(job.slug)[1])["jobPostingInfo"]
-        info = info if isinstance(info, dict) and info.get("title") else None
-    except (FetchError, KeyError, TypeError):
+        info = read(get_json(job.lookup_url, headers=headers, family=job.ats))
+    except (FetchError, KeyError, TypeError, AttributeError):
         info = None  # unreachable, or a changed shape: undecided, never "no location"
     lookups.pages[job.lookup_url] = info
     return info
+
+
+def workday_page(job, lookups):
+    """The job page behind a Workday posting (its jobPostingInfo); None when it cannot be had this run."""
+    def read(data):
+        info = data["jobPostingInfo"]
+        return info if isinstance(info, dict) and info.get("title") else None
+    return job_page(job, lookups, workday_api(job.slug)[1], read)
+
+
+def eightfold_description(job, lookups):
+    """An Eightfold posting's description, as text ("" when it cannot be had this run)."""
+    host = eightfold_parts(job.slug)[0]
+    api = next((api for api in EIGHTFOLD_APIS.values()  # the one whose job page lookup_url is
+                if job.lookup_url.startswith(api.details.split("?")[0].format(host=host, id=job.id))), None)
+    if api is None:
+        return ""
+    return job_page(job, lookups, eightfold_headers(host),
+                    lambda data: html_to_text(eightfold_unwrap(api, data)[api.description])) or ""
 
 
 def fill_from_workday_page(cfg, job, lookups):
@@ -1342,14 +1543,16 @@ def rank_key(job):
 
 
 def score_jobs(cfg, jobs, lookups=None):
-    """Score each job.  Greenhouse and Workday listings have no descriptions: fetch them, within the run's budget."""
+    """Score each job.  Greenhouse, Workday and Eightfold listings have no descriptions: fetch them, within the run's budget."""
     lookups = lookups or Lookups()
     for job in jobs:
         if not job.description and job.ats == "greenhouse" and lookups.open():
             job.description = greenhouse_description(job.slug, job.id)
         elif not job.description and job.ats == "workday":
             fill_from_workday_page(cfg, job, lookups)
-        job.title_only = job.ats in ("greenhouse", "workday") and not job.description  # however the lookup failed
+        elif not job.description and job.ats == "eightfold":
+            job.description = eightfold_description(job, lookups)
+        job.title_only = job.ats in ("greenhouse", "workday", "eightfold") and not job.description  # however the lookup failed
         score_job(cfg, job)
 
 
@@ -1720,7 +1923,7 @@ def cap_pending(boards):
 
 def refresh_every(ats):
     """How long before a board of this kind is fetched again; None: every run.  (Read at call time: tests patch them.)"""
-    return {"workday": WORKDAY_EVERY, "successfactors": SUCCESSFACTORS_EVERY}.get(ats)
+    return {"workday": WORKDAY_EVERY, "successfactors": SUCCESSFACTORS_EVERY, "eightfold": EIGHTFOLD_EVERY}.get(ats)
 
 
 def board_due(company, board, now):
@@ -1730,7 +1933,7 @@ def board_due(company, board, now):
 
 
 def boards_to_fetch(cfg, state, now):
-    """Every board of a kind fetched each run, plus the slow ones (Workday, SuccessFactors) that are due, oldest first."""
+    """Every board of a kind fetched each run, plus the slow ones (Workday, SuccessFactors, Eightfold) that are due, oldest first."""
     boards = state["boards"]
     due = sorted((c for c in cfg.companies if refresh_every(c["ats"]) is not None and board_due(c, boards.get(board_key(c)), now)),
                  key=lambda c: (boards.get(board_key(c)) or {}).get("fetched") or "")
@@ -1788,7 +1991,7 @@ def poll_once(cfg, state, notifier, now):
         key, name = board_key(company), company["name"]
         board = boards.setdefault(key, new_board())
         if key not in results:
-            continue  # a Workday board that is not due (or did not fit in this run): nothing about it changes
+            continue  # a slow board that is not due (or did not fit in this run): nothing about it changes
         outcome = results[key]
         if (company["ats"] == "successfactors" and not isinstance(outcome, FetchError)
                 and board.get("count", 0) >= 20 and len(outcome) * 2 < board["count"]
