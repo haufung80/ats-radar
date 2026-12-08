@@ -67,6 +67,10 @@ WD2 = {"name": "Moneris", "ats": "workday", "slug": "moneris.wd3/Moneris"}
 WD_BASE = "https://manulife.wd3.myworkdayjobs.com/wday/cxs/manulife/MFCJH_Jobs"
 WD_LIST = WD_BASE + "/jobs"
 WD2_LIST = "https://moneris.wd3.myworkdayjobs.com/wday/cxs/moneris/Moneris/jobs"
+SF = {"name": "Scotiabank", "ats": "successfactors", "slug": "jobs.scotiabank.com", "priority": True}
+SF_FEED = "https://jobs.scotiabank.com/sitemap.xml"
+SF_HEAD = ('<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>'
+           "<title></title><description></description><language>en_US</language><ttl>720</ttl>")
 
 
 def gh_detail(job_id):
@@ -151,9 +155,25 @@ class Web:
         return copy.deepcopy(value)
 
 
+def sf_item(job_id, title, location="Toronto, ON, CA", text="Java, Spring Boot and Kafka for payments.", link=None):
+    """One <item> of a SuccessFactors feed, shaped like the real ones."""
+    link = link or f"https://jobs.scotiabank.com/job/Toronto-{job_id}/{job_id}/"
+    return (f"<item><title>{title} ({location})</title><description><![CDATA[&lt;p&gt;{text}&lt;/p&gt;]]></description>"
+            f'<link>{link}</link><guid isPermaLink="false">{job_id}</guid><g:id>{job_id}</g:id>'
+            f"<g:location>{location}</g:location></item>")
+
+
+def sf_feed(*items):
+    return (SF_HEAD + "".join(items) + "</channel></rss>").encode("utf-8")
+
+
+def fixture_bytes(name):
+    return (ROOT / "fixtures" / name).read_bytes()
+
+
 def fixture(name):
     """A trimmed copy of a real API response, captured 2026-12-01 (see fixtures/)."""
-    return json.loads((ROOT / "fixtures" / name).read_text(encoding="utf-8"))
+    return json.loads(fixture_bytes(name))
 
 
 # How each ATS lays out a board, so the same tests run against all three.
@@ -246,13 +266,13 @@ class PollerTestCase(unittest.TestCase):
         self.dir = Path(tmp.name)
         self.config_path, self.state_path = self.dir / "targets.json", self.dir / "state.json"
         self.web, self.tg = Web(), Telegram()
-        for name, fake in (("http_json", self.web), ("telegram_post", self.tg)):
+        for name, fake in (("http_json", self.web), ("http_bytes", self.web), ("telegram_post", self.tg)):
             patcher = mock.patch.object(poller, name, fake)
             patcher.start()
             self.addCleanup(patcher.stop)
         self.sleep = no_sleep(self)
         poller._refused["count"] = 0
-        every = mock.patch.object(poller, "WORKDAY_EVERY", timedelta(0))  # tests poll Workday boards every run
+        every = mock.patch.multiple(poller, WORKDAY_EVERY=timedelta(0), SUCCESSFACTORS_EVERY=timedelta(0))  # slow boards: every run
         every.start()
         self.addCleanup(every.stop)
         quiet = mock.patch("sys.stdout", io.StringIO())  # the poller logs progress; keep test output readable
@@ -1207,6 +1227,11 @@ class TierTests(unittest.TestCase):
 
 
 class PendingDigestTests(PollerTestCase):
+    def test_waiting_entries_without_a_posting_date_sort_by_when_they_were_queued(self):
+        entries = {"old": {"queued": "2026-11-01"}, "new": {"queued": "2026-12-01"}, "dated": {"posted": "2026-11-20T00:00:00+00:00"}}
+        order = sorted(entries, key=lambda k: -poller._posted_ts(entries[k]))
+        self.assertEqual(order, ["new", "dated", "old"])
+
     """Weaker fits are remembered at once and arrive together in the daily check-in."""
 
     def setUp(self):
@@ -1398,8 +1423,8 @@ class HttpTests(unittest.TestCase):
         def __init__(self, body=b"{}", status=200, headers=None):
             self.body, self.status, self.headers = body, status, headers or {}
 
-        def read(self):
-            return self.body
+        def read(self, size=-1):
+            return self.body if size < 0 else self.body[:size]
 
         def __enter__(self):
             return self
@@ -1432,6 +1457,20 @@ class HttpTests(unittest.TestCase):
                         return_value=self.Response(b"not gzip at all", headers={"Content-Encoding": "gzip"})):
             with self.assertRaises(poller.FetchError):
                 REAL_HTTP_JSON(self.URL)
+
+    def test_a_response_over_the_size_cap_is_an_error_even_when_gzip_hides_it(self):
+        with mock.patch.object(poller, "HTTP_MAX_BYTES", 1000):
+            with mock.patch("urllib.request.urlopen", return_value=self.Response(b"x" * 2000)):
+                with self.assertRaisesRegex(poller.FetchError, "over 0 MB"):
+                    poller.http_bytes(self.URL)
+            bomb = self.Response(gzip.compress(b"0" * 100_000), headers={"Content-Encoding": "gzip"})  # tiny on the wire
+            with mock.patch("urllib.request.urlopen", return_value=bomb):
+                with self.assertRaisesRegex(poller.FetchError, "over 0 MB"):
+                    poller.http_bytes(self.URL)
+        cut = self.Response(gzip.compress(b'{"a": 1}' * 50)[:20], headers={"Content-Encoding": "gzip"})
+        with mock.patch("urllib.request.urlopen", return_value=cut):
+            with self.assertRaises(poller.FetchError):  # a gzip stream cut short is not a smaller document
+                poller.http_bytes(self.URL)
 
     def test_client_errors_are_not_retried(self):
         with mock.patch("urllib.request.urlopen", side_effect=self.http_error(404)) as urlopen:
@@ -2142,6 +2181,143 @@ class WorkdayCheckTests(PollerTestCase):
         self.assertIn("Manulife [workday/manulife.wd3/MFCJH_Jobs]: Canada [Location_Country]", text)
         self.assertIn("families skipped, with postings: Sales Group (23)", text)  # page 1's counts, within Canada
         self.assertIn("titles there that pass the title gate", text)
+
+
+class SuccessFactorsTests(PollerTestCase):
+    """Scotiabank and Rogers: SAP SuccessFactors careers sites, read from their /sitemap.xml feed of every job."""
+
+    def setUp(self):
+        super().setUp()
+        self.write_config(companies=[SF])
+
+    def test_the_real_sample_parses_into_complete_postings(self):
+        jobs = poller.parse_jobs("successfactors", SF, fixture_bytes("successfactors_sitemap.xml"))
+        self.assertEqual(len(jobs), 6)
+        java = next(j for j in jobs if "Backend Java" in j.title)
+        self.assertEqual(java.title, "Software Engineer, Global Payments Technology (Backend Java Developer)")  # not "(Toronto, ON, CA)"
+        self.assertEqual(java.location, "Toronto, ON, CA")
+        self.assertTrue(java.id.isdigit())
+        self.assertEqual(java.apply_url, java.details_url)  # one page: no separate Details button
+        self.assertTrue(java.apply_url.endswith(f"/{java.id}/"))
+        self.assertNotEqual(java.description, "")
+        self.assertNotIn("<", java.description)
+        for job in jobs:
+            self.assertTrue(job.id and job.title and job.location and poller.is_http_url(job.apply_url), job)
+            self.assertIsNone(job.posted_at)  # the feed carries no posting date
+            self.assertNotIn("base64", job.description)  # inline images are dropped with their tags
+        titles = {j.title for j in jobs}
+        self.assertIn("Site Reliability Engineer (SRE)", titles)  # only the location group is cut
+        self.assertIn("Director, Options Trader, Equity Derivatives", titles)  # ... even with "(UK)" nested in it
+        self.assertIn("Manager, Associate Private Bankers", titles)  # ... and a postal code
+
+    def test_the_feeds_tracking_parameters_are_dropped_and_a_missing_id_comes_from_the_link(self):
+        link = "https://jobs.scotiabank.com/job/Toronto-Dev/777/?feedId=null&amp;utm_source=rss"  # as XML escapes it
+        item = sf_item(777, "Developer", link=link).replace("<g:id>777</g:id>", "")
+        [job] = poller.parse_jobs("successfactors", SF, sf_feed(item))
+        self.assertEqual((job.id, job.apply_url), ("777", "https://jobs.scotiabank.com/job/Toronto-Dev/777/"))
+
+    def test_slugs_are_the_careers_host_or_a_pasted_url(self):
+        def problems(slug):
+            return poller.validate_config({**copy.deepcopy(BASE_CONFIG), "companies": [{**SF, "slug": slug}]})
+        for good in ("jobs.scotiabank.com", "https://jobs.scotiabank.com/search/?q=java", "JOBS.Scotiabank.com"):
+            self.assertEqual(problems(good), [], good)
+            self.assertEqual(poller.board_key({**SF, "slug": good}), "successfactors/jobs.scotiabank.com")
+        for bad in ("", "scotiabank", "jobs scotiabank.com", "https://", 5):
+            self.assertTrue(any("careers site's host" in p for p in problems(bad)), bad)
+
+    def test_a_changed_feed_is_an_error_not_an_empty_board(self):
+        good = fixture_bytes("successfactors_sitemap.xml").decode("utf-8")
+        renamed = lambda old, new: good.replace(f"<{old}>", f"<{new}>").replace(f"</{old}>", f"</{new}>").encode("utf-8")  # noqa: E731
+        changes = {"not XML at all": b"Service unavailable",
+                   "an HTML error page": b"<html><body>Service unavailable</body></html>",
+                   "cut off": good[:3000].encode("utf-8"),
+                   "no channel": renamed("channel", "chan"),
+                   "titles renamed": renamed("title", "headline"),
+                   "links renamed": renamed("link", "url")}
+        for change, payload in changes.items():
+            with self.subTest(change=change):
+                self.web.routes[SF_FEED] = payload
+                with self.assertRaisesRegex(poller.FetchError, "unexpected payload"):
+                    poller.fetch_board(SF)
+
+    def test_a_genuinely_empty_feed_is_not_an_error(self):
+        self.web.routes[SF_FEED] = sf_feed()
+        self.assertEqual(poller.fetch_board(SF), [])
+
+    def test_a_first_look_says_when_a_board_publishes_no_dates(self):
+        self.web.routes[SF_FEED] = sf_feed(sf_item(1, "Senior Java Developer"), sf_item(2, "Mortgage Specialist"))
+        self.poll()
+        [digest] = self.texts()
+        self.assertIn("Now watching <b>Scotiabank</b> — 1 matching role open.", digest)
+        self.assertIn("ℹ️ Scotiabank: no posting dates are published", digest)
+        self.assertIn("Senior Java Developer", digest)  # undated roles are listed, not skipped
+        self.assertNotIn("None posted", digest)  # it cannot say that
+        self.assertNotIn("Mortgage Specialist", digest)  # only what matches
+
+    def test_a_new_posting_alerts_without_a_posted_line(self):
+        self.web.routes[SF_FEED] = sf_feed(sf_item(1, "Mortgage Specialist"))
+        self.seed()
+        self.web.routes[SF_FEED] = sf_feed(sf_item(1, "Mortgage Specialist"), sf_item(2, "Senior Java Developer"))
+        self.poll()
+        [alert] = self.tg.sent
+        self.assertTrue(alert["text"].startswith("🔥 <b>Scotiabank</b> · Senior Java Developer"))
+        self.assertNotIn("🕒", alert["text"])
+        self.assertIn("📍 Toronto", alert["text"])
+        self.assertEqual(labels(alert["reply_markup"]["inline_keyboard"])[0], ["Apply ↗", "🔗 Job link"])  # one page: no Details
+        self.assertEqual(self.board("successfactors/jobs.scotiabank.com")["jobs"].keys(), {"1", "2"})
+
+    def test_the_feed_is_fetched_about_hourly_and_a_board_not_due_is_left_alone(self):
+        self.web.routes[SF_FEED] = sf_feed(sf_item(1, "Senior Java Developer"))
+        with mock.patch.object(poller, "SUCCESSFACTORS_EVERY", timedelta(minutes=55)):
+            self.poll()
+            before = self.board("successfactors/jobs.scotiabank.com")
+            self.web.calls.clear()
+            self.poll(NOW + timedelta(minutes=30))
+            self.assertNotIn(SF_FEED, self.web.calls)
+            self.assertEqual(self.board("successfactors/jobs.scotiabank.com"), before)
+            self.poll(NOW + timedelta(minutes=60))
+            self.assertIn(SF_FEED, self.web.calls)
+
+    def test_a_feed_that_suddenly_lists_less_than_half_is_a_failure_not_closed_jobs(self):
+        jobs = [sf_item(i, f"Senior Java Developer {i}") for i in range(1, 26)]
+        self.web.routes[SF_FEED] = sf_feed(*jobs)
+        self.seed()
+        seen = set(self.board("successfactors/jobs.scotiabank.com")["jobs"])
+        self.web.routes[SF_FEED] = sf_feed(*jobs[:5], sf_item(99, "Staff Java Developer"))  # a cut-short feed
+        self.poll()
+        board = self.board("successfactors/jobs.scotiabank.com")
+        self.assertEqual((board["fails"], set(board["jobs"]), self.tg.sent), (1, seen, []))  # nothing new, nothing forgotten
+        self.assertIn("unexpected payload", board["last_error"])
+        self.web.routes[SF_FEED] = sf_feed(*jobs, sf_item(99, "Staff Java Developer"))  # the full feed is back
+        self.poll()
+        self.assertEqual(len(self.tg.sent), 1)
+        self.assertIn("Staff Java Developer", self.texts()[0])
+
+    def test_a_feed_that_stays_small_becomes_the_new_size_after_three_runs(self):
+        jobs = [sf_item(i, f"Senior Java Developer {i}") for i in range(1, 26)]
+        self.web.routes[SF_FEED] = sf_feed(*jobs)
+        self.seed()
+        self.web.routes[SF_FEED] = sf_feed(*jobs[:5])
+        for _ in range(poller.FAIL_ALERT_AT):
+            self.poll()
+        self.assertIn("failed 3 runs in a row", self.texts()[0])
+        self.poll()  # still small: accepted, so the board does not fail forever
+        self.assertEqual(self.board("successfactors/jobs.scotiabank.com")["fails"], 0)
+        self.assertTrue(any("reachable again" in t for t in self.texts()))
+
+    def test_a_link_that_leaves_the_careers_site_is_never_an_apply_button(self):
+        away = sf_item(2, "Senior Java Developer", link="https://evil.example/job/2/")
+        jobs = poller.parse_jobs("successfactors", SF, sf_feed(sf_item(1, "Senior Java Developer"), away))
+        self.assertEqual([j.id for j in jobs], ["1"])
+        with self.assertRaisesRegex(ValueError, "points off the careers site"):
+            poller.parse_jobs("successfactors", SF, sf_feed(away))
+
+    def test_workday_refusing_requests_does_not_hold_back_a_successfactors_board(self):
+        cfg = poller.build_config({**BASE_CONFIG, "companies": [ACME, WD, WD2, SF]})
+        state = poller.new_state()
+        state["workday_limited"] = 1
+        names = [c["name"] for c in poller.boards_to_fetch(cfg, state, NOW)]
+        self.assertEqual(names, ["Acme", "Scotiabank", "Manulife"])  # one Workday probe, the rest as usual
 
 
 class ReadmeTests(unittest.TestCase):

@@ -257,6 +257,8 @@
     {"name": "Gigi", "ats": "ashby", "slug": "gigi"},
     {"name": "Levio", "ats": "greenhouse", "slug": "levio"},
     {"name": "MobSquad", "ats": "greenhouse", "slug": "mobsquad"},
-    {"name": "IMCO", "ats": "workday", "slug": "imcoinvest.wd3/IMCO"}
+    {"name": "IMCO", "ats": "workday", "slug": "imcoinvest.wd3/IMCO"},
+    {"name": "Scotiabank", "ats": "successfactors", "slug": "jobs.scotiabank.com", "priority": true},
+    {"name": "Rogers", "ats": "successfactors", "slug": "jobs.rogers.com"}
   ]
 }

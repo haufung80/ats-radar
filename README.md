@@ -2,7 +2,7 @@
 
 Get a Telegram alert within minutes of a matching job going live, then apply from your phone.
 
-ATS Radar watches the public job boards of **232 companies**: banks, capital-markets firms, insurers, payment
+ATS Radar watches the public job boards of **234 companies**: banks, capital-markets firms, insurers, payment
 networks, fintech, crypto and big tech. It sends you every new engineering role in the **Greater Toronto Area** or
 **open to Canada**, scored against your skills, so the best fits ring and the rest wait quietly.
 
@@ -37,6 +37,8 @@ cron-job.org ──every 10 min──▶ GitHub Actions (poll.yml) ──▶ pol
    - **Greenhouse, Lever and Ashby:** official public APIs, every run.
    - **Workday:** the JSON feed behind each careers site. Each company is checked about every 30–40 minutes (see
      [Workday boards](#workday-boards)).
+   - **SAP SuccessFactors** (Scotiabank, Rogers): the careers site's `/sitemap.xml`, an RSS feed of every job, about
+     every hour (see [SuccessFactors boards](#successfactors-boards)).
 
    No page scraping, no login, standard library only.
 3. **Each new posting** goes through the title rules and the location rules, then gets a fit score from your
@@ -304,12 +306,12 @@ Identical postings (same company, title and description, e.g. one requisition po
 
 ## Companies watched
 
-**232 boards:** 94 Greenhouse, 61 Workday, 55 Ashby and 22 Lever. ★ marks a priority company (+2 fit); (W) marks a
-Workday board. `targets.json` is the source of truth; this table is updated with it.
+**234 boards:** 94 Greenhouse, 61 Workday, 55 Ashby, 22 Lever and 2 SuccessFactors. ★ marks a priority company (+2 fit); (W) marks a
+Workday board and (S) a SuccessFactors one. `targets.json` is the source of truth; this table is updated with it.
 
 | Sector | Companies |
 |---|---|
-| **Banks** (8) | ★ TD (W), ★ RBC (W), ★ BMO (W), ★ CIBC (W), ★ Capital One (W), ★ Citi (W), EQ Bank, Bank of America (W) |
+| **Banks** (9) | ★ TD (W), ★ RBC (W), ★ BMO (W), ★ CIBC (W), ★ Capital One (W), ★ Citi (W), ★ Scotiabank (S), EQ Bank, Bank of America (W) |
 | **Capital markets, exchanges and pensions** (18) | ★ Questrade, ★ TMX Group (W), ★ CPP Investments (W), ★ Fidelity Canada (W), Nasdaq (W), Ontario Teachers' (W), HOOPP (W), OMERS (W), State Street (W), Northern Trust (W), Broadridge (W), Synechron (W), Morningstar (W), CI Financial (W), Brookfield (W), SS&C (W), IMCO (W), SimCorp (W) |
 | **Trading firms** (9) | Jane Street, Hudson River Trading, Jump Trading, Optiver, IMC Trading, DRW, Tower Research Capital, Five Rings, Virtu Financial |
 | **Consulting and IT services** (8) | ★ Capco, ★ Accenture (W), Quantiphi (W), Konrad Group, BDO Canada (W), Bounteous, Levio, MobSquad |
@@ -321,7 +323,7 @@ Workday board. `targets.json` is the source of truth; this table is updated with
 | **Infrastructure, developer tools and data** (39) | ★ Elastic, ★ MongoDB, ★ Thomson Reuters (W), Cloudflare, Tailscale, GitLab, Databricks, Snowflake, Sentry, Temporal, Linear, Grafana Labs, Fivetran, PagerDuty, Twilio, Datadog, Figma, Notion, Mozilla, Ashby, Klaviyo, Workday (W), NVIDIA (W), Equinix (W), Cockroach Labs, Redpanda, Domino Data Lab, Sanity, Kaseya, SOTI (W), Ciena (W), Marvell (W), Camunda, CircleCI, Kong, turbopuffer, LanceDB, Azul, Litmus IO |
 | **AI** (12) | Anthropic, OpenAI, Cohere, Scale AI, Harvey, Ideogram, Waabi, AltaML, AeroVect, Netomi, Cresta, Didero |
 | **Business software** (36) | ★ Movable Ink, ★ Benevity, Braze, Justworks, Guidepoint, Pigment, Basis, Luxury Presence, Owner.com, Procurify, Canals, Thinkific, Top Hat, Coursera, Smile Digital Health, Circle.so, Terminal, Stream, The Trade Desk, Apollo.io, Behavox, CoLab Software, Clio (W), Epiq (W), Jonas Software (W), BiblioCommons (W), Omnicom (W), MaintainX, KEV Group, Conga, ClickUp, Agiloft, H2 Analytics, Solink, Staffbase, Gigi |
-| **Consumer and other tech** (33) | ★ General Motors (W), Instacart, Dropbox, DoorDash, Pinterest, Reddit, Lyft, Spotify, Airbnb, Faire, Samsara, Geotab, Jobber, StackAdapt, PointClickCare, Hootsuite, Gusto, Achievers, Penn Interactive, Life360, Ritual, Clutch, Wattpad, Warner Music Group, Unity (W), Snap (W), Priceline (W), Canadian Tire (W), TELUS Health (W), OpenTable, Magna (W), TripArc, IXL Learning |
+| **Consumer and other tech** (34) | ★ General Motors (W), Instacart, Dropbox, DoorDash, Pinterest, Reddit, Lyft, Spotify, Airbnb, Faire, Samsara, Geotab, Jobber, StackAdapt, PointClickCare, Hootsuite, Gusto, Achievers, Penn Interactive, Life360, Ritual, Clutch, Wattpad, Warner Music Group, Unity (W), Snap (W), Priceline (W), Canadian Tire (W), TELUS Health (W), OpenTable, Magna (W), TripArc, IXL Learning, Rogers (S) |
 
 Some companies are watched even though they rarely hire in Canada today (trading firms, US-only fintechs), so a
 Canadian role is caught the day one appears. Between polls they cost nothing but a request.
@@ -333,12 +335,10 @@ URL with `f_TPR=r7200&sortBy=DD` shows roles from the last 2 hours, newest first
 
 | Company | Careers platform | Status |
 |---|---|---|
-| Scotiabank | SAP SuccessFactors (`jobs.scotiabank.com`) | Has a public RSS job feed (20 newest per search; checked 2026-12-07): a reader is feasible, and Scotiabank posts many Toronto Java roles |
-| Canada Life | SAP SuccessFactors (`career5.successfactors.eu`) | As above |
+| Canada Life | SAP SuccessFactors (`career5.successfactors.eu`) | Its `robots.txt` disallows all crawling, so it isn't polled (checked 2026-12-07) |
 | Definity | Oracle Cloud HCM (`hdks.fa.ca2.oraclecloud.com`) | Its public JSON feed answers, but it lists no tech roles today |
 | National Bank | Avature (`emplois.bnc.ca`) | No standard feed |
 | Rippling | Its own recruiting product | No standard feed |
-| Rogers | SAP SuccessFactors (`jobs.rogers.com`) | Same RSS feed as Scotiabank, but few developer roles |
 | ecobee, FreshBooks, League, DraftKings, Miratech, Index Exchange | Other hiring sites | Not on Greenhouse, Lever, Ashby or Workday (checked 2026-12-02) |
 | Loblaw Digital | Workday (`myview.wd3/Loblaw-Digital_Careers_Carrieres`) | Lists no jobs today; add it when it does |
 | Amazon | Its own careers site (`amazon.jobs`) | Public JSON search: about 90 Toronto software roles (checked 2026-12-07); a reader is feasible |
@@ -354,11 +354,28 @@ URL with `f_TPR=r7200&sortBy=DD` shows roles from the last 2 hours, newest first
    | Lever | `jobs.lever.co/<slug>` | `<slug>` |
    | Ashby | `jobs.ashbyhq.com/<slug>` | `<slug>` |
    | Workday | `https://<tenant>.<wdN>.myworkdayjobs.com/en-US/<site>` | `<tenant>.<wdN>/<site>` (TD: `td.wd3/TD_Bank_Careers`); pasting the whole URL works too |
+| SAP SuccessFactors | a careers site like `jobs.scotiabank.com` whose `/sitemap.xml` is a job feed and whose `robots.txt` allows it | the host (`jobs.scotiabank.com`); a pasted careers URL works too |
 
 2. Add `{"name": "…", "ats": "…", "slug": "…"}` to `companies` in `targets.json`. Add `"priority": true` for a
    favourite.
 3. Commit. Telegram confirms within a few minutes: a wrong slug fails the check (Greenhouse and Workday answer
    404, Lever and Ashby answer with an empty list, which shows as "0 jobs").
+
+---
+
+## SuccessFactors boards
+
+Scotiabank and Rogers use SAP SuccessFactors careers sites. Their `/services/` job feed is closed to robots (`robots.txt`),
+but `/sitemap.xml` is allowed, and it is an RSS feed of every open job with its full description.
+- **About every hour.** The feed is the employer's whole job list (Scotiabank: 1,300+ jobs, 11 MB compressed, with no way
+  to ask only for what changed), so it is downloaded once an hour: about 260 MB a day.
+- **No posting dates.** The feed doesn't carry them, so alerts from these boards have no 🕒 line, and the first-look 👀
+  summary says so and lists all the board's matching roles, since none can be called old.
+- **Guards.** A feed that suddenly lists less than half of what it did is treated as a failed fetch (so no job looks
+  closed, and none re-alerts when the full feed returns). Downloads are capped at 64 MB, and a job link that leaves
+  the careers site is ignored.
+- **Add another** SuccessFactors employer by using its careers host as the slug, after checking that its
+  `robots.txt` doesn't disallow `/sitemap.xml`.
 
 ---
 
