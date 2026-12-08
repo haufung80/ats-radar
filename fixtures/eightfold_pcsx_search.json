@@ -1,0 +1,191 @@
+{
+ "status": 200,
+ "error": {
+  "message": "",
+  "body": ""
+ },
+ "data": {
+  "positions": [
+   {
+    "id": 1443154919385,
+    "displayJobId": "26WD102415",
+    "name": "Principal Software Developer, AEC Data",
+    "locations": [
+     "AMER - Canada - Ontario - Toronto - University Ave",
+     "AMER - Canada - British Columbia - Vancouver - Bentall Centre",
+     "AMER - Canada - Quebec - Montreal - 10 Rue Duke"
+    ],
+    "standardizedLocations": [
+     "Toronto, ON, CA",
+     "Vancouver, BC, CA",
+     "Montréal, QC, CA"
+    ],
+    "postedTs": 1796601600,
+    "department": "Non-Commission",
+    "creationTs": 1796601600,
+    "isHot": 0,
+    "workLocationOption": "onsite",
+    "locationFlexibility": null,
+    "atsJobId": "26WD102415",
+    "positionUrl": "/careers/job/1443154919385"
+   },
+   {
+    "id": 1443152973589,
+    "displayJobId": "25WD94232",
+    "name": "Software Development Manager, Horizontal Services",
+    "locations": [
+     "AMER - United States - California - San Francisco - One Market",
+     "Montreal, QC, CAN",
+     "AMER - Canada - Ontario - Toronto - University Ave",
+     "AMER - United States - Oregon - Portland",
+     "New Jersey, USA - Remote",
+     "Oregon, USA - Remote"
+    ],
+    "standardizedLocations": [
+     "San Francisco, CA, US",
+     "Montreal, QC, CA",
+     "Toronto, ON, CA",
+     "Portland, OR, US",
+     "NJ,US",
+     "Remote, OR, US"
+    ],
+    "postedTs": 1796342400,
+    "department": "Non-Commission",
+    "creationTs": 1765756800,
+    "isHot": 0,
+    "workLocationOption": "hybrid",
+    "locationFlexibility": null,
+    "atsJobId": "25WD94232",
+    "positionUrl": "/careers/job/1443152973589"
+   },
+   {
+    "id": 1443153040334,
+    "displayJobId": "25WD92702",
+    "name": "Principal Product Manager, Flow Studio (GenAI Products)",
+    "locations": [
+     "AMER - United States - New York - Remote",
+     "New York, USA - Remote",
+     "Montreal, QC, CAN",
+     "Ontario, CAN - Remote",
+     "Michigan, USA - Remote",
+     "Alabama, USA - Remote",
+     "Massachusetts, USA - Remote",
+     "Washington, USA - Remote",
+     "Illinois, USA - Remote",
+     "Virginia, USA - Remote",
+     "Florida, USA - Remote",
+     "Connecticut, USA - Remote",
+     "South Carolina, USA - Remote",
+     "Boulder, CO, USA",
+     "Georgia, USA - Remote",
+     "North Carolina, USA - Remote",
+     "Oregon, USA - Remote",
+     "Houston, TX, USA",
+     "British Columbia, Canada",
+     "California, USA"
+    ],
+    "standardizedLocations": [
+     "New York, NY, US",
+     "New York, NY, US",
+     "Montreal, QC, CA",
+     "ON,CA",
+     "MI,US",
+     "AL,US",
+     "MA,US",
+     "WA,US",
+     "IL,US",
+     "VA,US",
+     "FL,US",
+     "CT,US",
+     "SC,US",
+     "Boulder, CO, US",
+     "GA,US",
+     "NC,US",
+     "Remote, OR, US",
+     "Houston, TX, US",
+     "BC,CA",
+     "CA,US"
+    ],
+    "postedTs": 1796342400,
+    "department": "Product Management",
+    "creationTs": 1761264000,
+    "isHot": 0,
+    "workLocationOption": "remote_local",
+    "locationFlexibility": null,
+    "atsJobId": "25WD92702",
+    "positionUrl": "/careers/job/1443153040334"
+   },
+   {
+    "id": 1443153625500,
+    "displayJobId": "26WD101222",
+    "name": "Principal Data Scientist",
+    "locations": [
+     "AMER - Canada - Ontario - Remote",
+     "Ontario, CAN - Remote",
+     "Vancouver, BC, Canada",
+     "Montreal, QC, Canada"
+    ],
+    "standardizedLocations": [
+     "ON,CA",
+     "ON,CA",
+     "Vancouver, BC, CA",
+     "Montreal, QC, CA"
+    ],
+    "postedTs": 1796342400,
+    "department": "Data Science",
+    "creationTs": 1789603200,
+    "isHot": 0,
+    "workLocationOption": "hybrid",
+    "locationFlexibility": null,
+    "atsJobId": "26WD101222",
+    "positionUrl": "/careers/job/1443153625500"
+   },
+   {
+    "id": 1443152974224,
+    "displayJobId": "26WD99638",
+    "name": "Senior Manager, Learning Development & Solutions",
+    "locations": [
+     "AMER - Canada - Ontario - Toronto - University Ave",
+     "Toronto, ON, CAN",
+     "Vancouver, BC, CAN",
+     "Montreal, QC, CAN"
+    ],
+    "standardizedLocations": [
+     "Toronto, ON, CA",
+     "Toronto, ON, CA",
+     "Vancouver, BC, CA",
+     "Montreal, QC, CA"
+    ],
+    "postedTs": 1796342400,
+    "department": "Non-Commission",
+    "creationTs": 1782950400,
+    "isHot": 0,
+    "workLocationOption": "remote_local",
+    "locationFlexibility": null,
+    "atsJobId": "26WD99638",
+    "positionUrl": "/careers/job/1443152974224"
+   },
+   {
+    "id": 1443154866626,
+    "displayJobId": "26WD102340",
+    "name": "Finance Business Partner",
+    "locations": [
+     "AMER - Canada - Ontario - Toronto - University Ave"
+    ],
+    "standardizedLocations": [
+     "Toronto, ON, CA"
+    ],
+    "postedTs": 1796342400,
+    "department": "Non-Commission",
+    "creationTs": 1794873600,
+    "isHot": 0,
+    "workLocationOption": "hybrid",
+    "locationFlexibility": null,
+    "atsJobId": "26WD102340",
+    "positionUrl": "/careers/job/1443154866626"
+   }
+  ],
+  "count": 6,
+  "sortBy": "timestamp"
+ }
+}

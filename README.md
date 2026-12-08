@@ -2,7 +2,7 @@
 
 Get a Telegram alert within minutes of a matching job going live, then apply from your phone.
 
-ATS Radar watches the public job boards of **260 companies**: banks, capital-markets firms, insurers, payment
+ATS Radar watches the public job boards of **265 companies**: banks, capital-markets firms, insurers, payment
 networks, fintech, crypto and big tech. It sends you every new engineering role in the **Greater Toronto Area** or
 **open to Canada**, scored against your skills, so the best fits ring and the rest wait quietly.
 
@@ -14,7 +14,7 @@ networks, fintech, crypto and big tech. It sends you every new engineering role 
 **Contents:** [How it works](#how-it-works) ·
 [Telegram messages](#what-you-get-on-telegram) · [Applying from your phone](#applying-from-your-phone) ·
 [Getting referrals](#getting-referrals) · [How a job is matched](#how-a-job-is-matched) ·
-[Companies](#companies-watched) · [Workday](#workday-boards) ·
+[Companies](#companies-watched) · [Workday](#workday-boards) · [Eightfold](#eightfold-boards) ·
 [Setup](#setup-once) · [Tuning](#tuning-targetsjson-editable-from-github-mobile) ·
 [Commands](#commands) · [Reliability and limits](#reliability-limits-and-cost) ·
 [Troubleshooting](#troubleshooting) · [Develop](#develop)
@@ -39,6 +39,8 @@ cron-job.org ──every 10 min──▶ GitHub Actions (poll.yml) ──▶ pol
      [Workday boards](#workday-boards)).
    - **SAP SuccessFactors** (Scotiabank, Rogers): the careers site's `/sitemap.xml`, an RSS feed of every job, about
      every hour (see [SuccessFactors boards](#successfactors-boards)).
+   - **Eightfold** (Autodesk, Microsoft, HSBC…): the JSON API behind each careers site, about every 30 minutes (see
+     [Eightfold boards](#eightfold-boards)).
 
    No page scraping, no login, standard library only.
 3. **Each new posting** goes through the title rules and the location rules, then gets a fit score from your
@@ -306,13 +308,13 @@ Identical postings (same company, title and description, e.g. one requisition po
 
 ## Companies watched
 
-**260 boards:** 97 Greenhouse, 81 Workday, 58 Ashby, 22 Lever and 2 SuccessFactors. ★ marks a priority company (+2 fit); (W) marks a
-Workday board and (S) a SuccessFactors one. `targets.json` is the source of truth; this table is updated with it.
+**265 boards:** 97 Greenhouse, 80 Workday, 58 Ashby, 22 Lever, 6 Eightfold and 2 SuccessFactors. ★ marks a priority company
+(+2 fit); (W) marks a Workday board, (E) an Eightfold one and (S) a SuccessFactors one. `targets.json` is the source of truth; this table is updated with it.
 
 | Sector | Companies |
 |---|---|
-| **Banks** (10) | ★ TD (W), ★ RBC (W), ★ BMO (W), ★ CIBC (W), ★ Capital One (W), ★ Citi (W), ★ Scotiabank (S), EQ Bank, Bank of America (W), Wells Fargo (W) |
-| **Capital markets, exchanges and pensions** (22) | ★ Questrade, ★ TMX Group (W), ★ CPP Investments (W), ★ Fidelity Canada (W), ★ Nasdaq, Ontario Teachers' (W), HOOPP (W), OMERS (W), State Street (W), Northern Trust (W), Broadridge (W), Synechron (W), Morningstar (W), CI Financial (W), Brookfield (W), SS&C (W), IMCO (W), SimCorp (W), S&P Global (W), Vanguard (W), LSEG (W), Invesco (W) |
+| **Banks** (11) | ★ TD (W), ★ RBC (W), ★ BMO (W), ★ CIBC (W), ★ Capital One (W), ★ Citi (W), ★ Scotiabank (S), EQ Bank, Bank of America (W), Wells Fargo (W), HSBC (E) |
+| **Capital markets, exchanges and pensions** (23) | ★ Questrade, ★ TMX Group (W), ★ CPP Investments (W), ★ Fidelity Canada (W), ★ Nasdaq, Ontario Teachers' (W), HOOPP (W), OMERS (W), State Street (W), Northern Trust (W), Broadridge (W), Synechron (W), Morningstar (W), CI Financial (W), Brookfield (W), SS&C (W), IMCO (W), SimCorp (W), S&P Global (W), Vanguard (W), LSEG (W), Invesco (W), Morgan Stanley (E) |
 | **Trading firms** (9) | Jane Street, Hudson River Trading, Jump Trading, Optiver, IMC Trading, DRW, Tower Research Capital, Five Rings, Virtu Financial |
 | **Consulting and IT services** (11) | ★ Capco, ★ Accenture (W), Quantiphi (W), Konrad Group, BDO Canada (W), Bounteous, Levio, MobSquad, PwC (W), Nexaminds, Datatonic |
 | **Insurers** (9) | ★ Manulife (W), Sun Life (W), Intact (W), Aviva (W), Foresters (W), PolicyMe, Gore Mutual Insurance, Chubb (W), Allstate (W) |
@@ -320,9 +322,9 @@ Workday board and (S) a SuccessFactors one. `targets.json` is the source of trut
 | **Fintech** (32) | ★ Affirm, ★ Wealthsimple, ★ Nubank, Brex, Mercury, Ramp, Float, Neo Financial, KOHO, Wave, Carta, Upgrade, Chime, SoFi, Monzo, Plaid, Lightspeed, Trulioo, Super.com, Hopper, Zafin, Credit Genie, Sardine, Venn, Alpaca, Element Fleet (W), Moreta, Baselane, Emburse, TransUnion (W), Equifax (W), Finastra (W) |
 | **Crypto** (10) | ★ BitGo, Coinbase, Robinhood, Kraken, Ripple, Consensys, Gemini, Fireblocks, Phantom, Shakepay |
 | **Security and identity** (6) | ★ Okta, 1Password, CrowdStrike (W), Censys, Snyk, Tines |
-| **Infrastructure, developer tools and data** (41) | ★ Elastic, ★ MongoDB, ★ Thomson Reuters (W), Cloudflare, Tailscale, GitLab, Databricks, Snowflake, Sentry, Temporal, Linear, Grafana Labs, Fivetran, PagerDuty, Twilio, Datadog, Figma, Notion, Mozilla, Ashby, Klaviyo, Workday (W), NVIDIA (W), Equinix (W), Cockroach Labs, Redpanda, Domino Data Lab, Sanity, Kaseya, SOTI (W), Ciena (W), Marvell (W), Camunda, CircleCI, Kong, turbopuffer, LanceDB, Azul, Litmus IO, HPE (W), Cisco (W) |
+| **Infrastructure, developer tools and data** (44) | ★ Elastic, ★ MongoDB, ★ Thomson Reuters (W), Cloudflare, Tailscale, GitLab, Databricks, Snowflake, Sentry, Temporal, Linear, Grafana Labs, Fivetran, PagerDuty, Twilio, Datadog, Figma, Notion, Mozilla, Ashby, Klaviyo, Workday (W), NVIDIA (W), Equinix (W), Cockroach Labs, Redpanda, Domino Data Lab, Sanity, Kaseya, SOTI (W), Ciena (W), Marvell (W), Camunda, CircleCI, Kong, turbopuffer, LanceDB, Azul, Litmus IO, HPE (W), Cisco (W), Microsoft (E), Qualcomm (E), Ericsson (E) |
 | **AI** (13) | Anthropic, OpenAI, Cohere, Scale AI, Harvey, Ideogram, Waabi, AltaML, AeroVect, Netomi, Cresta, Didero, Firecrawl |
-| **Business software** (44) | ★ Movable Ink, ★ Benevity, Braze, Justworks, Guidepoint, Pigment, Basis, Luxury Presence, Owner.com, Procurify, Canals, Thinkific, Top Hat, Coursera, Smile Digital Health, Circle.so, Terminal, Stream, The Trade Desk, Apollo.io, Behavox, CoLab Software, Clio (W), Epiq (W), Jonas Software (W), BiblioCommons (W), Omnicom (W), MaintainX, KEV Group, Conga, ClickUp, Agiloft, H2 Analytics, Solink, Staffbase, Gigi, Guidewire (W), Autodesk (W), Wolters Kluwer (W), Perseus (W), Loopio, Viral Nation, Salesforce (W), LexisNexis (W) |
+| **Business software** (44) | ★ Movable Ink, ★ Benevity, ★ Autodesk (E), Braze, Justworks, Guidepoint, Pigment, Basis, Luxury Presence, Owner.com, Procurify, Canals, Thinkific, Top Hat, Coursera, Smile Digital Health, Circle.so, Terminal, Stream, The Trade Desk, Apollo.io, Behavox, CoLab Software, Clio (W), Epiq (W), Jonas Software (W), BiblioCommons (W), Omnicom (W), MaintainX, KEV Group, Conga, ClickUp, Agiloft, H2 Analytics, Solink, Staffbase, Gigi, Guidewire (W), Wolters Kluwer (W), Perseus (W), Loopio, Viral Nation, Salesforce (W), LexisNexis (W) |
 | **Consumer and other tech** (35) | ★ General Motors (W), Instacart, Dropbox, DoorDash, Pinterest, Reddit, Lyft, Spotify, Airbnb, Faire, Samsara, Geotab, Jobber, StackAdapt, PointClickCare, Hootsuite, Gusto, Achievers, Penn Interactive, Life360, Ritual, Clutch, Wattpad, Warner Music Group, Unity (W), Snap (W), Priceline (W), Canadian Tire (W), TELUS Health (W), OpenTable, Magna (W), TripArc, IXL Learning, Rogers (S), Clario (W) |
 
 Some companies are watched even though they rarely hire in Canada today (trading firms, US-only fintechs), so a
@@ -345,12 +347,18 @@ URL with `f_TPR=r7200&sortBy=DD` shows roles from the last 2 hours, newest first
 | City of Toronto, TELUS, Canada Post | SAP SuccessFactors | No GTA tech roles in their feeds (checked 2026-12-08) |
 | Deutsche Bank | Workday (`db.wd3/DBWebsite`) | Lists no Canadian postings: Canada isn't among its 33 countries (checked 2026-12-08) |
 | Pet Valu | Workday (`petvalu.wd3/External_Career_Site_Pet_Valu_Canada`) | Readable, but 427 of its 434 postings are store jobs, over the 400 limit; its Markham office lists 14 |
-| Moody's, Intuit | Their own careers sites (`careers.moodys.com`, `jobs.intuit.com`) | Toronto Java/backend roles, but no feed ATS Radar reads (checked 2026-12-08) |
-| Dayforce | Its own HR product (`jobs.dayforcehcm.com`) | No feed ATS Radar reads |
-| Kinaxis, Mackenzie Investments | iCIMS (`*.icims.com`) | No feed ATS Radar reads |
+| Amazon, IBM (with Confluent and Red Hat), Atlassian | Their own careers sites | Public JSON listings (Amazon: 47 Toronto software roles; Confluent now hires only through IBM's careers site); readers are being added (checked 2026-12-08) |
+| Moody's, Intuit, Kinaxis, Mackenzie Investments | Radancy and iCIMS careers sites | Each job page carries its data (JSON-LD), listed in the site's `/sitemap.xml`; a reader is being added (checked 2026-12-08) |
+| Google | Its own careers site | `robots.txt` allows only the first page of results (the newest 20 Toronto roles); a reader for new roles is being added (checked 2026-12-08) |
+| Uber | Its own careers site (`jobs.uber.com`) | Behind a Cloudflare challenge, even its `robots.txt`; its old JSON API is gone (checked 2026-12-08) |
+| Intelerad, Valtech | SmartRecruiters | Its `robots.txt` allows only LinkedIn's crawler (checked 2026-12-08) |
+| Bell | Phenom (`jobs.bell.ca`) | Its sitemap lists only category pages, and `robots.txt` disallows the job widgets (checked 2026-12-08) |
+| JPMorgan Chase | Oracle Cloud HCM (`jpmc.fa.oraclecloud.com`) | Its public JSON feed answers, but lists 15 Canadian roles and none in tech (checked 2026-12-08) |
+| Infosys, Wipro, Prudential, Aon | Eightfold | The default Eightfold address refuses ("PCSX is not enabled") and no careers host of their own answers yet (checked 2026-12-08) |
+| Dayforce, Ross Video | Dayforce (`jobs.dayforcehcm.com`) | No public listing API found (HTTP 403, checked 2026-12-08) |
 | Loblaw Digital | Workday (`myview.wd3/Loblaw-Digital_Careers_Carrieres`) | Lists no jobs today; add it when it does |
-| Amazon | Its own careers site (`amazon.jobs`) | Public JSON search: about 90 Toronto software roles (checked 2026-12-07); a reader is feasible |
-| Shopify, Uber, Atlassian, Google, Microsoft, Meta | Their own careers sites | No public feed (Microsoft's and Google's answer 403 / 404) |
+| Apple | Its own careers site | Its Toronto roles are retail and marketing (checked 2026-12-08) |
+| Shopify, Meta | Their own careers sites | No public feed found yet (Meta's needs page tokens) |
 
 ### Adding a company
 
@@ -363,11 +371,12 @@ URL with `f_TPR=r7200&sortBy=DD` shows roles from the last 2 hours, newest first
    | Ashby | `jobs.ashbyhq.com/<slug>` | `<slug>` |
    | Workday | `https://<tenant>.<wdN>.myworkdayjobs.com/en-US/<site>` | `<tenant>.<wdN>/<site>` (TD: `td.wd3/TD_Bank_Careers`); pasting the whole URL works too |
 | SAP SuccessFactors | a careers site like `jobs.scotiabank.com` whose `/sitemap.xml` is a job feed and whose `robots.txt` allows it | the host (`jobs.scotiabank.com`); a pasted careers URL works too |
+   | Eightfold | `https://<host>/careers?…` (the page says "Powered by Eightfold"), e.g. `jobs.autodesk.com` or `hsbc.eightfold.ai/careers?domain=hsbc.com` | the host (`jobs.autodesk.com`); on an `*.eightfold.ai` host add the `domain=` value: `hsbc.eightfold.ai/hsbc.com`. A pasted careers URL works too |
 
 2. Add `{"name": "…", "ats": "…", "slug": "…"}` to `companies` in `targets.json`. Add `"priority": true` for a
    favourite.
-3. Commit. Telegram confirms within a few minutes: a wrong slug fails the check (Greenhouse and Workday answer
-   404, Lever and Ashby answer with an empty list, which shows as "0 jobs").
+3. Commit. Telegram confirms within a few minutes: a wrong slug fails the check (Greenhouse, Workday and Eightfold
+   answer 404 or 403, Lever and Ashby answer with an empty list, which shows as "0 jobs").
 
 ---
 
@@ -384,6 +393,31 @@ but `/sitemap.xml` is allowed, and it is an RSS feed of every open job with its 
   the careers site is ignored.
 - **Add another** SuccessFactors employer by using its careers host as the slug, after checking that its
   `robots.txt` doesn't disallow `/sitemap.xml`.
+
+---
+
+## Eightfold boards
+
+Autodesk, Microsoft, HSBC, Qualcomm, Ericsson and Morgan Stanley run their careers sites on Eightfold. ATS Radar reads
+the JSON API those pages use themselves (`/api/pcsx/search`, or `/api/apply/v2/jobs` on sites without it), which
+their `robots.txt` allows. Requests carry the careers page's own `Origin` and `Referer`, and our own `User-Agent`.
+
+- **Canada only.** Each board is searched for Canada, 10 postings a request. That search is fuzzy (it can return
+  jobs in Brazil), so a posting is kept only when one of its locations is in Canada; its other places are left out.
+  More than 400 Canadian postings is an error: the search didn't filter.
+- **Every page, or an error,** as on Workday: a listing that ends short of its count is a failed fetch, so no job
+  looks closed.
+- **Descriptions** (for the fit score) come from each job's own API page, read only for roles that pass the title
+  and location rules.
+- **Every 30–40 minutes.** All Eightfold sites share one backend, which refuses quick bursts (HTTP 429), so every
+  Eightfold request is 2.5 s apart. Each poll spends at most 90 s listing Eightfold boards, alongside Workday rather
+  than after it. A refused request is retried once after 10 s; two refusals in a row stop Eightfold for that run, and
+  a board refused three runs in a row is reported like any failing board. A test fails if more boards would stretch a
+  refresh past 45 minutes.
+- **Read elsewhere:** Citi and NVIDIA also have Eightfold sites, but their Workday boards are live, so they are read
+  there.
+- **Add another** Eightfold employer with its careers host as the slug (`jobs.autodesk.com`). When the site is on
+  `<company>.eightfold.ai`, add the `domain=` value from its careers URL: `hsbc.eightfold.ai/hsbc.com`.
 
 ---
 
@@ -406,7 +440,7 @@ details. Requests carry the careers page's own `Origin`, `Referer` and `Accept-L
 - **"2 Locations".** The list shows only the first location. When that one doesn't match, the job page is read for
   the rest. The job page also gives the description (for the fit score) and the exact posting day.
 - **Every 30–40 minutes.** Each poll spends at most 150 s on Workday (about 25 boards), oldest boards first, with all
-  Workday requests paced 1.5 s apart. A board takes about 4 requests to read, so 81 boards need about 4 polls. A test
+  Workday requests paced 1.5 s apart. A board takes about 4 requests to read, so 80 boards need about 4 polls. A test
   fails if adding boards would stretch that past 45 minutes; raise `WORKDAY_RUN_BUDGET` when it does.
 - **`--check` reads the newest boards first,** within a 520 s budget (the Validate workflow times out at 600 s), so
   a board you just added is always checked even if older ones run out of time.
@@ -511,9 +545,10 @@ secrets, so they can never end up in a log. `--audit` prints these sections:
   - 📥 jobs are recorded at once and held in `state.json` until a check-in delivers them: the newest 150 are kept,
     and closed roles are dropped.
 - **Polite polling.**
-  - At least 0.5 s between requests to one host (1.5 s across all of Workday), a 12 s timeout, and our own
-    `User-Agent`.
-  - Each poll is capped: 150 s per job-board system, 150 s for Workday, 120 s for follow-up lookups. A poll takes
+  - At least 0.5 s between requests to one host (1.5 s across all of Workday, 2.5 s across all of Eightfold), a 12 s
+    timeout, and our own `User-Agent`.
+  - Each poll is capped: 150 s per job-board system, 150 s for Workday and 90 s for Eightfold (each in parallel with
+    the others), 120 s for follow-up lookups. A poll takes
     about 2–4 minutes against a 10-minute limit.
 - **Cost: free, because the repo is public.**
   - GitHub Actions minutes are free and unlimited for public repositories on standard runners.
