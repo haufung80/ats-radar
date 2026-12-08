@@ -193,6 +193,51 @@ def ef_description(text):
     return detail
 
 
+AMAZON = {"name": "Amazon", "ats": "amazon", "slug": "amazon.jobs"}
+IBM = {"name": "IBM", "ats": "ibm", "slug": "ibm.com"}
+ATLASSIAN = {"name": "Atlassian", "ats": "atlassian", "slug": "atlassian.com"}
+
+
+def amazon_url(start=0):
+    return poller.AMAZON_SEARCH.format(limit=poller.AMAZON_PAGE, start=start)
+
+
+def amazon_job(job_id, title, city="Toronto", days=1, kind="ONSITE"):
+    """One amazon.jobs search result, shaped like the real ones (each location is a JSON string)."""
+    day = (NOW - timedelta(days=days)).astimezone(poller.TZ)
+    place = {"normalizedLocation": f"{city}, Ontario, CAN", "type": kind, "normalizedCountryCode": "CAN"}
+    return {"id_icims": str(job_id), "title": title, "locations": [json.dumps(place)],
+            "normalized_location": f"{city}, Ontario, CAN", "posted_date": day.strftime("%B %e, %Y"),
+            "job_path": f"/en/jobs/{job_id}/x", "url_next_step": f"https://account.amazon.jobs/jobs/{job_id}/apply",
+            "description": "Java and Kafka services for payments.", "basic_qualifications": "", "preferred_qualifications": ""}
+
+
+def amazon_serve(web, jobs, hits=None):
+    """Route an Amazon Canada search, 100 a page, as the real API pages it."""
+    for start in range(0, max(len(jobs), 1), poller.AMAZON_PAGE):
+        web.routes[amazon_url(start)] = {"error": None, "hits": len(jobs) if hits is None else hits,
+                                         "jobs": jobs[start:start + poller.AMAZON_PAGE]}
+
+
+def ibm_hit(job_id, title, city="Toronto, CA", work="Hybrid", day="2026-12-07"):
+    return {"_id": f"h{job_id}", "_source": {"title": title, "url": f"https://careers.ibm.com/careers/JobDetail?jobId={job_id}",
+                                             "field_keyword_19": city, "field_keyword_17": work, "dcdate": day}}
+
+
+def ibm_serve(web, hits, total=None):
+    """Route IBM's careers search (a POST): the page asked for by the body's from/size."""
+    def answer(body):
+        page = hits[body["from"]:body["from"] + body["size"]]
+        return {"hits": {"total": {"value": len(hits) if total is None else total, "relation": "eq"}, "hits": page}}
+    web.routes[poller.IBM_SEARCH] = answer
+
+
+def atlassian_job(job_id, title, places=("Canada -     Canada", "Remote - Remote")):
+    return {"id": job_id, "title": title, "locations": list(places), "overview": "<p>Java and Kafka at scale.</p>",
+            "responsibilities": "", "qualifications": "",
+            "applyUrl": f"https://careers-americas.icims.com/jobs/{job_id}/x/job?mode=apply"}
+
+
 def sf_item(job_id, title, location="Toronto, ON, CA", text="Java, Spring Boot and Kafka for payments.", link=None):
     """One <item> of a SuccessFactors feed, shaped like the real ones."""
     link = link or f"https://jobs.scotiabank.com/job/Toronto-{job_id}/{job_id}/"
@@ -311,7 +356,7 @@ class PollerTestCase(unittest.TestCase):
         self.sleep = no_sleep(self)
         poller._refused.clear()
         every = mock.patch.multiple(poller, WORKDAY_EVERY=timedelta(0), SUCCESSFACTORS_EVERY=timedelta(0),
-                                    EIGHTFOLD_EVERY=timedelta(0))  # slow boards: every run
+                                    EIGHTFOLD_EVERY=timedelta(0), ATLASSIAN_EVERY=timedelta(0))  # slow boards: every run
         every.start()
         self.addCleanup(every.stop)
         quiet = mock.patch("sys.stdout", io.StringIO())  # the poller logs progress; keep test output readable
@@ -2586,6 +2631,169 @@ class EightfoldTests(PollerTestCase):
             self.assertEqual(self.board("eightfold/jobs.autodesk.com"), before)
             self.poll(NOW + timedelta(minutes=30))
             self.assertIn(ef_search(), self.web.calls)
+
+
+class SingleEmployerTests(PollerTestCase):
+    """Amazon, IBM (with Confluent and Red Hat) and Atlassian: one employer's own careers site, read through the API
+    its pages use."""
+
+    def test_the_real_amazon_sample_parses_into_complete_postings(self):
+        amazon_serve(self.web, fixture("amazon_search.json")["jobs"])
+        jobs = poller.fetch_board(AMAZON)
+        self.assertEqual((len(jobs), jobs.listed), (6, 6))
+        for job in jobs:
+            self.assertTrue(job.id.isdigit() and job.title and job.location.endswith("Canada") and job.description, job)
+            self.assertEqual(job.apply_url, f"https://account.amazon.jobs/jobs/{job.id}/apply")
+            self.assertTrue(job.details_url.startswith(f"https://www.amazon.jobs/en/jobs/{job.id}/"), job)
+        sde = next(j for j in jobs if j.title == "Software Development Engineer II, AMC Audiences")
+        self.assertEqual((sde.location, sde.posted_at), ("Toronto, Ontario, Canada", toronto_day(2026, 11, 24)))
+        many = next(j for j in jobs if j.id == "10621567")  # three locations, Ottawa twice
+        self.assertEqual(many.location, "Ottawa, Ontario, Canada | Pitt Meadows, British Columbia, Canada")
+        self.assertEqual(self.web.calls, [amazon_url(0)])
+
+    def test_the_real_ibm_sample_parses_with_confluent_and_red_hat_named(self):
+        ibm_serve(self.web, fixture("ibm_search.json")["hits"]["hits"])
+        jobs = poller.fetch_board(IBM)
+        self.assertEqual(len(jobs), 7)
+        by_id = {j.id: j for j in jobs}
+        stream = by_id["147383"]
+        self.assertEqual((stream.company, stream.location), ("Confluent", "Canada (multiple cities) (Remote)"))
+        self.assertEqual(stream.apply_url, "https://careers.ibm.com/careers/JobDetail?jobId=147383")
+        self.assertEqual(stream.posted_at, toronto_day(2026, 12, 2))
+        self.assertEqual(stream.title, "Principal Developer - Stream Processing & Analytics")  # "Confluent - " dropped
+        self.assertEqual((by_id["147695"].company, by_id["147695"].title),
+                         ("Confluent", "Confluent Software Engineering Intern 2027 - Toronto"))
+        self.assertEqual((by_id["147391"].company, by_id["147391"].location), ("Red Hat", "Toronto, Canada (Remote)"))
+        self.assertEqual(by_id["140606"].company, "IBM")
+        self.assertTrue(all(j.description == "" for j in jobs))  # the listing has only boilerplate: scored on titles
+        [(url, body, _)] = self.web.requests
+        self.assertEqual((url, body["post_filter"], body["from"]), (poller.IBM_SEARCH, {"term": {"field_keyword_05": "Canada"}}, 0))
+
+    def test_the_real_atlassian_sample_keeps_its_canadian_jobs(self):
+        self.web.routes[poller.ATLASSIAN_LISTINGS] = fixture("atlassian_listings.json")
+        jobs = poller.fetch_board(ATLASSIAN)
+        self.assertEqual((len(jobs), jobs.listed), (3, 5))  # Manila and Bengaluru are left out
+        for job in jobs:
+            self.assertEqual(job.location, "Canada (Remote)")
+            self.assertEqual(job.details_url, f"https://www.atlassian.com/company/careers/details/{job.id}")
+            self.assertIn(".icims.com/jobs/" + job.id, job.apply_url)
+            self.assertIsNone(job.posted_at)  # Atlassian publishes no posting dates
+            self.assertTrue(job.description, job)
+
+    def test_each_has_one_fixed_slug(self):
+        def problems(company, slug):
+            return poller.validate_config({**copy.deepcopy(BASE_CONFIG), "companies": [{**company, "slug": slug}]})
+        for company in (AMAZON, IBM, ATLASSIAN):
+            self.assertEqual(problems(company, company["slug"]), [])
+            self.assertEqual(poller.board_key(company), f"{company['ats']}/{company['slug']}")
+            for bad in ("", "www." + company["slug"], "acme", 5):
+                self.assertTrue(any(f'slug must be "{company["slug"]}"' in p for p in problems(company, bad)), bad)
+
+    def test_links_must_stay_on_the_employers_site(self):
+        job = amazon_job(1, "Senior Java Developer")
+        job["url_next_step"] = "https://evil.example/amazon.jobs/apply"
+        [parsed] = poller.parse_jobs("amazon", AMAZON, [job])
+        self.assertEqual(parsed.apply_url, "https://www.amazon.jobs/en/jobs/1/x")  # the job page instead
+        hits = [ibm_hit(1, "Developer"), ibm_hit(2, "Developer")]
+        hits[0]["_source"]["url"] = "http://careers.ibm.com/careers/JobDetail?jobId=1"
+        self.assertEqual([j.id for j in poller.parse_jobs("ibm", IBM, hits)], ["2"])
+        odd = [ibm_hit(1, "Developer"), ibm_hit(2, "Developer")]
+        odd[0]["_source"]["url"] = "https://careers.ibm.com/job/1"  # no jobId: the search's own id instead
+        self.assertEqual([j.id for j in poller.parse_jobs("ibm", IBM, odd)], ["h1", "2"])
+        job = amazon_job(4, "Senior Java Developer")
+        job.update(url_next_step={"href": "x"}, locations=[])  # odd types: the job page, the summary location
+        [parsed] = poller.parse_jobs("amazon", AMAZON, [job])
+        self.assertEqual((parsed.apply_url, parsed.location), ("https://www.amazon.jobs/en/jobs/4/x", "Toronto, Ontario, Canada"))
+        listing = atlassian_job(3, "Developer")
+        listing["applyUrl"] = "https://icims.com.evil.example/apply"
+        [parsed] = poller.parse_jobs("atlassian", ATLASSIAN, [listing])
+        self.assertEqual(parsed.apply_url, parsed.details_url)
+
+    def test_amazon_and_ibm_are_read_page_by_page_to_their_totals(self):
+        amazon_serve(self.web, [amazon_job(i, f"Developer {i}") for i in range(1, 231)])
+        self.assertEqual(len(poller.fetch_board(AMAZON)), 230)
+        self.assertEqual(self.web.calls, [amazon_url(0), amazon_url(100), amazon_url(200)])
+        ibm_serve(self.web, [ibm_hit(i, f"Developer {i}") for i in range(1, 151)])
+        self.assertEqual(len(poller.fetch_board(IBM)), 150)
+        self.assertEqual([body["from"] for url, body, _ in self.web.requests if url == poller.IBM_SEARCH], [0, 100])
+
+    def test_a_short_listing_or_one_over_the_cap_is_an_error(self):
+        amazon_serve(self.web, [amazon_job(i, f"Developer {i}") for i in range(1, 101)], hits=150)
+        self.web.routes[amazon_url(100)] = {"hits": 150, "jobs": []}
+        with self.assertRaisesRegex(poller.FetchError, "listed 100 of 150"):
+            poller.fetch_board(AMAZON)
+        ibm_serve(self.web, [ibm_hit(1, "Developer")], total=poller.IBM_MAX_POSTINGS + 1)
+        with self.assertRaisesRegex(poller.FetchError, "over 300"):
+            poller.fetch_board(IBM)
+
+    def test_a_changed_api_shape_is_an_error_not_an_empty_board(self):
+        amazon = [amazon_job(i, "Developer") for i in range(1, 7)]
+        ibm = [ibm_hit(i, "Developer") for i in range(1, 7)]
+        atlassian = [atlassian_job(i, "Developer") for i in range(1, 7)]
+        changes = {
+            "amazon jobs renamed": (AMAZON, {amazon_url(): {"hits": 6, "results": amazon}}),
+            "amazon hits gone": (AMAZON, {amazon_url(): {"jobs": amazon}}),
+            "amazon ids renamed": (AMAZON, {amazon_url(): {"hits": 6, "jobs": renamed(amazon, "id_icims", "id")}}),
+            "amazon titles renamed": (AMAZON, {amazon_url(): {"hits": 6, "jobs": renamed(amazon, "title", "name")}}),
+            "amazon locations gone": (AMAZON, {amazon_url(): {"hits": 6, "jobs": without(amazon, "locations", "normalized_location")}}),
+            "ibm sources gone": (IBM, {poller.IBM_SEARCH: {"hits": {"total": {"value": 6}, "hits": without(ibm, "_source")}}}),
+            "ibm total gone": (IBM, {poller.IBM_SEARCH: {"hits": {"hits": ibm}}}),
+            "ibm links renamed": (IBM, {poller.IBM_SEARCH: {"hits": {"total": {"value": 6}, "hits": [
+                {**h, "_source": renamed([h["_source"]], "url", "link")[0]} for h in ibm]}}}),
+            "atlassian not a list": (ATLASSIAN, {poller.ATLASSIAN_LISTINGS: {"jobs": atlassian}}),
+            "atlassian ids renamed": (ATLASSIAN, {poller.ATLASSIAN_LISTINGS: renamed(atlassian, "id", "uid")}),
+            "atlassian titles renamed": (ATLASSIAN, {poller.ATLASSIAN_LISTINGS: renamed(atlassian, "title", "name")}),
+            "atlassian locations gone": (ATLASSIAN, {poller.ATLASSIAN_LISTINGS: without(atlassian, "locations")}),
+        }
+        for change, (company, routes) in changes.items():
+            with self.subTest(change=change):
+                self.web.routes.update(routes)
+                with self.assertRaisesRegex(poller.FetchError, "unexpected payload"):
+                    poller.fetch_board(company)
+
+    def test_genuinely_empty_boards_are_not_errors(self):
+        amazon_serve(self.web, [])
+        ibm_serve(self.web, [])
+        self.web.routes[poller.ATLASSIAN_LISTINGS] = []
+        for company in (AMAZON, IBM, ATLASSIAN):
+            self.assertEqual(poller.fetch_board(company), [], company["name"])
+
+    def test_new_postings_alert(self):
+        self.write_config(companies=[AMAZON, IBM, ATLASSIAN])
+        amazon_serve(self.web, [amazon_job(1, "Area Manager")])
+        ibm_serve(self.web, [ibm_hit(1, "Sales Account Executive")])
+        self.web.routes[poller.ATLASSIAN_LISTINGS] = [atlassian_job(1, "Product Designer")]
+        self.seed()
+        amazon_serve(self.web, [amazon_job(2, "Senior Software Engineer, Backend"), amazon_job(1, "Area Manager")])
+        ibm_serve(self.web, [ibm_hit(2, "Confluent - Senior Software Developer", city="Multiple Cities", work="Remote"),
+                             ibm_hit(1, "Sales Account Executive")])
+        self.web.routes[poller.ATLASSIAN_LISTINGS] = [atlassian_job(2, "Senior Backend Software Engineer"),
+                                                      atlassian_job(1, "Product Designer")]
+        self.poll()
+        texts = {t.split("\n")[0]: t for t in self.texts()}
+        self.assertEqual(len(self.tg.sent), 3, list(texts))
+        amazon = next(t for head, t in texts.items() if "Amazon" in head)
+        self.assertIn("🧩 java · kafka · payments", amazon)
+        confluent = next(t for head, t in texts.items() if "Confluent" in head)
+        self.assertTrue(confluent.startswith("✅ <b>Confluent</b> · Senior Software Developer\n📍 Remote · Canada"), confluent)
+        self.assertIn("title only", confluent)
+        atlassian = next(t for head, t in texts.items() if "Atlassian" in head)
+        self.assertIn("Senior Backend Software Engineer", atlassian)
+        apply = {p["reply_markup"]["inline_keyboard"][0][0]["url"] for p in self.tg.sent}
+        self.assertEqual(apply, {"https://account.amazon.jobs/jobs/2/apply",
+                                 "https://careers.ibm.com/careers/JobDetail?jobId=2",
+                                 "https://careers-americas.icims.com/jobs/2/x/job?mode=apply"})
+
+    def test_atlassians_whole_list_is_read_about_hourly(self):
+        self.write_config(companies=[ATLASSIAN])
+        self.web.routes[poller.ATLASSIAN_LISTINGS] = [atlassian_job(1, "Senior Backend Software Engineer")]
+        with mock.patch.object(poller, "ATLASSIAN_EVERY", timedelta(minutes=55)):
+            self.poll()
+            self.web.calls.clear()
+            self.poll(NOW + timedelta(minutes=30))
+            self.assertNotIn(poller.ATLASSIAN_LISTINGS, self.web.calls)
+            self.poll(NOW + timedelta(minutes=60))
+            self.assertIn(poller.ATLASSIAN_LISTINGS, self.web.calls)
 
 
 class ReadmeTests(unittest.TestCase):

@@ -2,7 +2,8 @@
 
 Polls public Greenhouse / Lever / Ashby job boards about every 10 minutes, and Workday careers sites (banks, insurers,
 payment networks) about every 30, Eightfold careers sites (Autodesk, Microsoft, HSBC...) about every 30, and SAP
-SuccessFactors job feeds (Scotiabank, Rogers) about every 60 (cron-job.org triggers a GitHub Actions
+SuccessFactors job feeds (Scotiabank, Rogers) about every 60, plus the JSON listings of Amazon and IBM (every run)
+and Atlassian (hourly) (cron-job.org triggers a GitHub Actions
 `workflow_dispatch`), and sends new matching
 roles to Telegram. **Apply** opens the ATS form in Safari for autofill.
 The repo is public: no personal data in any file or commit (commit as the GitHub noreply identity).
@@ -29,6 +30,9 @@ The repo is public: no personal data in any file or commit (commit as the GitHub
   Eightfold: only `/api/pcsx/` or `/api/apply/` (robots-allowed), with the careers page's `Origin`/`Referer`; every
   Eightfold tenant shares one pace (`EIGHTFOLD_GAP`, passed as `family="eightfold"` since its hosts can't be told by
   name), and an HTTP 429 stops Eightfold, not Workday, for the rest of the run.
+  Amazon (`www.amazon.jobs/en/search.json`), IBM (`www-api.ibm.com/search/api/v2`, POST) and Atlassian
+  (`www.atlassian.com/endpoint/careers/listings`, hourly: the whole world's list) are each read from that one listing;
+  IBM's job pages are bot-challenged, so never fetch them (its roles are title-only).
   Mind the free tier: the repo stays public (free Actions minutes); keep a poll well inside its job timeout.
 - **`state.json` is bot-owned.** A 🔥/✅ job is recorded as seen only after Telegram accepts its alert. A 📥 job is
   recorded at once and held in `pending` (newest 150, closed roles dropped) until a check-in delivers it. Never
@@ -37,12 +41,14 @@ The repo is public: no personal data in any file or commit (commit as the GitHub
   board with `--check` (Lever and Ashby return 200 plus an empty list for unknown slugs; Workday returns 404). A Workday
   slug is `tenant.wdN/site` (`td.wd3/TD_Bank_Careers`); a pasted careers URL works too. A SuccessFactors slug is the
   careers host (`jobs.scotiabank.com`); an unknown host fails by DNS or 404. An Eightfold slug is the careers host
-  (`jobs.autodesk.com`), plus `/domain` on a shared `*.eightfold.ai` host (`hsbc.eightfold.ai/hsbc.com`).
+  (`jobs.autodesk.com`), plus `/domain` on a shared `*.eightfold.ai` host (`hsbc.eightfold.ai/hsbc.com`). The
+  `amazon`, `ibm` and `atlassian` readers each take one fixed slug (`SINGLE_BOARDS`).
 - **Loose by design:** prefer `scoring.penalties` over `filters.never`; `never` holds only level and job-function
   words, never team names. Add a `fixtures/title_corpus.json` / `location_corpus.json` entry with every list change.
   If a phone edit makes `--check` report corpus differences, ask the user before changing either side.
 - Tests patch `poller.http_json` and `poller.telegram_post`; they never touch the network or a real token.
-- **No silent failures:** each ATS has contract tests (`BoardContractTests`, `SuccessFactorsTests`, `EightfoldTests`)
+- **No silent failures:** each ATS has contract tests (`BoardContractTests`, `SuccessFactorsTests`, `EightfoldTests`,
+  `SingleEmployerTests`)
   on trimmed real API responses in `fixtures/`. A changed API shape must raise `FetchError` (reported after 3 runs), never parse as "no jobs".
   When an API really changes, re-capture the fixture and update the parser together. Workday boards are filtered
   while fetching (Canada, all but clearly non-technical job families): `--audit` section 0 shows what they skip.
