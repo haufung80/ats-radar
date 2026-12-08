@@ -285,6 +285,59 @@ def google_job(job_id, title, places=("Toronto, ON, Canada",), owner="Google", d
             [None, "About the role"], [2], [created, 0], [created, 0], [created, 0]]
 
 
+AMD = {"name": "AMD", "ats": "amd", "slug": "amd.com"}
+SHOPIFY = {"name": "Shopify", "ats": "shopify", "slug": "shopify.com"}
+HUAWEI = {"name": "Huawei Canada", "ats": "recruitee", "slug": "huaweicanada"}
+HUAWEI_FEED = "https://huaweicanada.recruitee.com/api/offers/"
+
+
+def amd_url(page=1):
+    return poller.AMD_SEARCH.format(page=page, limit=poller.AMD_PAGE)
+
+
+def amd_job(req_id, title, city="TORONTO", state="Ontario", country="CA", days=1, text="Java and Kafka for payments."):
+    """One AMD search result's data, shaped like the real ones (cities often in capitals)."""
+    posted = (NOW - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%S+0000")
+    return {"req_id": str(req_id), "slug": str(req_id), "title": title, "city": city, "state": state,
+            "country": "Canada" if country == "CA" else "United States", "country_code": country,
+            "full_location": f"{city}, Canada", "posted_date": posted, "description": f"<p>{text}</p>",
+            "responsibilities": "", "qualifications": "",
+            "apply_url": f"https://canadacareers-amd.icims.com/jobs/{req_id}/login"}
+
+
+def amd_serve(web, jobs, total=None):
+    """Route AMD's Canada search, 100 a page, as the real API pages it (each job wrapped in {"data": ...})."""
+    for start in range(0, max(len(jobs), 1), poller.AMD_PAGE):
+        web.routes[amd_url(start // poller.AMD_PAGE + 1)] = {
+            "jobs": [{"data": j} for j in jobs[start:start + poller.AMD_PAGE]],
+            "totalCount": len(jobs) if total is None else total, "count": len(jobs[start:start + poller.AMD_PAGE])}
+
+
+def shopify_job(title, uuid="0b265132-66b2-4b6c-83cf-0643fda0f73e"):
+    return f"https://www.shopify.com/careers/{title}_{uuid}"
+
+
+def shopify_page(title, place="Remote - Canada", text="Java, Kafka and payments.", posted="2026-11-30"):
+    """A Shopify job page's microdata, shaped like the real ones."""
+    return (f'<html><body><article itemscope itemtype="https://schema.org/JobPosting"><h1>{title}</h1>'
+            f'<div itemprop="description" class="careers-role-copy"><div><p>{text}</p><br><ul><li>Ship it</li></ul></div></div>'
+            f'<div hidden><span itemprop="title" content="{title}"></span><span itemprop="datePosted" content="{posted}"></span>'
+            f'<span itemprop="jobLocation" itemtype="https://schema.org/Place" itemscope><span itemprop="address" '
+            f'content="{place}"></span></span></div></article></body></html>').encode("utf-8")
+
+
+def recruitee_offer(offer_id, title, places=(("Toronto", "Ontario"),), remote=False, text="Java and Kafka."):
+    """One Recruitee offer, shaped like the real ones."""
+    slug = re.sub(r"\W+", "-", title.lower()).strip("-")
+    return {"id": offer_id, "slug": slug, "title": title, "remote": remote, "hybrid": False,
+            "location": ", ".join((*places[0], "Canada")) if places else "",
+            "locations": [{"city": city, "state": state, "country": "Canada", "country_code": "CA"} for city, state in places],
+            "careers_url": f"https://huaweicanada.recruitee.com/o/{slug}",
+            "careers_apply_url": f"https://huaweicanada.recruitee.com/o/{slug}/c/new",
+            "published_at": (NOW - timedelta(days=1)).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "description": f"<p>{text}</p>", "requirements": ""}
+
+
 def sf_item(job_id, title, location="Toronto, ON, CA", text="Java, Spring Boot and Kafka for payments.", link=None):
     """One <item> of a SuccessFactors feed, shaped like the real ones."""
     link = link or f"https://jobs.scotiabank.com/job/Toronto-{job_id}/{job_id}/"
@@ -404,7 +457,7 @@ class PollerTestCase(unittest.TestCase):
         poller._refused.clear()
         every = mock.patch.multiple(poller, WORKDAY_EVERY=timedelta(0), SUCCESSFACTORS_EVERY=timedelta(0),
                                     EIGHTFOLD_EVERY=timedelta(0), ATLASSIAN_EVERY=timedelta(0),
-                                    GOOGLE_EVERY=timedelta(0))  # slow boards: every run
+                                    GOOGLE_EVERY=timedelta(0), FEED_EVERY=timedelta(0))  # slow boards: every run
         every.start()
         self.addCleanup(every.stop)
         quiet = mock.patch("sys.stdout", io.StringIO())  # the poller logs progress; keep test output readable
@@ -3032,6 +3085,208 @@ class JsonLdTests(PollerTestCase):
         [alert] = self.texts()
         self.assertTrue(alert.startswith("🔥 <b>OpenText</b> · Senior Software Developer (Java)"), alert)
         self.assertIn("📍 Toronto", alert)
+
+
+class AmdShopifyTests(PollerTestCase):
+    """AMD (its careers site's Canada search, descriptions included) and Shopify (its careers sitemap, then a new
+    role's page for its place)."""
+
+    def test_the_real_amd_sample_parses_into_complete_postings(self):
+        self.web.routes[amd_url()] = fixture("amd_jobs.json")
+        jobs = poller.fetch_board(AMD)
+        self.assertEqual((len(jobs), jobs.listed), (4, 4))
+        by_id = {j.id: j for j in jobs}
+        gpu = by_id["93064"]
+        self.assertEqual((gpu.title, gpu.location), ("Senior Software Engineer - GPU Profiling Tools", "Markham, Ontario, Canada"))
+        self.assertEqual(gpu.apply_url, "https://canadacareers-amd.icims.com/jobs/93064/login")
+        self.assertEqual(gpu.details_url, "https://careers.amd.com/jobs/93064?lang=en-us")
+        self.assertEqual(gpu.posted_at, datetime(2026, 10, 5, 16, 36, tzinfo=timezone.utc))
+        self.assertEqual(by_id["97103"].location, "Vancouver, British Columbia, Canada")
+        for job in jobs:
+            self.assertTrue(job.description and "<" not in job.description, job)
+        self.assertEqual(self.web.calls, [amd_url()])
+
+    def test_amd_is_read_page_by_page_and_keeps_only_canada(self):
+        amd_serve(self.web, [amd_job(i, f"Developer {i}") for i in range(1, 151)])
+        self.assertEqual(len(poller.fetch_board(AMD)), 150)
+        self.assertEqual(self.web.calls, [amd_url(1), amd_url(2)])
+        amd_serve(self.web, [amd_job(1, "Developer"), amd_job(2, "Developer"), amd_job(3, "Developer", "AUSTIN", "Texas", "US")])
+        jobs = poller.fetch_board(AMD)
+        self.assertEqual(([j.id for j in jobs], jobs.listed), (["1", "2"], 3))
+        amd_serve(self.web, [amd_job(1, "Developer")], total=poller.AMD_MAX_POSTINGS + 1)
+        with self.assertRaisesRegex(poller.FetchError, "over 400"):
+            poller.fetch_board(AMD)
+
+    def test_the_real_shopify_samples_give_each_role_its_page(self):
+        self.web.routes[poller.SHOPIFY_SITEMAP] = fixture_bytes("shopify_sitemap.xml")
+        jobs = poller.fetch_board(SHOPIFY)
+        self.assertEqual(len(jobs), 4)
+        ml = next(j for j in jobs if j.id == "62d779d3-51c8-4b0a-ab2e-1a440276bb37")
+        url = "https://www.shopify.com/careers/applied-machine-learning-engineering-managers_62d779d3-51c8-4b0a-ab2e-1a440276bb37"
+        self.assertEqual((ml.title, ml.location, ml.partial_location), ("Applied Machine Learning Engineering Managers", "", True))
+        self.assertEqual((ml.apply_url, ml.details_url, ml.lookup_url), (url, url, url))
+        self.assertEqual(ml.posted_at, toronto_day(2026, 3, 26))  # its <lastmod>, until its page gives datePosted
+        poller.apply_microdata_posting(ml, poller.shopify_posting(fixture_bytes("shopify_job.html")))
+        self.assertEqual((ml.location, ml.partial_location), ("Remote - Americas", False))
+        self.assertEqual(ml.posted_at, toronto_day(2026, 3, 26))
+        self.assertTrue(ml.description.startswith("Welcome to Shopify's engine room"), ml.description[:80])
+        self.assertIn("pair programming", ml.description)
+        self.assertIsNone(poller.shopify_posting(b"<html><body>Page not found</body></html>"))
+
+    def test_microdata_reads_content_attributes_and_element_text(self):
+        reader = poller.Microdata()
+        reader.feed('<div itemscope><span itemprop="title" content="Dev"></span><img src=x><div itemprop="description">'
+                    '<p>Java<br/>and <b>Kafka</b></p><hr></div><p itemprop="note">left open')
+        reader.close()
+        self.assertEqual(reader.props, {"title": ["Dev"], "description": ["Java and Kafka"], "note": ["left open"]})
+        reader = poller.Microdata()  # unclosed <p> and <li>, and a stray end tag, end with their element
+        reader.feed('<div itemprop="description"><p>Java<li>Kafka</span></div><footer>Shopify Payments, Spring</footer>')
+        reader.close()
+        self.assertEqual(reader.props, {"description": ["Java Kafka"]})
+        posting = poller.shopify_posting(b'<span itemprop="title" content="Dev"></span><div itemprop="description">'
+                                         b'Use List&lt;String&gt; daily</div>')
+        job = make_job(ats="shopify", location="", partial_location=True)
+        poller.apply_microdata_posting(job, posting)
+        self.assertEqual(job.description, "Use List<String> daily")  # unescaped once, not stripped as a tag
+
+    def test_each_has_one_fixed_slug(self):
+        for company in (AMD, SHOPIFY):
+            self.assertEqual(poller.validate_config({**copy.deepcopy(BASE_CONFIG), "companies": [company]}), [])
+            self.assertEqual(poller.board_key(company), f"{company['ats']}/{company['slug']}")
+            bad = poller.validate_config({**copy.deepcopy(BASE_CONFIG), "companies": [{**company, "slug": "acme"}]})
+            self.assertTrue(any(f'slug must be "{company["slug"]}"' in p for p in bad), bad)
+
+    def test_a_changed_api_shape_is_an_error_not_an_empty_board(self):
+        amd = [amd_job(i, "Developer") for i in range(1, 7)]
+        changes = {
+            "amd jobs renamed": (AMD, {amd_url(): {"results": [{"data": j} for j in amd], "totalCount": 6}}),
+            "amd count gone": (AMD, {amd_url(): {"jobs": [{"data": j} for j in amd]}}),
+            "amd data unwrapped": (AMD, {amd_url(): {"jobs": amd, "totalCount": 6}}),
+            "amd ids renamed": (AMD, {amd_url(): {"jobs": [{"data": j} for j in renamed(amd, "req_id", "id")], "totalCount": 6}}),
+            "amd countries gone": (AMD, {amd_url(): {"jobs": [{"data": j} for j in without(amd, "country_code")], "totalCount": 6}}),
+            "shopify not XML": (SHOPIFY, {poller.SHOPIFY_SITEMAP: b"<html><body>Maintenance"}),
+            "shopify job links changed": (SHOPIFY, {poller.SHOPIFY_SITEMAP: sitemap(
+                "https://www.shopify.com/careers/jobs/senior-developer", "https://www.shopify.com/careers/jobs/data-engineer")}),
+            "shopify moved": (SHOPIFY, {poller.SHOPIFY_SITEMAP: sitemap(
+                shopify_job("senior-developer").replace("www.shopify.com", "careers.example"))}),
+        }
+        for change, (company, routes) in changes.items():
+            with self.subTest(change=change):
+                self.web.routes.update(routes)
+                with self.assertRaisesRegex(poller.FetchError, "unexpected payload"):
+                    poller.fetch_board(company)
+
+    def test_genuinely_empty_boards_are_not_errors(self):
+        amd_serve(self.web, [])
+        self.web.routes[poller.SHOPIFY_SITEMAP] = sitemap()
+        for company in (AMD, SHOPIFY):
+            self.assertEqual(poller.fetch_board(company), [], company["name"])
+
+    def test_new_postings_alert_and_only_a_passing_shopify_role_has_its_page_read(self):
+        self.write_config(companies=[AMD, SHOPIFY])
+        amd_serve(self.web, [amd_job(1, "Physical Design Engineer")])
+        self.web.routes[poller.SHOPIFY_SITEMAP] = sitemap(shopify_job("account-executive", "1" * 8 + "-1111-1111-1111-" + "1" * 12))
+        self.seed()
+        backend = shopify_job("senior-backend-developer-payments")
+        sales = shopify_job("account-manager", "2" * 8 + "-2222-2222-2222-" + "2" * 12)
+        amd_serve(self.web, [amd_job(2, "Senior Software Engineer, Backend"), amd_job(1, "Physical Design Engineer")])
+        self.web.routes[poller.SHOPIFY_SITEMAP] = sitemap(backend, sales)
+        self.web.routes[backend] = shopify_page("Senior Backend Developer, Payments", posted=NOW.date().isoformat())
+        self.web.calls.clear()
+        self.poll()
+        self.assertEqual([u for u in self.web.calls if u not in (poller.SHOPIFY_SITEMAP, amd_url())], [backend])
+        texts = self.texts()
+        self.assertEqual(len(texts), 2, texts)
+        amd = next(t for t in texts if "AMD" in t)
+        self.assertTrue(amd.startswith("🔥 <b>AMD</b> · Senior Software Engineer, Backend\n📍 Toronto"), amd)
+        shopify = next(t for t in texts if "Shopify" in t)
+        self.assertTrue(shopify.startswith("🔥 <b>Shopify</b> · Senior Backend Developer, Payments\n📍 Remote · Canada"), shopify)
+        self.assertIn("🧩 java · kafka · payments", shopify)
+        apply = {p["reply_markup"]["inline_keyboard"][0][0]["url"] for p in self.tg.sent}
+        self.assertEqual(apply, {"https://canadacareers-amd.icims.com/jobs/2/login", backend})
+
+    def test_amds_listing_is_read_about_every_third_run(self):
+        self.write_config(companies=[AMD])
+        amd_serve(self.web, [amd_job(1, "Senior Software Engineer, Backend")])
+        with mock.patch.object(poller, "FEED_EVERY", timedelta(minutes=25)):
+            self.poll()
+            self.web.calls.clear()
+            self.poll(NOW + timedelta(minutes=10))
+            self.assertNotIn(amd_url(), self.web.calls)
+            self.poll(NOW + timedelta(minutes=30))
+            self.assertIn(amd_url(), self.web.calls)
+
+
+class RecruiteeTests(PollerTestCase):
+    """Recruitee careers sites (Huawei Canada): every published offer, with its places and description, in one feed."""
+
+    def test_the_real_sample_parses_into_complete_postings(self):
+        self.web.routes[HUAWEI_FEED] = fixture("recruitee_offers.json")
+        jobs = poller.fetch_board(HUAWEI)
+        self.assertEqual(len(jobs), 4)
+        by_id = {j.id: j for j in jobs}
+        security = by_id["2683639"]
+        self.assertEqual((security.title, security.location), ("Research Engineer - AI Data Security",
+                                                               "Waterloo, Ontario, Canada | Markham, Ontario, Canada"))
+        self.assertEqual(security.details_url, "https://huaweicanada.recruitee.com/o/research-engineer-ai-data-security")
+        self.assertEqual(security.apply_url, security.details_url + "/c/new")
+        self.assertEqual(security.posted_at, datetime(2026, 7, 21, 20, 26, 48, tzinfo=timezone.utc))
+        self.assertEqual(by_id["2852954"].location, "Montréal, Quebec, Canada")
+        for job in jobs:
+            self.assertTrue(job.description and "<" not in job.description, job)
+
+    def test_slugs_name_the_careers_subdomain(self):
+        def problems(slug):
+            return poller.validate_config({**copy.deepcopy(BASE_CONFIG), "companies": [{**HUAWEI, "slug": slug}]})
+        self.assertEqual(problems("huaweicanada"), [])
+        self.assertEqual(poller.board_key(HUAWEI), "recruitee/huaweicanada")
+        for bad in ("", "evil.example/x?", "a b", 5):
+            self.assertTrue(problems(bad), bad)
+        self.assertEqual(poller.ENDPOINTS["recruitee"].format(slug="huaweicanada"), HUAWEI_FEED)
+
+    def test_links_must_stay_on_recruitee(self):
+        offer = recruitee_offer(1, "Senior Java Developer")
+        offer.update(careers_url="https://evil.example/o/x", careers_apply_url="http://huaweicanada.recruitee.com/o/x/c/new")
+        [job] = poller.parse_jobs("recruitee", HUAWEI, {"offers": [offer]})
+        self.assertEqual((job.details_url, job.apply_url), ("https://huaweicanada.recruitee.com/o/senior-java-developer",) * 2)
+
+    def test_a_changed_api_shape_is_an_error_and_an_empty_feed_is_not(self):
+        offers = [recruitee_offer(i, "Developer") for i in range(1, 7)]
+        for change, payload in {"offers renamed": {"jobs": offers}, "ids renamed": {"offers": renamed(offers, "id", "uid")},
+                                "titles renamed": {"offers": renamed(offers, "title", "name")},
+                                "places gone": {"offers": without(offers, "locations", "location")},
+                                "an error page": "<html>Maintenance</html>"}.items():
+            with self.subTest(change=change):
+                self.web.routes[HUAWEI_FEED] = payload
+                with self.assertRaisesRegex(poller.FetchError, "unexpected payload"):
+                    poller.fetch_board(HUAWEI)
+        self.web.routes[HUAWEI_FEED] = {"offers": []}
+        self.assertEqual(poller.fetch_board(HUAWEI), [])
+
+    def test_a_feed_that_suddenly_lists_less_than_half_is_a_failure_not_closed_jobs(self):
+        self.write_config(companies=[HUAWEI])
+        offers = [recruitee_offer(i, f"Senior Java Developer {i}") for i in range(1, 26)]
+        self.web.routes[HUAWEI_FEED] = {"offers": offers}
+        self.seed()
+        seen = set(self.board("recruitee/huaweicanada")["jobs"])
+        self.web.routes[HUAWEI_FEED] = {"offers": offers[:5]}  # a cut-short feed (Shopify's sitemap is guarded alike)
+        self.poll()
+        board = self.board("recruitee/huaweicanada")
+        self.assertEqual((board["fails"], set(board["jobs"])), (1, seen))
+        self.assertIn("unexpected payload", board["last_error"])
+
+    def test_a_new_offer_alerts(self):
+        self.write_config(companies=[HUAWEI])
+        self.web.routes[HUAWEI_FEED] = {"offers": [recruitee_offer(1, "Procurement Assistant")]}
+        self.seed()
+        self.web.routes[HUAWEI_FEED] = {"offers": [recruitee_offer(2, "Senior Software Engineer, Backend",
+                                                                   (("Montréal ", "Quebec"), ("Toronto", "Ontario"))),
+                                                   recruitee_offer(1, "Procurement Assistant")]}
+        self.poll()
+        [alert] = self.texts()
+        self.assertTrue(alert.startswith("✅ <b>Huawei Canada</b> · Senior Software Engineer, Backend\n📍 Toronto"), alert)
+        self.assertEqual(self.tg.sent[0]["reply_markup"]["inline_keyboard"][0][0]["url"],
+                         "https://huaweicanada.recruitee.com/o/senior-software-engineer-backend/c/new")
 
 
 class GoogleTests(PollerTestCase):

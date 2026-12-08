@@ -1,0 +1,463 @@
+{
+ "jobs": [
+  {
+   "data": {
+    "slug": "93064",
+    "language": "en-us",
+    "languages": [
+     "en-us"
+    ],
+    "req_id": "93064",
+    "title": "Senior Software Engineer - GPU Profiling Tools",
+    "description": "ADVANCE YOUR CAREER. ADVANCE THE WORLD. At AMD, we believe technology has the power to solve the world’s most important challenges. From advancing healthcare and scientific discovery to powering AI and the technologies people rely on every day, innovation at AMD is shaping the future. Whether you’re designing next-gen processors, enabling AI breakthroughs, or bringing leading edge products to market, every role at AMD contributes to something bigger — technology that moves the world forward. Join us and, together, we’ll advance your career. THE ROLE: AMD is looking for a Senior Software Engineer - GPU Profiling Tools for the Developer Tools team, where you will contribute to the development ",
+    "location_name": "CA,ON,Markham-1CV",
+    "street_address": "1 Commerce Valley Drive",
+    "city": "MARKHAM",
+    "state": "Ontario",
+    "country": "Canada",
+    "country_code": "CA",
+    "postal_code": "L3T 7X6",
+    "location_type": "LAT_LNG",
+    "latitude": 43.8388005,
+    "longitude": -79.3794769,
+    "categories": [
+     {
+      "name": "Engineering"
+     }
+    ],
+    "tags1": [
+     "No"
+    ],
+    "tags2": [
+     "CAD $115,500.00/Yr."
+    ],
+    "tags3": [
+     "CAD $165,000.00/Yr."
+    ],
+    "tags4": [
+     "Canada Careers (External)"
+    ],
+    "tags5": [
+     "CAD $132,000.00/Yr."
+    ],
+    "tags6": [
+     "CAD $198,000.00/Yr."
+    ],
+    "tags7": [
+     "132000"
+    ],
+    "tags8": [
+     "198000"
+    ],
+    "promotion_value": 0,
+    "employment_type": "FULL_TIME",
+    "qualifications": "Benefits offered are described: AMD benefits at a glance. AMD does not accept unsolicited resumes from headhunters, recruitment agencies, or fee-based recruitment services. AMD and its subsidiaries are equal opportunity, inclusive employers and will consider all applicants without regard to age, ancestry, color, marital status, medical condition, mental or physical disability, national origin, race, religion, political and/or third-party affiliation, sex, pregnancy, sexual orientation, gender identity, military or veteran status, or any other characteristic protected by law. We encourage applications from all qualified candidates and will accommodate applicants’ needs under the respective la",
+    "hiring_organization": "Advanced Micro Devices, Inc",
+    "hiring_organization_logo": "https://www.amd.com/content/dam/code/images/header/amd-header-logo.svg",
+    "responsibilities": "THE ROLE: AMD is looking for a Senior Software Engineer - GPU Profiling Tools for the Developer Tools team, where you will contribute to the development and optimization of GPU profiling tools for HPC and AI workloads. You will work alongside a team of skilled engineers, collaborating to enhance the profiling tools' capabilities and support broader strategic projects, including participating in new ASIC and hardware bring-ups. THE PERSON: The ideal candidate is passionate about software engineering and has the technical leadership skills to drive complex issues to resolution. The candidate should have a strong understanding of GPU and computer system architecture, advanced C++ programming sk",
+    "posted_date": "2026-10-05T16:36:00+0000",
+    "apply_url": "https://canadacareers-amd.icims.com/jobs/93064/login",
+    "internal": false,
+    "external": false,
+    "searchable": true,
+    "applyable": true,
+    "li_easy_applyable": true,
+    "ats_code": "icims",
+    "isFrontLineAIJob": false,
+    "isApplyFlowJob": false,
+    "meta_data": {
+     "client_code": "amd"
+    },
+    "update_date": "2026-12-05T12:33:39+0000",
+    "create_date": "2026-10-05T16:37:04+0000",
+    "category": [
+     " Engineering"
+    ],
+    "full_location": "MARKHAM, Canada",
+    "short_location": "MARKHAM, Canada",
+    "multipleLocations": false
+   }
+  },
+  {
+   "data": {
+    "slug": "97678",
+    "language": "en-us",
+    "languages": [
+     "en-us"
+    ],
+    "req_id": "97678",
+    "title": "Principal FPGA Software Engineer",
+    "description": "ADVANCE YOUR CAREER. ADVANCE THE WORLD. At AMD, we believe technology has the power to solve the world’s most important challenges. From advancing healthcare and scientific discovery to powering AI and the technologies people rely on every day, innovation at AMD is shaping the future. Whether you’re designing next-gen processors, enabling AI breakthroughs, or bringing leading edge products to market, every role at AMD contributes to something bigger — technology that moves the world forward. Join us and, together, we’ll advance your career. THE ROLE: AMD is looking for a Principal FPGA Software Engineer to help advance placement optimization for next-generation FPGA architectures. You will r",
+    "location_name": "CA,ON,Markham-1CV",
+    "street_address": "1 Commerce Valley Drive",
+    "city": "Markham",
+    "state": "Ontario",
+    "country": "Canada",
+    "country_code": "CA",
+    "location_type": "LAT_LNG",
+    "latitude": 43.8388005,
+    "longitude": -79.3794769,
+    "categories": [
+     {
+      "name": "Engineering"
+     }
+    ],
+    "tags1": [
+     "No"
+    ],
+    "tags2": [
+     "CAD $168,000.00/Yr."
+    ],
+    "tags3": [
+     "CAD $240,000.00/Yr."
+    ],
+    "tags4": [
+     "Canada Careers (External)"
+    ],
+    "tags5": [
+     "CAD $192,000.00/Yr."
+    ],
+    "tags6": [
+     "CAD $288,000.00/Yr."
+    ],
+    "tags7": [
+     "192000"
+    ],
+    "tags8": [
+     "288000"
+    ],
+    "promotion_value": 0,
+    "employment_type": "FULL_TIME",
+    "qualifications": "Benefits offered are described: AMD benefits at a glance. AMD does not accept unsolicited resumes from headhunters, recruitment agencies, or fee-based recruitment services. AMD and its subsidiaries are equal opportunity, inclusive employers and will consider all applicants without regard to age, ancestry, color, marital status, medical condition, mental or physical disability, national origin, race, religion, political and/or third-party affiliation, sex, pregnancy, sexual orientation, gender identity, military or veteran status, or any other characteristic protected by law. We encourage applications from all qualified candidates and will accommodate applicants’ needs under the respective la",
+    "hiring_organization": "Advanced Micro Devices, Inc",
+    "hiring_organization_logo": "https://www.amd.com/content/dam/code/images/header/amd-header-logo.svg",
+    "responsibilities": "THE ROLE: AMD is looking for a Principal FPGA Software Engineer to help advance placement optimization for next-generation FPGA architectures. You will research, design, and develop high-performance algorithms that improve quality of results (QoR), runtime, and memory across our FPGA physical implementation tools. This is a hands-on R&D role at the intersection of FPGA architecture, algorithms, and software, with an opportunity to develop new optimization techniques and influence how our tools take advantage of future silicon. THE PERSON: The ideal candidate is an experienced software engineer with a strong background in FPGA placement optimization and C++ development. You have a deep unders",
+    "posted_date": "2026-11-16T23:13:00+0000",
+    "apply_url": "https://canadacareers-amd.icims.com/jobs/97678/login",
+    "internal": false,
+    "external": false,
+    "searchable": true,
+    "applyable": true,
+    "li_easy_applyable": true,
+    "ats_code": "icims",
+    "isFrontLineAIJob": false,
+    "isApplyFlowJob": false,
+    "meta_data": {
+     "client_code": "amd"
+    },
+    "update_date": "2026-12-05T12:33:45+0000",
+    "create_date": "2026-11-16T23:15:01+0000",
+    "category": [
+     " Engineering"
+    ],
+    "full_location": "Markham, Canada",
+    "short_location": "Markham, Canada",
+    "multipleLocations": false
+   }
+  },
+  {
+   "data": {
+    "slug": "97103",
+    "language": "en-us",
+    "languages": [
+     "en-us"
+    ],
+    "req_id": "97103",
+    "title": "IP Silicon Validation Engineer",
+    "description": "ADVANCE YOUR CAREER. ADVANCE THE WORLD. At AMD, we believe technology has the power to solve the world’s most important challenges. From advancing healthcare and scientific discovery to powering AI and the technologies people rely on every day, innovation at AMD is shaping the future. Whether you’re designing next-gen processors, enabling AI breakthroughs, or bringing leading edge products to market, every role at AMD contributes to something bigger — technology that moves the world forward. Join us and, together, we’ll advance your career. THE ROLE: The AMD NBIO Team is on the lookout for a dynamic, upbeat IP Validation Design Engineer to join our growing team. As a key contributor to the s",
+    "location_name": "CA,BC,Vancouver",
+    "street_address": "2930 Virtual Way\nSte. 300",
+    "city": "VANCOUVER",
+    "state": "British Columbia",
+    "country": "Canada",
+    "country_code": "CA",
+    "postal_code": "V5M 4X6",
+    "location_type": "LAT_LNG",
+    "latitude": 49.2606258,
+    "longitude": -123.0434545,
+    "categories": [
+     {
+      "name": "Engineering"
+     }
+    ],
+    "tags1": [
+     "No"
+    ],
+    "tags2": [
+     "CAD $163,800.00/Yr."
+    ],
+    "tags3": [
+     "CAD $234,000.00/Yr."
+    ],
+    "tags4": [
+     "Canada Careers (External)"
+    ],
+    "tags5": [
+     "CAD $187,200.00/Yr."
+    ],
+    "tags6": [
+     "CAD $280,800.00/Yr."
+    ],
+    "tags7": [
+     "187200"
+    ],
+    "tags8": [
+     "280800"
+    ],
+    "promotion_value": 0,
+    "employment_type": "FULL_TIME",
+    "qualifications": "Benefits offered are described: AMD benefits at a glance. AMD does not accept unsolicited resumes from headhunters, recruitment agencies, or fee-based recruitment services. AMD and its subsidiaries are equal opportunity, inclusive employers and will consider all applicants without regard to age, ancestry, color, marital status, medical condition, mental or physical disability, national origin, race, religion, political and/or third-party affiliation, sex, pregnancy, sexual orientation, gender identity, military or veteran status, or any other characteristic protected by law. We encourage applications from all qualified candidates and will accommodate applicants’ needs under the respective la",
+    "hiring_organization": "Advanced Micro Devices, Inc",
+    "hiring_organization_logo": "https://www.amd.com/content/dam/code/images/header/amd-header-logo.svg",
+    "responsibilities": "THE ROLE: The AMD NBIO Team is on the lookout for a dynamic, upbeat IP Validation Design Engineer to join our growing team. As a key contributor to the success of AMD’s IP, you will be part of a leading team to drive and improve AMD’s abilities to deliver the highest quality, industry leading technologies to market. The NBIO Team fosters and encourages continuous technical innovation to showcase successes as well as facilitate continuous career development. THE PERSON: You have a passion for modern, complex processor architecture, digital design, and validation in general. You are a team player who has excellent communication skills and experience collaborating with other engineers located i",
+    "posted_date": "2026-11-03T19:38:00+0000",
+    "apply_url": "https://canadacareers-amd.icims.com/jobs/97103/login",
+    "internal": false,
+    "external": false,
+    "searchable": true,
+    "applyable": true,
+    "li_easy_applyable": true,
+    "ats_code": "icims",
+    "isFrontLineAIJob": false,
+    "isApplyFlowJob": false,
+    "meta_data": {
+     "client_code": "amd"
+    },
+    "update_date": "2026-12-05T12:33:42+0000",
+    "create_date": "2026-11-03T19:39:32+0000",
+    "category": [
+     " Engineering"
+    ],
+    "full_location": "VANCOUVER, Canada",
+    "short_location": "VANCOUVER, Canada",
+    "multipleLocations": false
+   }
+  },
+  {
+   "data": {
+    "slug": "87557",
+    "language": "en-us",
+    "languages": [
+     "en-us"
+    ],
+    "req_id": "87557",
+    "title": "Sr. Manager Packaging Engineering",
+    "description": "WHAT YOU DO AT AMD CHANGES EVERYTHING At AMD, our mission is to build great products that accelerate next-generation computing experiences—from AI and data centers, to PCs, gaming and embedded systems. Grounded in a culture of innovation and collaboration, we believe real progress comes from bold ideas, human ingenuity and a shared passion to create something extraordinary. When you join AMD, you’ll discover the real differentiator is our culture. We push the limits of innovation to solve the world’s most important challenges—striving for execution excellence, while being direct, humble, collaborative, and inclusive of diverse perspectives. Join us as we shape the future of AI and beyond. To",
+    "location_name": "CA,ON,Markham-1CV",
+    "street_address": "1 Commerce Valley Drive",
+    "city": "MARKHAM",
+    "state": "Ontario",
+    "country": "Canada",
+    "country_code": "CA",
+    "postal_code": "L3T 7X6",
+    "location_type": "LAT_LNG",
+    "latitude": 43.8388005,
+    "longitude": -79.3794769,
+    "categories": [
+     {
+      "name": "Engineering"
+     }
+    ],
+    "tags1": [
+     "No"
+    ],
+    "tags2": [
+     "CAD $134,400.00/Yr."
+    ],
+    "tags3": [
+     "CAD $192,000.00/Yr."
+    ],
+    "tags4": [
+     "Canada Careers (External)"
+    ],
+    "tags5": [
+     "CAD $153,600.00/Yr."
+    ],
+    "tags6": [
+     "CAD $230,400.00/Yr."
+    ],
+    "tags7": [
+     "153600"
+    ],
+    "tags8": [
+     "230400"
+    ],
+    "promotion_value": 0,
+    "employment_type": "FULL_TIME",
+    "qualifications": "Benefits offered are described: AMD benefits at a glance. AMD does not accept unsolicited resumes from headhunters, recruitment agencies, or fee-based recruitment services. AMD and its subsidiaries are equal opportunity, inclusive employers and will consider all applicants without regard to age, ancestry, color, marital status, medical condition, mental or physical disability, national origin, race, religion, political and/or third-party affiliation, sex, pregnancy, sexual orientation, gender identity, military or veteran status, or any other characteristic protected by law. We encourage applications from all qualified candidates and will accommodate applicants’ needs under the respective la",
+    "hiring_organization": "Advanced Micro Devices, Inc",
+    "hiring_organization_logo": "https://www.amd.com/content/dam/code/images/header/amd-header-logo.svg",
+    "responsibilities": "THE ROLE: Help turn “possibility” into “reality” by leading the design execution of next-generation Data Center GPU and MI programs. This role represents a critical leadership position responsible for delivering high-performance, high-complexity package designs in a fast-paced environment. In this role you will lead cross-functional teams across design, Signal/Power Integrity, substrate vendors, OSAT partners, and program management to ensure successful execution of multiple concurrent programs. You will drive operational excellence, scale execution using automation and AI-enabled methodologies, and deliver best-in-class package solutions that meet aggressive timelines and technical requirem",
+    "posted_date": "2026-10-09T18:54:00+0000",
+    "apply_url": "https://canadacareers-amd.icims.com/jobs/87557/login",
+    "internal": false,
+    "external": false,
+    "searchable": true,
+    "applyable": true,
+    "li_easy_applyable": true,
+    "ats_code": "icims",
+    "isFrontLineAIJob": false,
+    "isApplyFlowJob": false,
+    "meta_data": {
+     "client_code": "amd"
+    },
+    "update_date": "2026-12-05T12:33:33+0000",
+    "create_date": "2026-06-26T16:28:20+0000",
+    "category": [
+     " Engineering"
+    ],
+    "full_location": "MARKHAM, Canada",
+    "short_location": "MARKHAM, Canada",
+    "multipleLocations": false
+   }
+  }
+ ],
+ "totalCount": 4,
+ "count": 4,
+ "request_id": false,
+ "filter": {
+  "facetList": {
+   "city": [
+    {
+     "term": "MARKHAM",
+     "count": 66
+    },
+    {
+     "term": "Markham",
+     "count": 2
+    },
+    {
+     "term": "OTTAWA",
+     "count": 2
+    },
+    {
+     "term": "VANCOUVER",
+     "count": 8
+    },
+    {
+     "term": "WATERLOO",
+     "count": 1
+    }
+   ],
+   "country": [
+    {
+     "term": "Canada",
+     "count": 79
+    }
+   ],
+   "tags1": [
+    {
+     "term": "No",
+     "count": 76
+    },
+    {
+     "term": "Yes",
+     "count": 3
+    }
+   ]
+  },
+  "displayLimit": 10,
+  "brands": {
+   "all": [],
+   "shortlist": []
+  },
+  "categories": {
+   "all": [
+    {
+     "category": "Engineering",
+     "numJobs": 77
+    },
+    {
+     "category": "Sales / Marketing",
+     "numJobs": 2
+    }
+   ],
+   "shortlist": [
+    {
+     "category": "Engineering",
+     "numJobs": 77
+    },
+    {
+     "category": "Sales / Marketing",
+     "numJobs": 2
+    }
+   ]
+  },
+  "locations": {
+   "all": [
+    {
+     "city": "MARKHAM",
+     "state": "Ontario",
+     "country": "Canada",
+     "count": 66
+    },
+    {
+     "city": "Markham",
+     "state": "Ontario",
+     "country": "Canada",
+     "count": 2
+    },
+    {
+     "city": "OTTAWA",
+     "state": "Ontario",
+     "country": "Canada",
+     "count": 2
+    },
+    {
+     "city": "VANCOUVER",
+     "state": "British Columbia",
+     "country": "Canada",
+     "count": 8
+    },
+    {
+     "city": "WATERLOO",
+     "state": "Ontario",
+     "country": "Canada",
+     "count": 1
+    }
+   ],
+   "shortlist": [
+    {
+     "city": "MARKHAM",
+     "state": "Ontario",
+     "country": "Canada",
+     "count": 66
+    },
+    {
+     "city": "Markham",
+     "state": "Ontario",
+     "country": "Canada",
+     "count": 2
+    },
+    {
+     "city": "OTTAWA",
+     "state": "Ontario",
+     "country": "Canada",
+     "count": 2
+    },
+    {
+     "city": "VANCOUVER",
+     "state": "British Columbia",
+     "country": "Canada",
+     "count": 8
+    },
+    {
+     "city": "WATERLOO",
+     "state": "Ontario",
+     "country": "Canada",
+     "count": 1
+    }
+   ]
+  },
+  "experienceLevels": {
+   "all": [],
+   "shortlist": []
+  }
+ },
+ "languageCounts": {
+  "en-us": {
+   "displayName": "English",
+   "count": 79
+  }
+ }
+}

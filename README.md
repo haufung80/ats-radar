@@ -2,7 +2,7 @@
 
 Get a Telegram alert within minutes of a matching job going live, then apply from your phone.
 
-ATS Radar watches the public job boards of **281 companies**: banks, capital-markets firms, insurers, payment
+ATS Radar watches the public job boards of **284 companies**: banks, capital-markets firms, insurers, payment
 networks, fintech, crypto and big tech. It sends you every new engineering role in the **Greater Toronto Area** or
 **open to Canada**, scored against your skills, so the best fits ring and the rest wait quietly.
 
@@ -15,8 +15,8 @@ networks, fintech, crypto and big tech. It sends you every new engineering role 
 [Telegram messages](#what-you-get-on-telegram) · [Applying from your phone](#applying-from-your-phone) ·
 [Getting referrals](#getting-referrals) · [How a job is matched](#how-a-job-is-matched) ·
 [Companies](#companies-watched) · [Workday](#workday-boards) · [Eightfold](#eightfold-boards) ·
-[Own careers sites](#own-careers-sites-amazon-ibm-atlassian-google) · [JSON-LD sites](#json-ld-careers-sites) ·
-[Setup](#setup-once) · [Tuning](#tuning-targetsjson-editable-from-github-mobile) ·
+[Own careers sites](#own-careers-sites-amazon-ibm-atlassian-google-shopify-amd) · [JSON-LD sites](#json-ld-careers-sites) ·
+[Recruitee](#recruitee-boards) · [Setup](#setup-once) · [Tuning](#tuning-targetsjson-editable-from-github-mobile) ·
 [Commands](#commands) · [Reliability and limits](#reliability-limits-and-cost) ·
 [Troubleshooting](#troubleshooting) · [Develop](#develop)
 
@@ -42,13 +42,16 @@ cron-job.org ──every 10 min──▶ GitHub Actions (poll.yml) ──▶ pol
      every hour (see [SuccessFactors boards](#successfactors-boards)).
    - **Eightfold** (Autodesk, Microsoft, HSBC…): the JSON API behind each careers site, about every 30 minutes (see
      [Eightfold boards](#eightfold-boards)).
-   - **Amazon, IBM** (with Confluent and Red Hat), **Atlassian and Google:** the listing behind each one's own
-     careers site; Amazon and IBM every run, Google about every 30 minutes, Atlassian's whole list about every hour (see
-     [Own careers sites](#own-careers-sites-amazon-ibm-atlassian-google)).
+   - **Amazon, IBM** (with Confluent and Red Hat), **Atlassian, Google, Shopify and AMD:** the listing behind each
+     one's own careers site; Amazon, IBM and Shopify every run, Google and AMD about every 30 minutes, Atlassian's whole
+     list about every hour (see
+     [Own careers sites](#own-careers-sites-amazon-ibm-atlassian-google-shopify-amd)).
    - **Intuit, Moody's, Munich Re, OpenText, eBay, Bell, Mackenzie Investments, Kinaxis, Applied Systems:** the careers site's
      `/sitemap.xml` lists every job page, and
      a new role's page is read for its details (schema.org JSON-LD), every run (see
      [JSON-LD careers sites](#json-ld-careers-sites)).
+   - **Recruitee** (Huawei Canada): the careers site's public offers feed, every offer with its description, about
+     every 30 minutes (see [Recruitee boards](#recruitee-boards)).
 
    No page scraping, no login, standard library only.
 3. **Each new posting** goes through the title rules and the location rules, then gets a fit score from your
@@ -301,7 +304,7 @@ own. A bare "Remote" matches but never rings.
 - **★ priority companies** add `priority_bonus` (2).
 - **Penalties** (`scoring.penalties`) mark weaker fits without dropping them:
   - −1: II, associate, security engineer;
-  - −2: QA, mobile, ML engineer, research, IT;
+  - −2: QA, mobile, ML engineer, research, IT, chip hardware (silicon, firmware, FPGA, ASIC, RTL, SoC);
   - −3: frontend, iOS, design, manager;
   - −4: director, head of, product or program manager;
   - −5: sales, solutions or support engineer.
@@ -316,9 +319,10 @@ Identical postings (same company, title and description, e.g. one requisition po
 
 ## Companies watched
 
-**281 boards:** 97 Greenhouse, 81 Workday, 58 Ashby, 22 Lever, 9 JSON-LD careers sites, 7 Eightfold, 4 employers'
-own careers sites and 3 SuccessFactors. ★ marks a priority company (+2 fit); (W) marks a Workday board, (E) an
-Eightfold one, (S) a SuccessFactors one, (O) an employer's own careers site and (J) a JSON-LD careers site. `targets.json` is the source of truth; this table is updated with it.
+**284 boards:** 97 Greenhouse, 81 Workday, 58 Ashby, 22 Lever, 9 JSON-LD careers sites, 7 Eightfold, 6 employers'
+own careers sites, 3 SuccessFactors and 1 Recruitee. ★ marks a priority company (+2 fit); (W) marks a Workday board,
+(E) an Eightfold one, (S) a SuccessFactors one, (O) an employer's own careers site, (J) a JSON-LD careers site and (R)
+a Recruitee one. `targets.json` is the source of truth; this table is updated with it.
 
 | Sector | Companies |
 |---|---|
@@ -331,9 +335,9 @@ Eightfold one, (S) a SuccessFactors one, (O) an employer's own careers site and 
 | **Fintech** (33) | ★ Affirm, ★ Wealthsimple, ★ Nubank, Brex, Mercury, Ramp, Float, Neo Financial, KOHO, Wave, Carta, Upgrade, Chime, SoFi, Monzo, Plaid, Lightspeed, Trulioo, Super.com, Hopper, Zafin, Credit Genie, Sardine, Venn, Alpaca, Element Fleet (W), Moreta, Baselane, Emburse, TransUnion (W), Equifax (W), Finastra (W), Intuit (J) |
 | **Crypto** (10) | ★ BitGo, Coinbase, Robinhood, Kraken, Ripple, Consensys, Gemini, Fireblocks, Phantom, Shakepay |
 | **Security and identity** (6) | ★ Okta, 1Password, CrowdStrike (W), Censys, Snyk, Tines |
-| **Infrastructure, developer tools and data** (46) | ★ Elastic, ★ MongoDB, ★ Thomson Reuters (W), Cloudflare, Tailscale, GitLab, Databricks, Snowflake, Sentry, Temporal, Linear, Grafana Labs, Fivetran, PagerDuty, Twilio, Datadog, Figma, Notion, Mozilla, Ashby, Klaviyo, Workday (W), NVIDIA (W), Equinix (W), Cockroach Labs, Redpanda, Domino Data Lab, Sanity, Kaseya, SOTI (W), Ciena (W), Marvell (W), Camunda, CircleCI, Kong, turbopuffer, LanceDB, Azul, Litmus IO, HPE (W), Cisco (W), Microsoft (E), Qualcomm (E), Ericsson (E), IBM (O), Intel (W) |
+| **Infrastructure, developer tools and data** (48) | ★ Elastic, ★ MongoDB, ★ Thomson Reuters (W), Cloudflare, Tailscale, GitLab, Databricks, Snowflake, Sentry, Temporal, Linear, Grafana Labs, Fivetran, PagerDuty, Twilio, Datadog, Figma, Notion, Mozilla, Ashby, Klaviyo, Workday (W), NVIDIA (W), Equinix (W), Cockroach Labs, Redpanda, Domino Data Lab, Sanity, Kaseya, SOTI (W), Ciena (W), Marvell (W), Camunda, CircleCI, Kong, turbopuffer, LanceDB, Azul, Litmus IO, HPE (W), Cisco (W), Microsoft (E), Qualcomm (E), Ericsson (E), IBM (O), Intel (W), AMD (O), Huawei Canada (R) |
 | **AI** (13) | Anthropic, OpenAI, Cohere, Scale AI, Harvey, Ideogram, Waabi, AltaML, AeroVect, Netomi, Cresta, Didero, Firecrawl |
-| **Business software** (49) | ★ Movable Ink, ★ Benevity, ★ Autodesk (E), ★ OpenText (J), Braze, Justworks, Guidepoint, Pigment, Basis, Luxury Presence, Owner.com, Procurify, Canals, Thinkific, Top Hat, Coursera, Smile Digital Health, Circle.so, Terminal, Stream, The Trade Desk, Apollo.io, Behavox, CoLab Software, Clio (W), Epiq (W), Jonas Software (W), BiblioCommons (W), Omnicom (W), MaintainX, KEV Group, Conga, ClickUp, Agiloft, H2 Analytics, Solink, Staffbase, Gigi, Guidewire (W), Wolters Kluwer (W), Perseus (W), Loopio, Viral Nation, Salesforce (W), LexisNexis (W), Atlassian (O), Kinaxis (J), Applied Systems (J), Fortive (E) |
+| **Business software** (50) | ★ Movable Ink, ★ Benevity, ★ Autodesk (E), ★ OpenText (J), Braze, Justworks, Guidepoint, Pigment, Basis, Luxury Presence, Owner.com, Procurify, Canals, Thinkific, Top Hat, Coursera, Smile Digital Health, Circle.so, Terminal, Stream, The Trade Desk, Apollo.io, Behavox, CoLab Software, Clio (W), Epiq (W), Jonas Software (W), BiblioCommons (W), Omnicom (W), MaintainX, KEV Group, Conga, ClickUp, Agiloft, H2 Analytics, Solink, Staffbase, Gigi, Guidewire (W), Wolters Kluwer (W), Perseus (W), Loopio, Viral Nation, Salesforce (W), LexisNexis (W), Atlassian (O), Kinaxis (J), Applied Systems (J), Fortive (E), Shopify (O) |
 | **Consumer and other tech** (39) | ★ General Motors (W), ★ Amazon (O), Instacart, Dropbox, DoorDash, Pinterest, Reddit, Lyft, Spotify, Airbnb, Faire, Samsara, Geotab, Jobber, StackAdapt, PointClickCare, Hootsuite, Gusto, Achievers, Penn Interactive, Life360, Ritual, Clutch, Wattpad, Warner Music Group, Unity (W), Snap (W), Priceline (W), Canadian Tire (W), TELUS Health (W), OpenTable, Magna (W), TripArc, IXL Learning, Rogers (S), Clario (W), Google (O), eBay (J), Bell (J) |
 
 Some companies are watched even though they rarely hire in Canada today (trading firms, US-only fintechs), so a
@@ -367,8 +371,6 @@ URL with `f_TPR=r7200&sortBy=DD` shows roles from the last 2 hours, newest first
 | Dayforce, Ross Video | Dayforce (`jobs.dayforcehcm.com`) | No public listing API found (HTTP 403, checked 2026-12-08) |
 | Loblaw Digital | Workday (`myview.wd3/Loblaw-Digital_Careers_Carrieres`) | Lists no jobs today; add it when it does |
 | Apple | Its own careers site | Its Toronto roles are retail and marketing (checked 2026-12-08) |
-| Shopify | Its own careers site (`www.shopify.com/careers`) | Readable: `/careers/sitemap.xml` names each job, and each page carries schema.org microdata (about 45 "Remote – Americas" engineering roles open). Needs a reader of its own (checked 2026-12-08) |
-| AMD, Huawei Canada | AMD's careers API (`careers.amd.com/api/jobs`), Recruitee (`huaweicanada.recruitee.com/api/offers`) | Readable public JSON (AMD: 53 Markham roles by title, mostly silicon; Huawei: 21 in Markham). Each needs a reader of its own (checked 2026-12-08) |
 | Meta | Its own careers site (`www.metacareers.com`) | Its sitemap lists 1,450 job pages with JSON-LD, but the links name no title or place, so every new page (600 KB) would have to be read for a handful of Canadian roles (none in a sample of 40; checked 2026-12-08) |
 | Uber | Its own careers site (`www.uber.com/careers`) | Its pages answer HTTP 406 to anything but a browser, its job API is disallowed by `robots.txt`, and `jobs.uber.com` is behind a Cloudflare challenge (checked 2026-12-08) |
 | Netflix, ServiceNow | Eightfold, SmartRecruiters | Netflix's `robots.txt` disallows everything; ServiceNow's site answers HTTP 403 (checked 2026-12-08) |
@@ -384,13 +386,14 @@ URL with `f_TPR=r7200&sortBy=DD` shows roles from the last 2 hours, newest first
    | Lever | `jobs.lever.co/<slug>` | `<slug>` |
    | Ashby | `jobs.ashbyhq.com/<slug>` | `<slug>` |
    | Workday | `https://<tenant>.<wdN>.myworkdayjobs.com/en-US/<site>` | `<tenant>.<wdN>/<site>` (TD: `td.wd3/TD_Bank_Careers`); pasting the whole URL works too |
-| SAP SuccessFactors | a careers site like `jobs.scotiabank.com` whose `/sitemap.xml` is a job feed and whose `robots.txt` allows it | the host (`jobs.scotiabank.com`); a pasted careers URL works too |
+   | SAP SuccessFactors | a careers site like `jobs.scotiabank.com` whose `/sitemap.xml` is a job feed and whose `robots.txt` allows it | the host (`jobs.scotiabank.com`); a pasted careers URL works too |
    | Eightfold | `https://<host>/careers?…` (the page says "Powered by Eightfold"), e.g. `jobs.autodesk.com` or `hsbc.eightfold.ai/careers?domain=hsbc.com` | the host (`jobs.autodesk.com`); on an `*.eightfold.ai` host add the `domain=` value: `hsbc.eightfold.ai/hsbc.com`. A pasted careers URL works too |
-
    | JSON-LD (Radancy, iCIMS, Phenom) | `jobs.<company>.com/job/<city>/<title>/<n>/<id>` (Radancy, "TalentBrew"), `careers-<company>.icims.com/jobs/<id>/<title>/job` or `careers.<company>.com/us/en/job/<id>/<title>` (Phenom) | the host (`jobs.intuit.com`); check first that its `/sitemap.xml` lists job pages and its `robots.txt` allows them |
+   | Recruitee | `<slug>.recruitee.com` | `<slug>` (Huawei Canada: `huaweicanada`) |
 
-   Amazon, IBM, Atlassian and Google have readers of their own (`"ats": "amazon"`, `"ibm"`, `"atlassian"`,
-   `"google"`, with the slugs `amazon.jobs`, `ibm.com`, `atlassian.com` and `google.com`); they are already watched.
+   Amazon, IBM, Atlassian, Google, Shopify and AMD have readers of their own (`"ats": "amazon"`, `"ibm"`,
+   `"atlassian"`, `"google"`, `"shopify"`, `"amd"`, with the slugs `amazon.jobs`, `ibm.com`, `atlassian.com`,
+   `google.com`, `shopify.com` and `amd.com`); they are already watched.
 
 2. Add `{"name": "…", "ats": "…", "slug": "…"}` to `companies` in `targets.json`. Add `"priority": true` for a
    favourite.
@@ -443,9 +446,9 @@ their `robots.txt` allows. Requests carry the careers page's own `Origin` and `R
 
 ---
 
-## Own careers sites: Amazon, IBM, Atlassian, Google
+## Own careers sites: Amazon, IBM, Atlassian, Google, Shopify, AMD
 
-These four post on their own careers sites, each backed by one public listing that the site's own pages use and that
+These six post on their own careers sites, each backed by one public listing that the site's own pages use and that
 `robots.txt` allows.
 
 - **Amazon** (`www.amazon.jobs/en/search.json`): every Canadian posting, newest first, 100 a request (about 350
@@ -463,8 +466,17 @@ These four post on their own careers sites, each backed by one public listing th
   **newest 20** Toronto-area roles (about 45 are open; Google counts Waterloo as nearby). That is enough to catch each
   new role, since far fewer than 20 appear in half an hour. A role that drops off the first page hasn't closed, so it
   stays in the check-in. A YouTube or DeepMind role alerts under that name.
+- **Shopify** (`www.shopify.com/careers/sitemap.xml`): every open role's page link (about 110 roles, 25 KB), every
+  run. The links name no place, so a new role whose title passes is read once for its place, posting day and
+  description (the page's schema.org microdata); until then the sitemap's last-changed day dates it, and a page that
+  can't be read is tried again next run. Most engineering roles are "Remote – Americas", which counts as remote. Apply
+  opens the job page, whose form is at the bottom. `robots.txt` disallows Shopify's search, which is never used.
+- **AMD** (`careers.amd.com/api/jobs`, its careers site's search, for Canada): every Canadian posting with its
+  description, 100 a request (about 80 today, mostly silicon design in Markham), about every 30 minutes since the
+  answer is 1.3 MB. Chip-hardware titles (silicon, firmware, FPGA, RTL…) carry a −2 penalty, so they wait for the
+  check-in. Apply opens AMD's iCIMS application.
 - **Guards,** as for the other systems: a listing that ends short of its count, or one over its limit (Amazon 1,000,
-  IBM 300: the country filter didn't apply), is a failed fetch, and an Apply link that leaves the employer's site is
+  IBM 300, AMD 400: the country filter didn't apply), is a failed fetch, and an Apply link that leaves the employer's site is
   replaced by its job page (IBM's is dropped). A changed API shape is an error, never "no jobs".
 
 ---
@@ -488,6 +500,18 @@ search engines read.
   careers site are ignored.
 - **Add another** Radancy, iCIMS or Phenom employer with its careers host as the slug (`jobs.intuit.com`), after
   checking that its `/sitemap.xml` lists job pages (Phenom's: `/<country>/<language>/job/<id>/<title>`).
+
+---
+
+## Recruitee boards
+
+Huawei Canada posts on Recruitee. Each Recruitee careers site (`<slug>.recruitee.com`) publishes
+`/api/offers/`, a public feed of every published offer with its places and description (`robots.txt` disallows only
+`/v/`). ATS Radar reads it about every 30 minutes, since it is large (Huawei's: about 190 offers, 2.6 MB), and keeps
+the roles whose places pass the location rules (Huawei's are in Markham, Waterloo, Ottawa, Montréal, Vancouver and
+Edmonton). Apply opens the offer's Recruitee application form. A feed without `offers`, or offers without ids or
+titles, is a failed fetch; an empty list is a board with no openings. Add another Recruitee employer with its
+subdomain as the slug.
 
 ---
 
@@ -618,7 +642,7 @@ secrets, so they can never end up in a log. `--audit` prints these sections:
   - At least 0.5 s between requests to one host (1.5 s across all of Workday, 2.5 s across all of Eightfold), a 12 s
     timeout, and our own `User-Agent`.
   - Each poll is capped: 150 s per job-board system, 150 s for Workday and 90 s for Eightfold (each in parallel with
-    the others), 120 s for follow-up lookups. Amazon and IBM cost about 5 requests a run, Google one every 25 minutes, Atlassian one an hour, each JSON-LD site one a run plus a page per new likely role. A poll takes
+    the others), 120 s for follow-up lookups. Amazon and IBM cost about 5 requests a run, Google, AMD and each Recruitee feed one every 25 minutes, Atlassian one an hour, Shopify and each JSON-LD site one a run plus a page per new likely role. A poll takes
     about 2–4 minutes against a 10-minute limit.
 - **Cost: free, because the repo is public.**
   - GitHub Actions minutes are free and unlimited for public repositories on standard runners.
