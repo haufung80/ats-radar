@@ -48,6 +48,7 @@ from zoneinfo import ZoneInfo
 
 USER_AGENT = "ats-radar/1.0"
 HTTP_TIMEOUT = 12          # seconds
+HTTP_MAX_BYTES = 64_000_000  # the most one response may hold, compressed or not (the biggest feed is 34 MB)
 HOST_GAP = 0.5             # minimum seconds between requests to one host
 FETCH_BUDGET = 150         # seconds one host's boards may take; the rest are skipped so the run finishes
 SEND_GAP = 1.0             # seconds between Telegram messages
@@ -718,7 +719,7 @@ def _parse_successfactors(company, payload):
     Streamed item by item: Scotiabank's is 34 MB.  The feed carries no posting date, so `posted_at` stays None.
     A feed without a <channel>, or that is not XML at all, is an API change, never "no jobs".
     """
-    jobs, channel = [], False
+    jobs, channel, off_site, host = [], False, 0, successfactors_host(company["slug"])
     try:
         for _, node in ET.iterparse(io.BytesIO(payload)):  # end events: a <channel> that never closes is a ParseError
             if node.tag == "channel":
@@ -728,6 +729,9 @@ def _parse_successfactors(company, payload):
             field = {child.tag.rsplit("}", 1)[-1]: child.text or "" for child in node}  # g:id, g:location, ...
             node.clear()
             parts = urllib.parse.urlsplit(clean(field.get("link")))
+            if parts.hostname != host:  # the Apply button opens this: it must stay on the careers site
+                off_site += 1
+                continue
             link = urllib.parse.urlunsplit(parts._replace(query="", fragment=""))  # the feed's own tracking parameters
             tail = re.search(r"/(\d+)/?$", parts.path)
             job_id = clean(field.get("id")) or (tail[1] if tail else "")
@@ -739,6 +743,8 @@ def _parse_successfactors(company, payload):
         raise ValueError(f"not an XML feed: {e}") from None
     if not channel:
         raise ValueError("the feed has no <channel>")
+    if off_site and not jobs:
+        raise ValueError(f"every link ({off_site}) points off the careers site {host}")
     return jobs
 
 
@@ -768,9 +774,14 @@ def http_bytes(url, body=None, headers=None):
         try:
             request = urllib.request.Request(url, data=data, headers=headers, method="GET" if data is None else "POST")
             with urllib.request.urlopen(request, timeout=HTTP_TIMEOUT) as response:
-                body = response.read()
+                body = response.read(HTTP_MAX_BYTES + 1)
                 if response.headers.get("Content-Encoding") == "gzip":
-                    body = gzip.decompress(body)
+                    unzip = zlib.decompressobj(zlib.MAX_WBITS | 16)
+                    body = unzip.decompress(body, HTTP_MAX_BYTES + 1)
+                    if len(body) <= HTTP_MAX_BYTES and not unzip.eof:
+                        raise EOFError("the gzip stream is cut off")
+            if len(body) > HTTP_MAX_BYTES:
+                raise FetchError(f"the response is over {HTTP_MAX_BYTES // 1_000_000} MB")
             return body
         except urllib.error.HTTPError as e:
             failure = FetchError(f"HTTP {e.code}", e.code, transient=e.code >= 500 or e.code == 429)
@@ -1322,7 +1333,8 @@ def timestamp(job):
 
 
 def is_recent(job, now, days):
-    return job.posted_at is not None and now - job.posted_at <= timedelta(days=days)
+    """Posted within `days`.  A posting with no date (a board that publishes none) can't be called old: it counts."""
+    return job.posted_at is None or now - job.posted_at <= timedelta(days=days)
 
 
 def rank_key(job):
@@ -1670,7 +1682,8 @@ def heartbeat_due(last_date, now, hour=DEFAULT_CHECKIN_HOUR):
 
 
 def _posted_ts(entry):
-    posted = parse_dt(entry.get("posted"))
+    """When a waiting entry was posted, else when it was queued (an undated posting)."""
+    posted = parse_dt(entry.get("posted")) or parse_dt(entry.get("queued"))
     return posted.timestamp() if posted else 0.0
 
 
@@ -1777,6 +1790,11 @@ def poll_once(cfg, state, notifier, now):
         if key not in results:
             continue  # a Workday board that is not due (or did not fit in this run): nothing about it changes
         outcome = results[key]
+        if (company["ats"] == "successfactors" and not isinstance(outcome, FetchError)
+                and board.get("count", 0) >= 20 and len(outcome) * 2 < board["count"]
+                and board["fails"] < FAIL_ALERT_AT):  # ...unless it stays that small: then it is the new size
+            # the whole job list shrank by half in one fetch: an incomplete feed, not 50% of the jobs closing at once
+            outcome = FetchError(f"unexpected payload: {len(outcome)} jobs, {board['count']} the time before")
         if key in plans:
             board["workday_plan"] = {"applied": plans[key].applied, "for": [today, places]}
         if refresh_every(company["ats"]) is not None:
@@ -1799,6 +1817,7 @@ def poll_once(cfg, state, notifier, now):
         if board["fails"] >= FAIL_ALERT_AT:
             health.append(recovered_text(name, key))
         board["fails"], board["last_error"] = 0, None
+        board["count"] = len(outcome)
         if board["seeded"] is None:  # first sight of this board: alert on nothing; the digest remembers it
             seeded.append((company, board, outcome))
             continue
@@ -1897,8 +1916,8 @@ def send_seed_digest(cfg, notifier, now, today, seeded, lookups=None):
     elif len(undated) < len(names):  # a board with no dates says nothing about "the last N days"
         header += f" None posted in the last {cfg.digest_days} days."
     if undated:
-        lines.append(f"ℹ️ {esc(', '.join(undated))}: no posting dates are published, so its open roles are counted but not "
-                     "listed by age.")
+        lines.append(f"ℹ️ {esc(', '.join(undated))}: no posting dates are published, so all its open matches are listed, "
+                     "newest unknown.")
     lines += [f"⚠️ <b>{esc(c['name'])}</b> ({esc(board_key(c))}): 0 jobs — wrong slug or ATS?"
               for c, _, jobs in seeded if jobs.listed == 0]
     if send_chunks(notifier, chunk_message(header, lines)):

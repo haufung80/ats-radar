@@ -1227,6 +1227,11 @@ class TierTests(unittest.TestCase):
 
 
 class PendingDigestTests(PollerTestCase):
+    def test_waiting_entries_without_a_posting_date_sort_by_when_they_were_queued(self):
+        entries = {"old": {"queued": "2026-11-01"}, "new": {"queued": "2026-12-01"}, "dated": {"posted": "2026-11-20T00:00:00+00:00"}}
+        order = sorted(entries, key=lambda k: -poller._posted_ts(entries[k]))
+        self.assertEqual(order, ["new", "dated", "old"])
+
     """Weaker fits are remembered at once and arrive together in the daily check-in."""
 
     def setUp(self):
@@ -1418,8 +1423,8 @@ class HttpTests(unittest.TestCase):
         def __init__(self, body=b"{}", status=200, headers=None):
             self.body, self.status, self.headers = body, status, headers or {}
 
-        def read(self):
-            return self.body
+        def read(self, size=-1):
+            return self.body if size < 0 else self.body[:size]
 
         def __enter__(self):
             return self
@@ -1452,6 +1457,20 @@ class HttpTests(unittest.TestCase):
                         return_value=self.Response(b"not gzip at all", headers={"Content-Encoding": "gzip"})):
             with self.assertRaises(poller.FetchError):
                 REAL_HTTP_JSON(self.URL)
+
+    def test_a_response_over_the_size_cap_is_an_error_even_when_gzip_hides_it(self):
+        with mock.patch.object(poller, "HTTP_MAX_BYTES", 1000):
+            with mock.patch("urllib.request.urlopen", return_value=self.Response(b"x" * 2000)):
+                with self.assertRaisesRegex(poller.FetchError, "over 0 MB"):
+                    poller.http_bytes(self.URL)
+            bomb = self.Response(gzip.compress(b"0" * 100_000), headers={"Content-Encoding": "gzip"})  # tiny on the wire
+            with mock.patch("urllib.request.urlopen", return_value=bomb):
+                with self.assertRaisesRegex(poller.FetchError, "over 0 MB"):
+                    poller.http_bytes(self.URL)
+        cut = self.Response(gzip.compress(b'{"a": 1}' * 50)[:20], headers={"Content-Encoding": "gzip"})
+        with mock.patch("urllib.request.urlopen", return_value=cut):
+            with self.assertRaises(poller.FetchError):  # a gzip stream cut short is not a smaller document
+                poller.http_bytes(self.URL)
 
     def test_client_errors_are_not_retried(self):
         with mock.patch("urllib.request.urlopen", side_effect=self.http_error(404)) as urlopen:
@@ -2231,7 +2250,9 @@ class SuccessFactorsTests(PollerTestCase):
         [digest] = self.texts()
         self.assertIn("Now watching <b>Scotiabank</b> — 1 matching role open.", digest)
         self.assertIn("ℹ️ Scotiabank: no posting dates are published", digest)
+        self.assertIn("Senior Java Developer", digest)  # undated roles are listed, not skipped
         self.assertNotIn("None posted", digest)  # it cannot say that
+        self.assertNotIn("Mortgage Specialist", digest)  # only what matches
 
     def test_a_new_posting_alerts_without_a_posted_line(self):
         self.web.routes[SF_FEED] = sf_feed(sf_item(1, "Mortgage Specialist"))
@@ -2256,6 +2277,40 @@ class SuccessFactorsTests(PollerTestCase):
             self.assertEqual(self.board("successfactors/jobs.scotiabank.com"), before)
             self.poll(NOW + timedelta(minutes=60))
             self.assertIn(SF_FEED, self.web.calls)
+
+    def test_a_feed_that_suddenly_lists_less_than_half_is_a_failure_not_closed_jobs(self):
+        jobs = [sf_item(i, f"Senior Java Developer {i}") for i in range(1, 26)]
+        self.web.routes[SF_FEED] = sf_feed(*jobs)
+        self.seed()
+        seen = set(self.board("successfactors/jobs.scotiabank.com")["jobs"])
+        self.web.routes[SF_FEED] = sf_feed(*jobs[:5], sf_item(99, "Staff Java Developer"))  # a cut-short feed
+        self.poll()
+        board = self.board("successfactors/jobs.scotiabank.com")
+        self.assertEqual((board["fails"], set(board["jobs"]), self.tg.sent), (1, seen, []))  # nothing new, nothing forgotten
+        self.assertIn("unexpected payload", board["last_error"])
+        self.web.routes[SF_FEED] = sf_feed(*jobs, sf_item(99, "Staff Java Developer"))  # the full feed is back
+        self.poll()
+        self.assertEqual(len(self.tg.sent), 1)
+        self.assertIn("Staff Java Developer", self.texts()[0])
+
+    def test_a_feed_that_stays_small_becomes_the_new_size_after_three_runs(self):
+        jobs = [sf_item(i, f"Senior Java Developer {i}") for i in range(1, 26)]
+        self.web.routes[SF_FEED] = sf_feed(*jobs)
+        self.seed()
+        self.web.routes[SF_FEED] = sf_feed(*jobs[:5])
+        for _ in range(poller.FAIL_ALERT_AT):
+            self.poll()
+        self.assertIn("failed 3 runs in a row", self.texts()[0])
+        self.poll()  # still small: accepted, so the board does not fail forever
+        self.assertEqual(self.board("successfactors/jobs.scotiabank.com")["fails"], 0)
+        self.assertTrue(any("reachable again" in t for t in self.texts()))
+
+    def test_a_link_that_leaves_the_careers_site_is_never_an_apply_button(self):
+        away = sf_item(2, "Senior Java Developer", link="https://evil.example/job/2/")
+        jobs = poller.parse_jobs("successfactors", SF, sf_feed(sf_item(1, "Senior Java Developer"), away))
+        self.assertEqual([j.id for j in jobs], ["1"])
+        with self.assertRaisesRegex(ValueError, "points off the careers site"):
+            poller.parse_jobs("successfactors", SF, sf_feed(away))
 
     def test_workday_refusing_requests_does_not_hold_back_a_successfactors_board(self):
         cfg = poller.build_config({**BASE_CONFIG, "companies": [ACME, WD, WD2, SF]})

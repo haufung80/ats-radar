@@ -369,8 +369,11 @@ Scotiabank and Rogers use SAP SuccessFactors careers sites. Their `/services/` j
 but `/sitemap.xml` is allowed, and it is an RSS feed of every open job with its full description.
 - **About every hour.** The feed is the employer's whole job list (Scotiabank: 1,300+ jobs, 11 MB compressed, with no way
   to ask only for what changed), so it is downloaded once an hour: about 260 MB a day.
-- **No posting dates.** The feed doesn't carry them, so alerts from these boards have no 🕒 line, the first-look 👀
-  summary says so, and `--dry-run` counts their matches without listing them by age.
+- **No posting dates.** The feed doesn't carry them, so alerts from these boards have no 🕒 line, and the first-look 👀
+  summary says so and lists all the board's matching roles, since none can be called old.
+- **Guards.** A feed that suddenly lists less than half of what it did is treated as a failed fetch (so no job looks
+  closed, and none re-alerts when the full feed returns). Downloads are capped at 64 MB, and a job link that leaves
+  the careers site is ignored.
 - **Add another** SuccessFactors employer by using its careers host as the slug, after checking that its
   `robots.txt` doesn't disallow `/sitemap.xml`.
 
