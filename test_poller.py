@@ -3126,7 +3126,7 @@ class AmdShopifyTests(PollerTestCase):
         self.assertEqual((ml.title, ml.location, ml.partial_location), ("Applied Machine Learning Engineering Managers", "", True))
         self.assertEqual((ml.apply_url, ml.details_url, ml.lookup_url), (url, url, url))
         self.assertEqual(ml.posted_at, toronto_day(2026, 3, 26))  # its <lastmod>, until its page gives datePosted
-        poller.apply_jsonld_posting(ml, poller.shopify_posting(fixture_bytes("shopify_job.html")))
+        poller.apply_microdata_posting(ml, poller.shopify_posting(fixture_bytes("shopify_job.html")))
         self.assertEqual((ml.location, ml.partial_location), ("Remote - Americas", False))
         self.assertEqual(ml.posted_at, toronto_day(2026, 3, 26))
         self.assertTrue(ml.description.startswith("Welcome to Shopify's engine room"), ml.description[:80])
@@ -3139,6 +3139,15 @@ class AmdShopifyTests(PollerTestCase):
                     '<p>Java<br/>and <b>Kafka</b></p><hr></div><p itemprop="note">left open')
         reader.close()
         self.assertEqual(reader.props, {"title": ["Dev"], "description": ["Java and Kafka"], "note": ["left open"]})
+        reader = poller.Microdata()  # unclosed <p> and <li>, and a stray end tag, end with their element
+        reader.feed('<div itemprop="description"><p>Java<li>Kafka</span></div><footer>Shopify Payments, Spring</footer>')
+        reader.close()
+        self.assertEqual(reader.props, {"description": ["Java Kafka"]})
+        posting = poller.shopify_posting(b'<span itemprop="title" content="Dev"></span><div itemprop="description">'
+                                         b'Use List&lt;String&gt; daily</div>')
+        job = make_job(ats="shopify", location="", partial_location=True)
+        poller.apply_microdata_posting(job, posting)
+        self.assertEqual(job.description, "Use List<String> daily")  # unescaped once, not stripped as a tag
 
     def test_each_has_one_fixed_slug(self):
         for company in (AMD, SHOPIFY):

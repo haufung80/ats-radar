@@ -955,7 +955,7 @@ def sitemap_entries(payload):
 
 
 def placeless(url, lastmod, **links):
-    """A sitemap job whose link names no place: its page has it, and its <lastmod> dates it meanwhile."""
+    """A sitemap job whose link names no place: its page has it, and its <lastmod> dates it meanwhile (apply_microdata_posting completes it)."""
     return dict(location="", partial_location=True, apply_url=url, lookup_url=url, posted_at=workday_day(lastmod),
                 day_only=True) | links
 
@@ -992,7 +992,7 @@ def _parse_jsonld(company, payload):
 
 def _parse_shopify(company, entries):
     """Shopify's careers sitemap -> a Job per role (/careers/<title>_<uuid>).  The link names no place: a new role
-    passing the title rule has its page read (see shopify_posting); its <lastmod> dates it meanwhile."""
+    passing the title rule has its page read (see shopify_posting); its <lastmod> dates it meanwhile (apply_microdata_posting completes it)."""
     jobs = []
     for entry in entries:
         url = on_site(entry.get("loc"), "www.shopify.com")
@@ -1851,12 +1851,16 @@ def html_page(read):
 
 
 class Microdata(HTMLParser):
-    """A page's schema.org microdata: {itemprop: [values]}, each its content attribute or else the element's text."""
+    """A page's schema.org microdata: {itemprop: [values]}, each its content attribute or else the element's text.
+
+    Open elements are kept as a stack of tag names, and an end tag closes back to its own start tag, as a browser
+    does: an unclosed <p> or <li> inside a description must not carry the rest of the page into it.
+    """
     VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
     def __init__(self):
         super().__init__()
-        self.props, self.depth, self.open = {}, 0, []  # open: [prop, depth it ends at, text parts], one per element
+        self.props, self.tags, self.open = {}, [], []  # open: [prop, its place in tags, text parts], one per element
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -1864,15 +1868,15 @@ class Microdata(HTMLParser):
         if prop and attrs.get("content") is not None:
             self.props.setdefault(prop, []).append(attrs["content"])
         elif prop and tag not in self.VOID and "itemscope" not in attrs:
-            self.open.append([prop, self.depth, []])
+            self.open.append([prop, len(self.tags), []])
         if tag not in self.VOID:
-            self.depth += 1
+            self.tags.append(tag)
 
     def handle_endtag(self, tag):
-        if tag in self.VOID:
-            return
-        self.depth -= 1
-        while self.open and self.open[-1][1] >= self.depth:
+        if tag not in self.tags:
+            return  # a stray end tag (or a void one)
+        del self.tags[len(self.tags) - 1 - self.tags[::-1].index(tag):]
+        while self.open and self.open[-1][1] >= len(self.tags):
             self.end_prop()
 
     def end_prop(self):
@@ -1902,8 +1906,14 @@ def shopify_posting(page):
             "jobLocation": [{"address": {"addressLocality": address}} for address in props.get("address", [])]}
 
 
+def apply_microdata_posting(job, posting):
+    """apply_jsonld_posting for a microdata posting, whose description is already text (JSON-LD's is markup)."""
+    apply_jsonld_posting(job, {**posting, "description": ""})
+    job.description = posting["description"] or job.description
+
+
 PAGE_READERS = {"workday": (workday_page, apply_workday_page), "jsonld": (html_page(jsonld_posting), apply_jsonld_posting),
-                "shopify": (html_page(shopify_posting), apply_jsonld_posting)}
+                "shopify": (html_page(shopify_posting), apply_microdata_posting)}
 
 
 def fill_from_page(cfg, job, lookups):
