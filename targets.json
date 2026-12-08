@@ -293,6 +293,11 @@
     {"name": "Morgan Stanley", "ats": "eightfold", "slug": "morganstanley.eightfold.ai/morganstanley.com"},
     {"name": "Amazon", "ats": "amazon", "slug": "amazon.jobs", "priority": true},
     {"name": "IBM", "ats": "ibm", "slug": "ibm.com"},
-    {"name": "Atlassian", "ats": "atlassian", "slug": "atlassian.com"}
+    {"name": "Atlassian", "ats": "atlassian", "slug": "atlassian.com"},
+    {"name": "Google", "ats": "google", "slug": "google.com"},
+    {"name": "Intuit", "ats": "jsonld", "slug": "jobs.intuit.com"},
+    {"name": "Moody's", "ats": "jsonld", "slug": "careers.moodys.com"},
+    {"name": "Mackenzie Investments", "ats": "jsonld", "slug": "careersen-mackenzieinvestments.icims.com"},
+    {"name": "Kinaxis", "ats": "jsonld", "slug": "careers-kinaxis.icims.com"}
   ]
 }
