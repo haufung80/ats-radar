@@ -198,7 +198,7 @@
    "link_preview_options": {
     "is_disabled": true
    },
-   "disable_notification": false
+   "disable_notification": true
   }
  ],
  "check-in": [
@@ -220,7 +220,7 @@
    "link_preview_options": {
     "is_disabled": true
    },
-   "disable_notification": false
+   "disable_notification": true
   },
   {
    "chat_id": "CHAT",
@@ -229,7 +229,7 @@
    "link_preview_options": {
     "is_disabled": true
    },
-   "disable_notification": false
+   "disable_notification": true
   },
   {
    "chat_id": "CHAT",
@@ -238,7 +238,7 @@
    "link_preview_options": {
     "is_disabled": true
    },
-   "disable_notification": false
+   "disable_notification": true
   },
   {
    "chat_id": "CHAT",
@@ -247,7 +247,7 @@
    "link_preview_options": {
     "is_disabled": true
    },
-   "disable_notification": false
+   "disable_notification": true
   },
   {
    "chat_id": "CHAT",
@@ -256,7 +256,7 @@
    "link_preview_options": {
     "is_disabled": true
    },
-   "disable_notification": false
+   "disable_notification": true
   }
  ],
  "config-check": [
@@ -267,7 +267,7 @@
    "link_preview_options": {
     "is_disabled": true
    },
-   "disable_notification": false
+   "disable_notification": true
   },
   {
    "chat_id": "CHAT",
@@ -350,7 +350,7 @@
    "link_preview_options": {
     "is_disabled": true
    },
-   "disable_notification": false
+   "disable_notification": true
   }
  ]
 }
