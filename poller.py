@@ -191,6 +191,10 @@ class StateError(Exception):
 class TelegramFatal(Exception):
     """Bad token or chat: retrying can never work, so the run must fail loudly."""
 
+    def __init__(self, message, status):
+        super().__init__(message)
+        self.status = status  # the HTTP status Telegram answered with
+
 
 def word_regex(words, edge=r"\w"):
     """Case-insensitive whole-word matcher: 'java' matches 'Java' but not 'JavaScript'.
@@ -2086,24 +2090,54 @@ def html_to_plain(markup):
     return html.unescape(TAG.sub("", LINK.sub(lambda m: f"{m.group(2)} ({m.group(1)})", markup)))
 
 
-class Notifier:
-    """Sends Telegram messages; with no token it prints them instead (dry-run, local checks)."""
+# a 400 that no resend can fix: the chat is gone, or the bot may not write there
+PERMANENT_400 = r"chat not found|chat_id is empty|have no rights|not enough rights|group chat was upgraded"
 
-    def __init__(self, token=None, chat_id=None):
-        self.token, self.chat_id = token, chat_id
+
+class Notifier:
+    """Sends Telegram messages; with no token it prints them instead (dry-run, local checks).
+
+    Two kinds of message.  `alert` is a job alert: it goes to the job chat and may ring the phone.  `send` is
+    everything else (health, check-in, 👀, config check): always silent, and, when a status chat is set, sent there so
+    that muting that chat keeps them off the notification screen too.  A status chat that does not work costs
+    nothing: its messages fall back to the job chat for the rest of the run.
+    """
+
+    def __init__(self, token=None, chat_id=None, status_chat_id=None):
+        self.token, self.chat_id, self.status_chat_id = token, chat_id, status_chat_id
         self.live = bool(token and chat_id)
 
-    def send(self, text, buttons=None, silent=True):
-        """Returns SENT or RETRY.  Raises TelegramFatal when the bot token or chat is wrong.
-
-        Silent unless asked: only a job alert may ring the phone (health, check and 👀 messages never do).
-        """
+    def send(self, text, buttons=None):
+        """A status message: silent.  Returns SENT or RETRY.  Raises TelegramFatal when the bot token or chat is wrong."""
         if not self.live:
-            print(f"[telegram{'' if silent else ' (sound)'}] {html_to_plain(text)}")
-            for line in button_lines(buttons):
-                print("    " + line)
-            return SENT
-        payload = {"chat_id": self.chat_id, "text": text, "parse_mode": "HTML",
+            return self._print("", text, buttons)
+        if self.status_chat_id:
+            try:
+                return self._deliver(self.status_chat_id, text, buttons)
+            except TelegramFatal as e:
+                if e.status not in (400, 403):  # the token is wrong, not just this chat: nothing can be sent
+                    raise
+                print(f"status chat unusable ({e.status}); status messages go to the job chat from now on")
+                self.status_chat_id = None
+                self._deliver(self.chat_id, "⚠️ TELEGRAM_STATUS_CHAT_ID doesn't work (is the bot in that chat?): "
+                              "status messages come here until it is fixed.")
+        return self._deliver(self.chat_id, text, buttons)
+
+    def alert(self, text, buttons=None, silent=False):
+        """A job alert, to the job chat; rings unless `silent`.  Same return value and errors as `send`."""
+        if not self.live:
+            return self._print(" alert" + ("" if silent else " (sound)"), text, buttons)
+        return self._deliver(self.chat_id, text, buttons, silent)
+
+    @staticmethod
+    def _print(label, text, buttons):
+        print(f"[telegram{label}] {html_to_plain(text)}")
+        for line in button_lines(buttons):
+            print("    " + line)
+        return SENT
+
+    def _deliver(self, chat_id, text, buttons=None, silent=True):
+        payload = {"chat_id": chat_id, "text": text, "parse_mode": "HTML",
                    "link_preview_options": {"is_disabled": True}, "disable_notification": silent}
         if buttons:
             payload["reply_markup"] = {"inline_keyboard": buttons}
@@ -2123,8 +2157,8 @@ class Notifier:
     def _post(self, payload):
         status, body = telegram_post(self.token, payload)
         description = str(body.get("description", ""))
-        if status in (401, 403, 404) or (status == 400 and re.search(r"chat not found|chat_id is empty", description, re.I)):
-            raise TelegramFatal(f"Telegram rejected the bot token or chat ({status}: {description or 'no details'})")
+        if status in (401, 403, 404) or (status == 400 and re.search(PERMANENT_400, description, re.I)):
+            raise TelegramFatal(f"Telegram rejected the bot token or chat ({status}: {description or 'no details'})", status)
         return status, body
 
 
@@ -2297,12 +2331,16 @@ def alert_silent(cfg, job):
     return cfg.quiet_below_hot and job.tier != HOT
 
 
-def send_chunks(notifier, messages):
-    """Send silent messages one second apart; False as soon as one is not delivered."""
+def send_chunks(notifier, messages, job_silent=None):
+    """Send messages one second apart; False as soon as one is not delivered.
+
+    Status messages by default (silent, to the status chat); with `job_silent` set they are job messages instead.
+    """
     for index, message in enumerate(messages):
         if index:
             time.sleep(SEND_GAP)
-        if notifier.send(message) != SENT:
+        sent = notifier.send(message) if job_silent is None else notifier.alert(message, silent=job_silent)
+        if sent != SENT:
             return False
     return True
 
@@ -2562,7 +2600,7 @@ def deliver_alerts(cfg, notifier, now, today, groups):
         if index:
             time.sleep(SEND_GAP)
         text, buttons = format_alert(cfg, job, now)
-        if notifier.send(text, buttons, silent=alert_silent(cfg, job)) != SENT:
+        if notifier.alert(text, buttons, silent=alert_silent(cfg, job)) != SENT:
             print("telegram unavailable; unsent alerts are retried next run")
             return sent, hot
         remember(members, today)
@@ -2573,7 +2611,7 @@ def deliver_alerts(cfg, notifier, now, today, groups):
     if overflow:
         header = f"➕ {plural(len(overflow), 'more match', 'more matches')} beyond the limit of {cfg.max_per_run} per run:"
         lines = job_lines(newest_first(members[0][0] for members in overflow), now)
-        if send_chunks(notifier, chunk_message(header, lines)):
+        if send_chunks(notifier, chunk_message(header, lines), job_silent=cfg.quiet_below_hot):
             for members in overflow:
                 remember(members, today)
     return sent, hot
@@ -2926,6 +2964,15 @@ def run_audit(config_path, days=30, now=None):
     return 1 if failed else 0
 
 
+def status_chat_id(environ=None):
+    """TELEGRAM_STATUS_CHAT_ID: the muted chat for non-job messages, or None when unset or not a chat id."""
+    value = (os.environ if environ is None else environ).get("TELEGRAM_STATUS_CHAT_ID", "").strip()
+    if value and not re.fullmatch(r"-?\d+|@\w+", value):
+        print("warning: TELEGRAM_STATUS_CHAT_ID is not a chat id (a number like -100123…): ignored", file=sys.stderr)
+        return None  # (the value itself is never printed)
+    return value or None
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Poll ATS job boards and alert new matching roles on Telegram.")
     mode = parser.add_mutually_exclusive_group()
@@ -2939,7 +2986,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.compare and not args.check:
         parser.error("--compare only works with --check")
-    notifier = Notifier(os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID"))
+    notifier = Notifier(os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID"),
+                        status_chat_id())
     try:
         if args.dry_run:
             return run_dry(args.config, args.days)

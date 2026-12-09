@@ -27,11 +27,12 @@ ROOT = Path(__file__).parent
 REAL_HTTP_JSON = poller.http_json
 REAL_TELEGRAM_POST = poller.telegram_post
 REFERRAL_SECRETS = ("LINKEDIN_SEARCHES", "REFERRAL_MESSAGES")
+LOCAL_SETTINGS = (*REFERRAL_SECRETS, "TELEGRAM_STATUS_CHAT_ID")
 
 
 def setUpModule():
-    """The referral secrets belong to whoever runs the tests: they must never change a result."""
-    for name in REFERRAL_SECRETS:
+    """The referral secrets and the status chat belong to whoever runs the tests: they must never change a result."""
+    for name in LOCAL_SETTINGS:
         os.environ.pop(name, None)
 
 NOW = datetime(2026, 12, 1, 15, 0, tzinfo=timezone.utc)  # 10:00 in Toronto
@@ -474,8 +475,13 @@ class PollerTestCase(unittest.TestCase):
     def board(self, key="greenhouse/acme"):
         return self.state()["boards"][key]
 
-    def poll(self, now=NOW):
-        return poller.run_poll(str(self.config_path), str(self.state_path), poller.Notifier("TOKEN", "CHAT"), now=now)
+    def poll(self, now=NOW, status_chat=None):
+        notifier = poller.Notifier("TOKEN", "CHAT", status_chat)
+        return poller.run_poll(str(self.config_path), str(self.state_path), notifier, now=now)
+
+    def chats(self):
+        """(chat, rings) of each message sent, in order."""
+        return [(p["chat_id"], not p["disable_notification"]) for p in self.tg.sent]
 
     def state(self):
         return json.loads(self.state_path.read_text(encoding="utf-8"))
@@ -922,6 +928,94 @@ class DeliveryTests(PollerTestCase):
     def test_main_needs_telegram_credentials_to_poll(self):
         with mock.patch.dict(os.environ, {}, clear=True), mock.patch("sys.stderr", io.StringIO()):
             self.assertEqual(poller.main(["--config", str(self.config_path), "--state", str(self.state_path)]), 2)
+
+
+class StatusChatTests(PollerTestCase):
+    def test_job_alerts_go_to_the_job_chat_and_everything_else_to_the_status_chat(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend")]}
+        self.poll(status_chat="STATUS")
+        self.assertEqual(self.chats(), [("STATUS", False)])  # the 👀 first look
+        self.assertIn("Now watching", self.texts()[0])
+        self.tg.sent.clear()
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend"),
+                                             gh_job(10, "Staff Software Engineer, Payments")]}
+        self.web.routes[gh_detail(10)] = {"content": "Java, Kafka and payments"}
+        self.web.routes[LEVER_LIST] = [lever_job("L1", "Senior Backend Developer")]
+        self.poll(status_chat="STATUS")
+        self.assertEqual([t[:1] for t in self.texts()], ["🔥", "✅"])
+        self.assertEqual(self.chats(), [("CHAT", True), ("CHAT", False)])  # 🔥 rings; ✅ is quiet_below_hot
+        self.tg.sent.clear()
+        self.web.routes[GH_LIST] = poller.FetchError("HTTP 404", 404)  # a board health warning
+        for _ in range(3):
+            self.poll(status_chat="STATUS")
+        self.assertEqual(self.chats(), [("STATUS", False)])  # the 3rd failed run
+        self.tg.sent.clear()
+        self.poll(NOW + timedelta(days=1), status_chat="STATUS")  # the daily check-in
+        self.assertEqual((self.chats(), self.texts()[0][:1]), ([("STATUS", False)], "📡"))
+
+    def test_the_overflow_summary_is_a_job_message(self):
+        self.write_config(alerts={**BASE_CONFIG["alerts"], "max_per_run": 1})
+        self.seed()
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend"),
+                                             gh_job(2, "Senior Software Engineer, Platform")]}
+        self.poll(status_chat="STATUS")
+        self.assertEqual([t[:1] for t in self.texts()], ["✅", "➕"])
+        self.assertEqual({chat for chat, _ in self.chats()}, {"CHAT"})
+
+    def test_without_a_status_chat_everything_stays_in_the_job_chat_and_only_alerts_ring(self):
+        self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Software Engineer, Backend")]}
+        self.poll()
+        self.assertEqual(self.chats(), [("CHAT", False)])
+        self.assertEqual(poller.Notifier("TOKEN", "CHAT").alert("x", silent=False), poller.SENT)
+        self.assertEqual(self.chats()[-1], ("CHAT", True))
+
+    def test_a_status_chat_that_does_not_work_never_costs_a_message(self):
+        notifier = poller.Notifier("TOKEN", "CHAT", "STATUS")
+        self.tg.script = [(400, {"description": "Bad Request: chat not found"})]
+        self.assertEqual(notifier.send("first"), poller.SENT)
+        self.assertEqual(notifier.send("second"), poller.SENT)
+        self.assertEqual(notifier.alert("job", silent=False), poller.SENT)
+        self.assertEqual(self.chats(), [("STATUS", False), ("CHAT", False), ("CHAT", False), ("CHAT", False),
+                                        ("CHAT", True)])
+        self.assertIn("TELEGRAM_STATUS_CHAT_ID doesn't work", self.texts()[1])
+        self.assertEqual(self.texts()[2:], ["first", "second", "job"])  # nothing lost, nothing sent twice
+        self.assertIsNone(notifier.status_chat_id)
+
+    def test_a_status_chat_the_bot_may_not_write_to_falls_back_too(self):
+        notifier = poller.Notifier("TOKEN", "CHAT", "STATUS")
+        self.tg.script = [(400, {"description": "Bad Request: have no rights to send a message"})]
+        self.assertEqual(notifier.send("status"), poller.SENT)
+        self.assertEqual([chat for chat, _ in self.chats()], ["STATUS", "CHAT", "CHAT"])  # one try, then the job chat
+        self.assertEqual(self.texts()[-1], "status")
+
+    def test_a_bad_token_is_still_fatal_when_it_is_the_status_chat_that_answers(self):
+        self.tg.script = [(401, {"description": "Unauthorized"})]
+        with self.assertRaises(poller.TelegramFatal):
+            poller.Notifier("TOKEN", "CHAT", "STATUS").send("hello")
+        # the status chat is refused (403), the fallback note to the job chat is refused too (403): fatal
+        self.tg.script = [(403, {"description": "Forbidden: bot was blocked by the user"}), (403, {})]
+        with self.assertRaises(poller.TelegramFatal):
+            poller.Notifier("TOKEN", "CHAT", "STATUS").send("hello")
+
+    def test_the_status_chat_setting_is_read_and_checked_without_printing_it(self):
+        for value, expected in (("", None), (" -1001234567 ", "-1001234567"), ("@mutedchannel", "@mutedchannel"),
+                                ("123", "123")):
+            self.assertEqual(poller.status_chat_id({"TELEGRAM_STATUS_CHAT_ID": value}), expected, value)
+        self.assertIsNone(poller.status_chat_id({}))
+        err = io.StringIO()
+        with mock.patch("sys.stderr", err):
+            self.assertIsNone(poller.status_chat_id({"TELEGRAM_STATUS_CHAT_ID": "my private group 42"}))
+        self.assertIn("ignored", err.getvalue())
+        self.assertNotIn("private", err.getvalue())
+
+    def test_the_console_shows_which_kind_of_message_it_is(self):
+        out = io.StringIO()
+        with mock.patch("sys.stdout", out):
+            poller.Notifier().send("status")
+            poller.Notifier().alert("job", silent=False)
+            poller.Notifier().alert("job", silent=True)
+        self.assertEqual(out.getvalue().split("\n")[:3], ["[telegram] status", "[telegram alert (sound)] job",
+                                                          "[telegram alert] job"])
 
 
 class HealthTests(PollerTestCase):

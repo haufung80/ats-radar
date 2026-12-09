@@ -95,7 +95,7 @@ def alerts(notifier):
     td, okta, manulife = scored(JOBS["td"], JOBS["okta"], JOBS["manulife"])
     for j in (td, okta, manulife):
         text, buttons = poller.format_alert(CFG, j, NOW)
-        notifier.send(text, buttons, silent=poller.alert_silent(CFG, j))
+        notifier.alert(text, buttons, silent=poller.alert_silent(CFG, j))
 
 
 def first_look(notifier):
