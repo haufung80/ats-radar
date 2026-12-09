@@ -934,9 +934,10 @@ class HealthTests(PollerTestCase):
         notifier.send("⚠️ any other message")
         poller.send_chunks(notifier, ["📡 one", "📡 two"])
         self.assertEqual([p["disable_notification"] for p in self.tg.sent], [True, True, True])
-        cfg = real_config()
-        hot, quiet = (SimpleNamespace(tier=tier) for tier in (poller.HOT, poller.ALERT))
-        self.assertEqual((poller.alert_silent(cfg, hot), poller.alert_silent(cfg, quiet)), (False, True))
+        hot, match = (SimpleNamespace(tier=tier) for tier in (poller.HOT, poller.ALERT))
+        for quiet_below_hot, rings in ((True, (True, False)), (False, (True, True))):  # (🔥, ✅)
+            cfg = SimpleNamespace(quiet_below_hot=quiet_below_hot)
+            self.assertEqual((not poller.alert_silent(cfg, hot), not poller.alert_silent(cfg, match)), rings)
 
     def test_failing_board_alerts_once_then_reports_recovery(self):
         self.web.routes[GH_LIST] = poller.FetchError("HTTP 404", 404)
