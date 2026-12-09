@@ -2968,7 +2968,7 @@ def status_chat_id(environ=None):
     """TELEGRAM_STATUS_CHAT_ID: the muted chat for non-job messages, or None when unset or not a chat id."""
     value = (os.environ if environ is None else environ).get("TELEGRAM_STATUS_CHAT_ID", "").strip()
     if value and not re.fullmatch(r"-?\d+|@\w+", value):
-        print("warning: TELEGRAM_STATUS_CHAT_ID is not a chat id (a number like -100123…): ignored", file=sys.stderr)
+        print("warning: TELEGRAM_STATUS_CHAT_ID is not a chat id (a negative number like -123456789): ignored", file=sys.stderr)
         return None  # (the value itself is never printed)
     return value or None
 

@@ -581,8 +581,8 @@ details. Requests carry the careers page's own `Origin`, `Referer` and `Accept-L
      | Status chat (`TELEGRAM_STATUS_CHAT_ID`) | 👀 first looks, ⚠️/✅ board warnings, Workday notices, the 📡 check-in with its 📥 weaker matches, config checks, the 🧪 sample | silent |
 
    - **Set it up.** In Telegram create a group (for example "ATS Radar status") and add your bot. Send any message in
-     it, open `https://api.telegram.org/bot<TOKEN>/getUpdates` in Safari and copy that group's `chat.id` (a number
-     starting with `-100`). Then run `gh secret set TELEGRAM_STATUS_CHAT_ID`.
+     it, open `https://api.telegram.org/bot<TOKEN>/getUpdates` in Safari and copy that group's `chat.id` (a negative
+     number, like `-123456789` for a plain group or `-100123456789` for a supergroup). Then run `gh secret set TELEGRAM_STATUS_CHAT_ID`.
    - **Mute the group:** Telegram → the group → Mute → Forever. Glance at it once a day: the 📡 check-in is your
      sign that polling is alive, and cron-job.org's failure emails (step 8) are the backstop.
    - **Without the secret,** everything goes to the job chat, with non-job messages silent.
