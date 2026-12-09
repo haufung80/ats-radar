@@ -133,7 +133,7 @@
    "link_preview_options": {
     "is_disabled": true
    },
-   "disable_notification": true,
+   "disable_notification": false,
    "reply_markup": {
     "inline_keyboard": [
      [

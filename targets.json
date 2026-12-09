@@ -20,7 +20,7 @@
     "hot_score": 6
   },
   "alerts": {
-    "quiet_below_hot": true,
+    "quiet_below_hot": false,
     "max_per_run": 15,
     "digest_days": 14,
     "checkin_hour": 12

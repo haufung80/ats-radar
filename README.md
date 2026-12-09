@@ -4,9 +4,9 @@ Get a Telegram alert within minutes of a matching job going live, then apply fro
 
 ATS Radar watches the public job boards of **284 companies**: banks, capital-markets firms, insurers, payment
 networks, fintech, crypto and big tech. It sends you every new engineering role in the **Greater Toronto Area** or
-**open to Canada**, scored against your skills, so the best fits ring and the rest wait quietly.
+**open to Canada**, scored against your skills: every match rings, the best fits marked 🔥, and weaker fits wait for a daily check-in.
 
-<p align="center"><img src="docs/screenshots/alerts.png" width="380" alt="Three job alerts in Telegram: a 🔥 TD role, a 🔥 Okta role and a silent ✅ Manulife role, each with buttons to apply, copy the job link, find people for a referral and copy a ready message"></p>
+<p align="center"><img src="docs/screenshots/alerts.png" width="380" alt="Three job alerts in Telegram: a 🔥 TD role, a 🔥 Okta role and a ✅ Manulife role, each with buttons to apply, copy the job link, find people for a referral and copy a ready message"></p>
 
 > Every screenshot in this README is rendered from the poller's own message code with sample jobs
 > (`python3 docs/make_screenshots.py`), so what you see is exactly what the bot sends.
@@ -56,7 +56,7 @@ cron-job.org ──every 10 min──▶ GitHub Actions (poll.yml) ──▶ pol
    No page scraping, no login, standard library only.
 3. **Each new posting** goes through the title rules and the location rules, then gets a fit score from your
    skills. Only postings not seen before can alert.
-4. **Telegram** gets a 🔥 alert (with sound) or a ✅ alert (silent). Weaker fits (📥) wait for the daily check-in.
+4. **Telegram** gets a 🔥 alert (best fit) or a ✅ alert, both with sound. Weaker fits (📥) wait for the daily check-in.
    **Only a job alert can make a sound:** every other message (👀 first looks, the 📡 check-in, ⚠️/✅ health warnings,
    config checks) arrives silently.
 5. **`state.json`** records what has already been seen and is committed back to the repo after each run.
@@ -72,7 +72,7 @@ cron-job.org ──every 10 min──▶ GitHub Actions (poll.yml) ──▶ pol
 | | When | Sound | What to do |
 |---|---|---|---|
 | **🔥 strong fit** | Score ≥ `hot_score` (6), no title penalty of −2 or worse, and a certain location (GTA or Canada) | 🔔 yes | Open and apply now |
-| **✅ match** | Any other match with a score ≥ 0 | 🔕 silent | Skim when convenient |
+| **✅ match** | Any other match with a score ≥ 0 | 🔔 yes (🔕 with `quiet_below_hot`) | Skim, apply if it fits |
 | **📥 weaker fit** | Score below 0 (frontend, manager, QA, pre-sales…) | not sent alone | Listed in the 12:00 check-in |
 
 Each alert has three lines:
@@ -153,7 +153,7 @@ The check also fails when more than half the boards didn't answer, because then 
 ### How many messages to expect
 
 Measured on 2026-12-07 over the previous 60 days of postings, with every description read: about **22 matching roles
-a day**, roughly **6 🔥**, **14 ✅** (silent) and **3 📥** (in the check-in). The companies come from sweeps of who
+a day**, roughly **6 🔥** and **14 ✅** (about 20 rings a day) and **3 📥** (in the check-in). The companies come from sweeps of who
 actually posts Toronto backend roles (Built In Toronto plus searches of each job system), not from a sector list; ★
 goes to the employers whose recent postings fit best. The first day after adding companies is noisier because of
 their 👀 summaries. To change the
@@ -294,10 +294,10 @@ A job matches when **one** of its locations is:
   These count only next to ON, Ontario or Canada, so "Burlington, MA" stays out;
 - **Canada or Ontario**, remote or not ("Canada", "Remote - Canada", "CAN TRNT Virtual", "Ontario, CAN"), or a list of
   provinces that includes Ontario;
-- **remote in North America or the Americas**. This never rings, because it may not include Canada.
+- **remote in North America or the Americas**. This is never 🔥, because it may not include Canada.
 
 Some locations don't match: "Remote - US", "Vancouver, BC", "Calgary, Canada", "Waterloo, ON" and "Hybrid" on its
-own. A bare "Remote" matches but never rings.
+own. A bare "Remote" matches but is never 🔥.
 
 ### 3. Score and tier
 
@@ -596,15 +596,15 @@ Prefer loose: when unsure, use a penalty rather than `never`, so a role lands in
 | drop a kind of role completely | `filters.never` | only for levels and job functions (intern, recruiter…), never team names |
 | drop junior roles | `filters.junior` | rejects unless a `filters.senior` word is also there |
 | let a level outrank "junior" | `filters.senior` | "senior", "staff", "lead", "II", "manager"… |
-| make a kind of role a weaker fit | `scoring.penalties` under `"-1"` … `"-5"` | lowers the score; −2 or worse never rings; below 0 waits for the digest |
+| make a kind of role a weaker fit | `scoring.penalties` under `"-1"` … `"-5"` | lowers the score; −2 or worse is never 🔥; below 0 waits for the digest |
 | make a skill count | `scoring.skills` | adds its weight when found in the title or description |
 | add a GTA place | `filters.places` (or `places_in_ontario` if the name exists elsewhere, e.g. Burlington) | the second kind counts only next to ON / Ontario / Canada |
 
 | Setting | Now | Effect |
 |---|---|---|
-| `scoring.hot_score` | 6 | the score a 🔥 needs (higher = fewer rings) |
+| `scoring.hot_score` | 6 | the score a 🔥 needs (higher = fewer 🔥) |
 | `scoring.priority_bonus` | 2 | added for ★ companies |
-| `alerts.quiet_below_hot` | true | ✅ alerts are silent |
+| `alerts.quiet_below_hot` | false | true makes ✅ alerts silent, so only 🔥 rings |
 | `alerts.max_per_run` | 15 | alerts per run; any beyond go in one ➕ summary |
 | `alerts.digest_days` | 14 | how far back a new board's 👀 summary looks |
 | `alerts.checkin_hour` | 12 | the daily 📡 check-in hour, Toronto time |

@@ -9,8 +9,8 @@ Standard library only (Python 3.11+).  Modes:
 
 Matching, loose by design: a title passes when it names a role and has no `never` word (a junior-only title is out).
 Everything that passes is scored (skills in the description, priority, penalties for weaker fits) into a tier:
-🔥 alert with sound, ✅ silent alert, or 📥 the daily check-in digest.  A location passes when one of its
-elements is in the GTA, or in Canada/Ontario, or remote in North America.
+🔥 or ✅ alert with sound (✅ silent with quiet_below_hot), or 📥 the daily check-in digest.
+A location passes when one of its elements is in the GTA, or in Canada/Ontario, or remote in North America.
 
 Each alert carries referral tools: a LinkedIn search for your connections at the company, your own saved searches
 (alumni, ex-colleagues, recruiters) and copy-to-clipboard messages, from two optional, personal Actions secrets.
