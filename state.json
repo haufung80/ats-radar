@@ -548,18 +548,7 @@
     "febe5d7f-25c9-4d77-a184-0f99e748fe7f": "2026-12-01"
    },
    "last_error": null,
-   "pending": {
-    "8008a0c9-890f-44c0-b9a7-3ef5ed26b522": {
-     "company": "1Password",
-     "posted": "2026-12-08T18:43:25.339000+00:00",
-     "queued": "2026-12-08",
-     "score": -4,
-     "tier": "digest",
-     "title": "Director of Engineering, Agentic Engineering",
-     "url": "https://jobs.ashbyhq.com/1password/8008a0c9-890f-44c0-b9a7-3ef5ed26b522/application",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "ashby/aerovect": {
@@ -1325,28 +1314,7 @@
     "fe44e5a8-1b61-4330-a02d-7f7b66f5ade2": "2026-12-02"
    },
    "last_error": null,
-   "pending": {
-    "80c20b00-c3c3-441b-95bd-56eb870e77fb": {
-     "company": "Ashby",
-     "posted": "2026-11-25T15:47:39.074000+00:00",
-     "queued": "2026-12-08",
-     "score": -5,
-     "tier": "digest",
-     "title": "Product Support Engineer - NAMER",
-     "url": "https://jobs.ashbyhq.com/Ashby/80c20b00-c3c3-441b-95bd-56eb870e77fb/application",
-     "where": "Remote \u00b7 Canada"
-    },
-    "c7ba0874-6528-4abe-9aa5-75389b994c91": {
-     "company": "Ashby",
-     "posted": "2026-12-08T23:22:26.660000+00:00",
-     "queued": "2026-12-08",
-     "score": -5,
-     "tier": "digest",
-     "title": "Technical Support Engineer - NAMER",
-     "url": "https://jobs.ashbyhq.com/Ashby/c7ba0874-6528-4abe-9aa5-75389b994c91/application",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02"
   },
   "ashby/benevity": {
@@ -3277,7 +3245,7 @@
    "seeded": "2026-12-01"
   },
   "ashby/notion": {
-   "count": 171,
+   "count": 172,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -3403,6 +3371,7 @@
     "a31170a3-a951-4794-a61f-56640dce1aee": "2026-12-02",
     "a31cd66b-1729-4ba9-9fb7-bf9099ed01e6": "2026-12-02",
     "a356be47-4b45-41c8-9fc9-9e3754d337bc": "2026-12-02",
+    "a44f0b68-2840-4fe6-ab39-72fa3797ece4": "2026-12-09",
     "a59ae31e-059e-4f6b-84a7-0fa9db88c72b": "2026-12-02",
     "a8143379-6693-4046-b8cf-1528178d0f0f": "2026-12-02",
     "a92eb06e-8ef3-4118-b496-94f3cdf8005d": "2026-12-02",
@@ -5768,18 +5737,7 @@
     "edc814cf-73ef-4951-92a0-450217fb123b": "2026-12-07"
    },
    "last_error": null,
-   "pending": {
-    "7fd242fc-cd41-4734-9c20-277208aa5689": {
-     "company": "Solink",
-     "posted": "2026-12-09T01:25:16.289000+00:00",
-     "queued": "2026-12-08",
-     "score": -3,
-     "tier": "digest",
-     "title": "Software Development Engineer in Test (SDET)",
-     "url": "https://jobs.ashbyhq.com/solink/7fd242fc-cd41-4734-9c20-277208aa5689/application",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-07"
   },
   "ashby/stream": {
@@ -6180,18 +6138,7 @@
     "1970393557110025": "2026-12-08"
    },
    "last_error": null,
-   "pending": {
-    "1970393557109774": {
-     "company": "Microsoft",
-     "posted": "2026-12-09T14:38:21+00:00",
-     "queued": "2026-12-09",
-     "score": -5,
-     "tier": "digest",
-     "title": "Cloud Solution Architect - Modern Work & Copilot",
-     "url": "https://apply.careers.microsoft.com/careers/job/1970393557109774",
-     "where": "Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08"
   },
   "eightfold/careers.qualcomm.com": {
@@ -6314,28 +6261,7 @@
     "446722593694": "2026-12-09"
    },
    "last_error": null,
-   "pending": {
-    "446717371383": {
-     "company": "Qualcomm",
-     "posted": "2026-12-08T00:00:00+00:00",
-     "queued": "2026-12-08",
-     "score": -2,
-     "tier": "digest",
-     "title": "AI Security Research Engineer",
-     "url": "https://careers.qualcomm.com/careers/job/446717371383",
-     "where": "Markham"
-    },
-    "446722585116": {
-     "company": "Qualcomm",
-     "posted": "2026-12-09T00:00:00+00:00",
-     "queued": "2026-12-09",
-     "score": -5,
-     "tier": "digest",
-     "title": "ASIC Display Design Engineer (Engineer to Staff level)",
-     "url": "https://careers.qualcomm.com/careers/job/446722585116",
-     "where": "Markham"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08"
   },
   "eightfold/fortive.eightfold.ai": {
@@ -6572,7 +6498,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "103933499454431942": "2026-12-08",
     "104703432471782086": "2026-12-08",
@@ -7146,7 +7072,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/airbnb": {
-   "count": 186,
+   "count": 185,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -9334,7 +9260,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/capco": {
-   "count": 706,
+   "count": 702,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -21144,18 +21070,7 @@
     "8469389": "2026-12-09"
    },
    "last_error": null,
-   "pending": {
-    "8464634": {
-     "company": "Stripe",
-     "posted": "2026-12-08T15:16:47-05:00",
-     "queued": "2026-12-08",
-     "score": -1,
-     "tier": "digest",
-     "title": "Design Engineer, Design AI",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=stripe&token=8464634",
-     "where": "Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/tailscale": {
@@ -21482,7 +21397,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/toast": {
-   "count": 274,
+   "count": 273,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -21959,7 +21874,7 @@
    "seeded": "2026-12-07"
   },
   "greenhouse/twilio": {
-   "count": 104,
+   "count": 105,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -28954,28 +28869,7 @@
     "1456882600": "2026-12-08"
    },
    "last_error": null,
-   "pending": {
-    "1456014400": {
-     "company": "Rogers",
-     "posted": null,
-     "queued": "2026-12-08",
-     "score": -4,
-     "tier": "digest",
-     "title": "Solution Architect",
-     "url": "https://jobs.rogers.com/job/Brampton-Solution-Architect-ON/1456014400/",
-     "where": "Brampton"
-    },
-    "1456016200": {
-     "company": "Rogers",
-     "posted": null,
-     "queued": "2026-12-08",
-     "score": -4,
-     "tier": "digest",
-     "title": "Solution Architect-IoT",
-     "url": "https://jobs.rogers.com/job/Brampton-Solution-Architect-IoT-ON/1456016200/",
-     "where": "Brampton"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-07"
   },
   "successfactors/jobs.scotiabank.com": {
@@ -30423,18 +30317,7 @@
     "608822517": "2026-12-09"
    },
    "last_error": null,
-   "pending": {
-    "608782517": {
-     "company": "Scotiabank",
-     "posted": null,
-     "queued": "2026-12-08",
-     "score": -1,
-     "tier": "digest",
-     "title": "Senior iOS Developer",
-     "url": "https://jobs.scotiabank.com/job/Toronto-Senior-iOS-Developer-ON-M5H1H1/608782517/",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-07"
   },
   "workday/accenture.wd103/AccentureCareers": {
@@ -30780,7 +30663,7 @@
    "count": 87,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "JR4854": "2026-12-07",
     "JR5256": "2026-12-07",
@@ -31017,19 +30900,7 @@
     "R260033756": "2026-12-09"
    },
    "last_error": null,
-   "pending": {
-    "R260030854-1": {
-     "company": "BMO",
-     "day_only": true,
-     "posted": "2026-12-08T05:00:00+00:00",
-     "queued": "2026-12-08",
-     "score": -1,
-     "tier": "digest",
-     "title": "Manager, Risk Report Development",
-     "url": "https://bmo.wd3.myworkdayjobs.com/External/job/Toronto-ON-CAN/Manager--Risk-Report-Development_R260030854-1/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -31097,7 +30968,7 @@
    "count": 28,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "R2044830-1": "2026-12-02",
     "R2047917-1": "2026-12-02",
@@ -31166,7 +31037,7 @@
    "count": 33,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "JR100656": "2026-12-02",
     "JR132785": "2026-12-02",
@@ -31214,19 +31085,7 @@
     "JR168743": "2026-12-03"
    },
    "last_error": null,
-   "pending": {
-    "JR165202": {
-     "company": "Canadian Tire",
-     "day_only": true,
-     "posted": "2026-12-09T05:00:00+00:00",
-     "queued": "2026-12-09",
-     "score": -1,
-     "tier": "digest",
-     "title": "Lead Front End Developer",
-     "url": "https://canadiantirecorporation.wd3.myworkdayjobs.com/Enterprise_External_Careers_Site/job/Toronto-ON/Lead-Front-End-Developer_JR165202/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -31341,10 +31200,10 @@
    }
   },
   "workday/ci.wd3/CI_FINANCIAL_EXTERNAL_CAREER-SITE": {
-   "count": 32,
+   "count": 31,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "JR4895": "2026-12-02",
     "JR4956": "2026-12-02",
@@ -31577,7 +31436,7 @@
    "count": 73,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "R030255": "2026-12-02",
     "R030533": "2026-12-02",
@@ -31695,7 +31554,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "2018034": "2026-12-08",
     "2018892": "2026-12-08",
@@ -31751,10 +31610,10 @@
    }
   },
   "workday/citi.wd5/2": {
-   "count": 160,
+   "count": 157,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "24792329": "2026-12-02",
     "25829568-1": "2026-12-02",
@@ -31993,19 +31852,7 @@
     "R18508": "2026-12-09"
    },
    "last_error": null,
-   "pending": {
-    "R18504": {
-     "company": "Clario",
-     "day_only": true,
-     "posted": "2026-12-09T05:00:00+00:00",
-     "queued": "2026-12-09",
-     "score": -4,
-     "tier": "digest",
-     "title": "Associate Director, Data Platform Engineering",
-     "url": "https://clarioclinical.wd1.myworkdayjobs.com/clarioclinical_careers/job/Canada-Remote/Associate-Director--Data-Platform-Engineering_R18504/apply",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08",
    "workday_plan": {
     "applied": {
@@ -32234,7 +32081,7 @@
    "count": 14,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "R26316": "2026-12-02",
     "R26832": "2026-12-02",
@@ -32642,7 +32489,7 @@
    "count": 4,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "REQ0726_0037929": "2026-12-08",
     "REQ0826_0038043": "2026-12-08",
@@ -32961,7 +32808,7 @@
    "count": 5,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "26034080": "2026-12-02",
     "26039947": "2026-12-02",
@@ -33071,7 +32918,7 @@
    "count": 4,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "1208462": "2026-12-08",
     "1212897": "2026-12-08",
@@ -33287,7 +33134,7 @@
    "count": 13,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "JR0287933": "2026-12-08",
     "JR0287979-1": "2026-12-08",
@@ -33403,7 +33250,7 @@
    "count": 183,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "11968-SL": "2026-12-02",
     "12160-SL-1": "2026-12-02",
@@ -33782,10 +33629,10 @@
    }
   },
   "workday/magna.wd3/Magna": {
-   "count": 165,
+   "count": 166,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "R00197990": "2026-12-07",
     "R00198482": "2026-12-07",
@@ -33956,25 +33803,14 @@
     "R00272328": "2026-12-07",
     "R00272336": "2026-12-09",
     "R00272412": "2026-12-08",
+    "R00272458": "2026-12-09",
     "R00272496": "2026-12-08",
     "R00272603-1": "2026-12-07",
     "R00272644": "2026-12-07",
     "R00272904": "2026-12-09"
    },
    "last_error": null,
-   "pending": {
-    "R00272336": {
-     "company": "Magna",
-     "day_only": true,
-     "posted": "2026-12-09T05:00:00+00:00",
-     "queued": "2026-12-09",
-     "score": -3,
-     "tier": "digest",
-     "title": "Director of Software Engineering & Product",
-     "url": "https://wd3.myworkdaysite.com/recruiting/magna/Magna/job/Lowell-Massachusetts-US/Director-of-Software-Engineering---Product_R00272336/apply",
-     "where": "Aurora"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-07",
    "workday_plan": {
     "applied": {
@@ -34191,7 +34027,7 @@
    "count": 17,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "2603755": "2026-12-02",
     "2603862": "2026-12-02",
@@ -35014,7 +34850,7 @@
    "count": 4,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "R5645": "2026-12-02",
     "R5840": "2026-12-02",
@@ -35190,7 +35026,7 @@
    "count": 14,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "HM02122026001": "2026-12-07",
     "JR10845": "2026-12-02",
@@ -35236,7 +35072,7 @@
    "count": 150,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "R-0000163643-1": "2026-12-02",
     "R-0000164266-1": "2026-12-02",
@@ -35836,7 +35672,7 @@
    "count": 34,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "R09240": "2026-12-02",
     "R09537": "2026-12-02",
@@ -35952,7 +35788,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "R45458-1": "2026-12-02",
     "R45794-1": "2026-12-02",
@@ -36155,7 +35991,7 @@
    "count": 8,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "R48684-1": "2026-12-02",
     "R49412-2": "2026-12-02",
@@ -36248,7 +36084,7 @@
    "count": 225,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "R_1431479": "2026-12-02",
     "R_1440764": "2026-12-02",
@@ -36978,7 +36814,7 @@
    "count": 18,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "JOBREQ-2515475-1": "2026-12-02",
     "JOBREQ-2615749": "2026-12-02",
@@ -37111,7 +36947,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-09T16:30+00:00",
+   "fetched": "2026-12-09T17:00+00:00",
    "jobs": {
     "R66447": "2026-12-02",
     "R70510": "2026-12-02",
@@ -37297,10 +37133,10 @@
    }
   }
  },
- "heartbeat": "2026-12-08",
+ "heartbeat": "2026-12-09",
  "since_heartbeat": {
-  "alerts": 67,
-  "hot": 15
+  "alerts": 0,
+  "hot": 0
  },
  "version": 1,
  "workday_limited": 0
