@@ -58,7 +58,9 @@ cron-job.org ──every 10 min──▶ GitHub Actions (poll.yml) ──▶ pol
    skills. Only postings not seen before can alert.
 4. **Telegram** gets a 🔥 alert (best fit) or a ✅ alert, both with sound. Weaker fits (📥) wait for the daily check-in.
    **Only a job alert can make a sound:** every other message (👀 first looks, the 📡 check-in, ⚠️/✅ health warnings,
-   config checks) arrives silently.
+   config checks) arrives silently. Telegram still lists a silent message on the notification screen, so you can send
+   those to a second chat that you mute (see [Setup](#setup-once), step 4): job alerts then are the only messages
+   that ever reach your notifications.
 5. **`state.json`** records what has already been seen and is committed back to the repo after each run.
 
 ---
@@ -118,7 +120,8 @@ A silent 📡 message arrives each day after `checkin_hour` (12:00 Toronto time)
 
 ![Health warnings](docs/screenshots/warnings.png)
 
-Health warnings are silent: they wait in the chat, and the 📡 check-in lists failing boards again each day.
+Health warnings are silent and go to the muted status chat when you have set one up (Setup, step 4): they wait
+there, and the 📡 check-in lists failing boards again each day.
 
 | Message | Meaning | Usually |
 |---|---|---|
@@ -568,14 +571,32 @@ details. Requests carry the careers page's own `Origin`, `Referer` and `Accept-L
    ```
    Two more are optional and personal: `LINKEDIN_SEARCHES` and `REFERRAL_MESSAGES` set up the referral buttons (see
    [Getting referrals](#getting-referrals)).
-4. **Test.** Actions → *Validate targets* → Run workflow. Expect the ✅ report and a 🧪 sample alert. Tap **Apply**,
+4. **A muted chat for everything that isn't a job (optional).** A "silent" message still shows on the notification
+   screen, so to keep it to job alerts only, send the rest to a second chat that you mute:
+   - **Where each message goes.**
+
+     | Chat | Gets | Sound |
+     |---|---|---|
+     | Job chat (`TELEGRAM_CHAT_ID`) | 🔥 and ✅ job alerts, and the ➕ summary of matches beyond `max_per_run` | 🔔 (✅ and ➕ are silent with `quiet_below_hot`) |
+     | Status chat (`TELEGRAM_STATUS_CHAT_ID`) | 👀 first looks, ⚠️/✅ board warnings, Workday notices, the 📡 check-in with its 📥 weaker matches, config checks, the 🧪 sample | silent |
+
+   - **Set it up.** In Telegram create a group (for example "ATS Radar status") and add your bot. Send any message in
+     it, open `https://api.telegram.org/bot<TOKEN>/getUpdates` in Safari and copy that group's `chat.id` (a number
+     starting with `-100`). Then run `gh secret set TELEGRAM_STATUS_CHAT_ID`.
+   - **Mute the group:** Telegram → the group → Mute → Forever. Glance at it once a day: the 📡 check-in is your
+     sign that polling is alive, and cron-job.org's failure emails (step 8) are the backstop.
+   - **Without the secret,** everything goes to the job chat, with non-job messages silent.
+   - **If the secret is wrong,** or the bot isn't in that group, the status messages come to the job chat, silently,
+     after one ⚠️ note, so nothing is lost.
+5. **Test.** Actions → *Validate targets* → Run workflow. Expect the ✅ report and a 🧪 sample alert (in the status
+   chat, if you set one up). Tap **Apply**,
    confirm Safari opens the form and your extension fills it in. Don't submit the sample.
-5. **Seed.** Actions → *Poll ATS Feeds* → Run workflow. Expect 👀 summaries. Workday boards seed over the next few
+6. **Seed.** Actions → *Poll ATS Feeds* → Run workflow. Expect 👀 summaries. Workday boards seed over the next few
    polls.
-6. **Token for the scheduler.** GitHub → Settings → Developer settings → Fine-grained tokens: this repository only,
+7. **Token for the scheduler.** GitHub → Settings → Developer settings → Fine-grained tokens: this repository only,
    permission *Actions: Read and write*, longest expiry. **Add a calendar reminder to renew it**: when it expires,
    polling stops.
-7. **cron-job.org.** Create a job:
+8. **cron-job.org.** Create a job:
    - URL: `https://api.github.com/repos/<you>/ats-radar/actions/workflows/poll.yml/dispatches`, method `POST`
    - Headers: `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`,
      `X-GitHub-Api-Version: 2022-11-28`, `Content-Type: application/json`
@@ -622,7 +643,8 @@ python3 poller.py --dry-run --days 14    # current matches with scores and tiers
 python3 poller.py --audit                 # the whole filtering funnel, to spot over-filtering
 python3 poller.py --check                 # validate targets.json against the live boards (what validate.yml runs)
 python3 poller.py --check --compare old-targets.json   # ...and report how the matches differ from old-targets.json
-python3 poller.py                         # one real poll (needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID)
+python3 poller.py                         # one real poll (needs TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID;
+                                          # TELEGRAM_STATUS_CHAT_ID is the optional muted chat)
 ```
 
 Without Telegram secrets, `--check` prints its messages instead of sending them, and ignores your two referral
@@ -671,7 +693,8 @@ secrets, so they can never end up in a log. `--audit` prints these sections:
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| No 📡 check-in today | Polling stopped: the scheduler token expired, cron-job.org failed, or GitHub had an outage | Check cron-job.org's history (expect 204), renew the token, check githubstatus.com |
+| ⚠️ *TELEGRAM_STATUS_CHAT_ID doesn't work* (in the job chat) | The status chat id is wrong, or the bot is not in that group | Add the bot to the group, or set the secret again; until then status messages come to the job chat |
+| No 📡 check-in today (open the status chat daily if you muted it: that is where it arrives) | Polling stopped: the scheduler token expired, cron-job.org failed, or GitHub had an outage | Check cron-job.org's history (expect 204), renew the token, check githubstatus.com |
 | ⚠️ *targets.json validation failed* | A real config problem: invalid JSON, a wrong slug (404), an unknown host | Fix the line it names and push again |
 | ℹ️ *Not checked this time* | A board timed out or Workday refused it during the check | Nothing; the poller keeps trying |
 | ⚠️ *X failed 3 runs in a row* | The board is down or moved | A 404 means it moved: find the new careers URL and update the slug |

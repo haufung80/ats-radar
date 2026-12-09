@@ -17,6 +17,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_STATUS_CHAT_ID: ${{ secrets.TELEGRAM_STATUS_CHAT_ID }}
           LINKEDIN_SEARCHES: ${{ secrets.LINKEDIN_SEARCHES }}
           REFERRAL_MESSAGES: ${{ secrets.REFERRAL_MESSAGES }}
       - name: Commit state

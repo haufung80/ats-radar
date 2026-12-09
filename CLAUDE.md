@@ -65,7 +65,9 @@ The repo is public: no personal data in any file or commit (commit as the GitHub
   on trimmed real API responses in `fixtures/`. A changed API shape must raise `FetchError` (reported after 3 runs), never parse as "no jobs".
   When an API really changes, re-capture the fixture and update the parser together. Workday boards are filtered
   while fetching (Canada, all but clearly non-technical job families): `--audit` section 0 shows what they skip.
-- Secrets live only in Actions secrets: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, and the optional, personal
+- Secrets live only in Actions secrets: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, the optional `TELEGRAM_STATUS_CHAT_ID`
+  (a muted second chat: only `Notifier.alert` job alerts go to the job chat and may ring; every `Notifier.send`
+  status message is silent and goes to the status chat, falling back to the job chat if it fails), and the optional, personal
   `LINKEDIN_SEARCHES` / `REFERRAL_MESSAGES` (the user's school, past employers and wording behind the 🎓/💼/🧑‍💼 and 📋
   buttons). Those two go only to Telegram: `load_config(path, private=notifier.live)` reads them only for a run with a
   live notifier, so no console preview or log can show them. Never print, log or commit them or their text (Actions
