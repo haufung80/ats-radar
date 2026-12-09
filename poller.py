@@ -2093,10 +2093,13 @@ class Notifier:
         self.token, self.chat_id = token, chat_id
         self.live = bool(token and chat_id)
 
-    def send(self, text, buttons=None, silent=False):
-        """Returns SENT or RETRY.  Raises TelegramFatal when the bot token or chat is wrong."""
+    def send(self, text, buttons=None, silent=True):
+        """Returns SENT or RETRY.  Raises TelegramFatal when the bot token or chat is wrong.
+
+        Silent unless asked: only a job alert may ring the phone (health, check and 👀 messages never do).
+        """
         if not self.live:
-            print(f"[telegram{' (silent)' if silent else ''}] {html_to_plain(text)}")
+            print(f"[telegram{'' if silent else ' (sound)'}] {html_to_plain(text)}")
             for line in button_lines(buttons):
                 print("    " + line)
             return SENT
@@ -2289,12 +2292,17 @@ def chunk_message(header, lines, limit=TELEGRAM_LIMIT):
     return [*messages, current]
 
 
-def send_chunks(notifier, messages, silent=False):
-    """Send messages one second apart; False as soon as one is not delivered."""
+def alert_silent(cfg, job):
+    """A job alert rings for 🔥; with quiet_below_hot, the rest arrive silently.  No other message ever rings."""
+    return cfg.quiet_below_hot and job.tier != HOT
+
+
+def send_chunks(notifier, messages):
+    """Send silent messages one second apart; False as soon as one is not delivered."""
     for index, message in enumerate(messages):
         if index:
             time.sleep(SEND_GAP)
-        if notifier.send(message, silent=silent) != SENT:
+        if notifier.send(message) != SENT:
             return False
     return True
 
@@ -2554,7 +2562,7 @@ def deliver_alerts(cfg, notifier, now, today, groups):
         if index:
             time.sleep(SEND_GAP)
         text, buttons = format_alert(cfg, job, now)
-        if notifier.send(text, buttons, silent=cfg.quiet_below_hot and job.tier != HOT) != SENT:
+        if notifier.send(text, buttons, silent=alert_silent(cfg, job)) != SENT:
             print("telegram unavailable; unsent alerts are retried next run")
             return sent, hot
         remember(members, today)
@@ -2565,7 +2573,7 @@ def deliver_alerts(cfg, notifier, now, today, groups):
     if overflow:
         header = f"➕ {plural(len(overflow), 'more match', 'more matches')} beyond the limit of {cfg.max_per_run} per run:"
         lines = job_lines(newest_first(members[0][0] for members in overflow), now)
-        if send_chunks(notifier, chunk_message(header, lines), silent=True):
+        if send_chunks(notifier, chunk_message(header, lines)):
             for members in overflow:
                 remember(members, today)
     return sent, hot
@@ -2633,7 +2641,7 @@ def send_heartbeat(cfg, state, notifier, now):
     waiting = pending_entries(cfg, state)
     if waiting:
         lines.append(f"📥 {plural(len(waiting), 'weaker match', 'weaker matches')} since the last check-in, newest first:")
-    if send_chunks(notifier, chunk_message(header, [*lines, *digest_lines(waiting, now)]), silent=True):
+    if send_chunks(notifier, chunk_message(header, [*lines, *digest_lines(waiting, now)])):
         state["heartbeat"], state["since_heartbeat"] = local_date(now), {"alerts": 0, "hot": 0}
         for company in cfg.companies:
             state["boards"][board_key(company)]["pending"] = {}
@@ -2787,13 +2795,13 @@ def run_check(config_path, notifier, now=None, previous=None, corpus_dir=None):
               + (f" (+{len(undecided)} whose location needs a lookup)" if undecided else ""))
     delivered = send_chunks(notifier, chunk_message(header, notes))
     if comparison:
-        delivered &= send_chunks(notifier, chunk_message(comparison[0], comparison[1:]), silent=True)
+        delivered &= send_chunks(notifier, chunk_message(comparison[0], comparison[1:]))
     unpenalized = [job for job in newest_first(matches) if judge_title(cfg, job.title).adjust >= 0]
     for job in unpenalized[:3]:  # a real 🔥/✅ alert, to test the whole Telegram -> Safari -> autofill path
         score_jobs(cfg, [job], Lookups())  # its own lookups: the sample is scored on its description, whatever is left
         if job.tier != DIGEST:
             text, buttons = format_alert(cfg, job, now, prefix="🧪 <i>Sample from the config check: test Apply, but don't submit.</i>\n")
-            delivered &= notifier.send(text, buttons, silent=True) == SENT
+            delivered &= notifier.send(text, buttons) == SENT
             break
     return 0 if delivered else 1
 

@@ -18,6 +18,7 @@ import urllib.request
 import urllib.response
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import poller
@@ -646,6 +647,7 @@ class FirstRunTests(PollerTestCase):
         digest = self.tg.sent[0]
         self.assertNotIn("reply_markup", digest)
         self.assertIn("Now watching", digest["text"])
+        self.assertIs(digest["disable_notification"], True)  # only a job alert may ring the phone
         self.assertIn("3 matching roles open", digest["text"])
         self.assertIn("Senior Software Engineer, Backend", digest["text"])
         self.assertIn("Lead Developer, Payments", digest["text"])
@@ -927,6 +929,15 @@ class HealthTests(PollerTestCase):
         super().setUp()
         self.write_config(companies=[ACME])
 
+    def test_only_a_job_alert_can_ring(self):
+        notifier = poller.Notifier("TOKEN", "CHAT")
+        notifier.send("⚠️ any other message")
+        poller.send_chunks(notifier, ["📡 one", "📡 two"])
+        self.assertEqual([p["disable_notification"] for p in self.tg.sent], [True, True, True])
+        cfg = real_config()
+        hot, quiet = (SimpleNamespace(tier=tier) for tier in (poller.HOT, poller.ALERT))
+        self.assertEqual((poller.alert_silent(cfg, hot), poller.alert_silent(cfg, quiet)), (False, True))
+
     def test_failing_board_alerts_once_then_reports_recovery(self):
         self.web.routes[GH_LIST] = poller.FetchError("HTTP 404", 404)
         self.poll()
@@ -936,6 +947,7 @@ class HealthTests(PollerTestCase):
         self.assertEqual(len(self.tg.sent), 1)
         self.assertIn("failed 3 runs in a row", self.texts()[0])
         self.assertIn("board moved?", self.texts()[0])
+        self.assertIs(self.tg.sent[0]["disable_notification"], True)
         self.poll()
         self.assertEqual(len(self.tg.sent), 1)  # still failing: no repeat
         self.web.routes[GH_LIST] = {"jobs": [gh_job(1, "Senior Engineer")]}
@@ -1149,6 +1161,7 @@ class CheckTests(PollerTestCase):
         self.assertEqual(self.check(), 1)
         self.assertTrue(self.texts()[0].startswith("⚠️ targets.json validation failed:"))
         self.assertIn("line 2", self.texts()[0])
+        self.assertIs(self.tg.sent[0]["disable_notification"], True)
 
     def test_config_problems_are_all_listed(self):
         bad = copy.deepcopy(BASE_CONFIG)
@@ -2324,6 +2337,7 @@ class WorkdayCadenceTests(PollerTestCase):
             self.poll()  # while refused, one board per run
             self.assertEqual(len(self.tg.sent), 1)
             self.assertIn("refused requests (HTTP 429) 3 runs in a row", self.texts()[0])
+            self.assertIs(self.tg.sent[0]["disable_notification"], True)
             self.assertEqual(self.state()["workday_limited"], 3)
             manulife = self.board("workday/manulife.wd3/MFCJH_Jobs")
             self.assertEqual((manulife["fails"], manulife["refused"]), (0, 3))  # not counted as this board failing

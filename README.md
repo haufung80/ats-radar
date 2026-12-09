@@ -57,6 +57,8 @@ cron-job.org ──every 10 min──▶ GitHub Actions (poll.yml) ──▶ pol
 3. **Each new posting** goes through the title rules and the location rules, then gets a fit score from your
    skills. Only postings not seen before can alert.
 4. **Telegram** gets a 🔥 alert (with sound) or a ✅ alert (silent). Weaker fits (📥) wait for the daily check-in.
+   **Only a job alert can make a sound:** every other message (👀 first looks, the 📡 check-in, ⚠️/✅ health warnings,
+   config checks) arrives silently.
 5. **`state.json`** records what has already been seen and is committed back to the repo after each run.
 
 ---
@@ -94,7 +96,7 @@ Each alert also has rows of buttons:
 
 ![First poll of a new board](docs/screenshots/first-look.png)
 
-The first time a company is polled, nothing alerts. You get one 👀 summary instead:
+The first time a company is polled, nothing alerts. You get one silent 👀 summary instead:
 - how many matching roles are open;
 - the 🔥 and ✅ roles posted in the last `digest_days` (14), newest first;
 - a count of the weaker 📥 ones.
@@ -115,6 +117,8 @@ A silent 📡 message arrives each day after `checkin_hour` (12:00 Toronto time)
 ### Health warnings: ⚠️ and ✅
 
 ![Health warnings](docs/screenshots/warnings.png)
+
+Health warnings are silent: they wait in the chat, and the 📡 check-in lists failing boards again each day.
 
 | Message | Meaning | Usually |
 |---|---|---|
