@@ -1,7 +1,7 @@
 {
  "boards": {
   "amazon/amazon.jobs": {
-   "count": 340,
+   "count": 338,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -2752,7 +2752,7 @@
    "seeded": "2026-12-07"
   },
   "ashby/lightspeedhq": {
-   "count": 135,
+   "count": 134,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -3649,7 +3649,7 @@
    "seeded": "2026-12-02"
   },
   "ashby/openai": {
-   "count": 893,
+   "count": 894,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -4623,14 +4623,15 @@
     "fd5522f1-8e39-4d60-8b8a-34fae61104cb": "2026-12-02",
     "fd8dadd2-64c9-4465-8868-dc32cdc8271d": "2026-12-10",
     "fecac6f9-2b94-454e-95ef-80d9b7abeb5a": "2026-12-02",
-    "ff2490f4-84db-4c2e-b41f-8247e5613601": "2026-12-02"
+    "ff2490f4-84db-4c2e-b41f-8247e5613601": "2026-12-02",
+    "ffabb49d-c6cd-42c0-829f-d058ff314d47": "2026-12-10"
    },
    "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "ashby/owner": {
-   "count": 51,
+   "count": 52,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -5297,7 +5298,7 @@
    "seeded": "2026-12-01"
   },
   "ashby/snowflake": {
-   "count": 410,
+   "count": 409,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -6259,18 +6260,7 @@
     "1970393557111517": "2026-12-09"
    },
    "last_error": null,
-   "pending": {
-    "1970393557111517": {
-     "company": "Microsoft",
-     "posted": "2026-12-09T17:09:10+00:00",
-     "queued": "2026-12-09",
-     "score": -3,
-     "tier": "digest",
-     "title": "Architecte de solutions infonuagiques - Innovation App/Cloud Solution Architect - CSA App Innovation",
-     "url": "https://apply.careers.microsoft.com/careers/job/1970393557111517",
-     "where": "Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08"
   },
   "eightfold/careers.qualcomm.com": {
@@ -6641,7 +6631,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "103933499454431942": "2026-12-08",
     "104703432471782086": "2026-12-08",
@@ -11247,18 +11237,7 @@
     "6288442004": "2026-12-10"
    },
    "last_error": null,
-   "pending": {
-    "6285343004": {
-     "company": "Clutch",
-     "posted": "2026-12-09T13:27:31-05:00",
-     "queued": "2026-12-09",
-     "score": -2,
-     "tier": "digest",
-     "title": "Senior Machine Learning Engineer, Pricing",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=clutch&token=6285343004",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/cockroachlabs": {
@@ -15768,18 +15747,7 @@
     "8470855": "2026-12-09"
    },
    "last_error": null,
-   "pending": {
-    "8469950": {
-     "company": "Instacart",
-     "posted": "2026-12-09T14:29:37-05:00",
-     "queued": "2026-12-09",
-     "score": -4,
-     "tier": "digest",
-     "title": "Senior Solutions Architect",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=instacart&token=8469950",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/ixllearning": {
@@ -16865,7 +16833,7 @@
    "seeded": "2026-12-07"
   },
   "greenhouse/lyft": {
-   "count": 142,
+   "count": 143,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -17032,6 +17000,7 @@
     "8971629002": "2026-12-03",
     "8971632002": "2026-12-03",
     "8971779002": "2026-12-04",
+    "8971781002": "2026-12-10",
     "8971800002": "2026-12-04",
     "8977408002": "2026-12-09",
     "8977479002": "2026-12-09",
@@ -17974,18 +17943,7 @@
     "8471779": "2026-12-09"
    },
    "last_error": null,
-   "pending": {
-    "8471779": {
-     "company": "Mozilla",
-     "posted": "2026-12-09T20:07:23-05:00",
-     "queued": "2026-12-09",
-     "score": -2,
-     "tier": "digest",
-     "title": "Senior Machine Learning Engineer",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=mozilla&token=8471779",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/nasdaq": {
@@ -20482,7 +20440,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/stackadapt": {
-   "count": 77,
+   "count": 78,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -20549,6 +20507,7 @@
     "4509175009": "2026-12-02",
     "4509177009": "2026-12-02",
     "4509494009": "2026-12-02",
+    "4511303009": "2026-12-10",
     "4511896009": "2026-12-02",
     "4511898009": "2026-12-02",
     "4513527009": "2026-12-02",
@@ -22816,19 +22775,7 @@
     "148456": "2026-12-09"
    },
    "last_error": null,
-   "pending": {
-    "148456": {
-     "company": "IBM",
-     "day_only": true,
-     "posted": "2026-12-09T05:00:00+00:00",
-     "queued": "2026-12-09",
-     "score": -5,
-     "tier": "digest",
-     "title": "Senior Solution Architect. RH. Account Technical. ASA",
-     "url": "https://careers.ibm.com/careers/JobDetail?jobId=148456",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08"
   },
   "jsonld/careers-appliedsystems.icims.com": {
@@ -30878,25 +30825,14 @@
     "608857417": "2026-12-10"
    },
    "last_error": null,
-   "pending": {
-    "608856117": {
-     "company": "Scotiabank",
-     "posted": null,
-     "queued": "2026-12-10",
-     "score": -4,
-     "tier": "digest",
-     "title": "Senior Manager Development- Salesforce",
-     "url": "https://jobs.scotiabank.com/job/Toronto-Senior-Manager-Development-Salesforce-ON-M5H-1A1/608856117/",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-07"
   },
   "workday/accenture.wd103/AccentureCareers": {
    "count": 120,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "14822208": "2026-12-02",
     "14998366": "2026-12-09",
@@ -32005,30 +31941,7 @@
     "2625757": "2026-12-09"
    },
    "last_error": null,
-   "pending": {
-    "2614509-2": {
-     "company": "CIBC",
-     "day_only": true,
-     "posted": "2026-12-09T05:00:00+00:00",
-     "queued": "2026-12-09",
-     "score": -1,
-     "tier": "digest",
-     "title": "Senior Manager, Product Development and Delivery",
-     "url": "https://cibc.wd3.myworkdayjobs.com/search/job/Toronto-ON/Senior-Manager--Product-Development-and-Delivery_2614509-2/apply",
-     "where": "Toronto"
-    },
-    "2625314": {
-     "company": "CIBC",
-     "day_only": true,
-     "posted": "2026-12-09T05:00:00+00:00",
-     "queued": "2026-12-09",
-     "score": -2,
-     "tier": "digest",
-     "title": "Director, Application Development",
-     "url": "https://cibc.wd3.myworkdayjobs.com/search/job/Toronto-ON/Director--Application-Development_2625314/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -32239,7 +32152,7 @@
    "count": 158,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "24792329": "2026-12-02",
     "25829568-1": "2026-12-02",
@@ -32432,6 +32345,7 @@
    },
    "last_error": null,
    "pending": {},
+   "refused": 1,
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -32512,7 +32426,7 @@
    "count": 43,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "BF-REQ-2513": "2026-12-02",
     "BF-REQ-3129": "2026-12-02",
@@ -32713,7 +32627,7 @@
    "count": 13,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "R26316": "2026-12-02",
     "R26832": "2026-12-02",
@@ -32768,19 +32682,7 @@
     "R106089": "2026-12-09"
    },
    "last_error": null,
-   "pending": {
-    "R106089": {
-     "company": "Element Fleet",
-     "day_only": true,
-     "posted": "2026-12-09T05:00:00+00:00",
-     "queued": "2026-12-09",
-     "score": -6,
-     "tier": "digest",
-     "title": "Salesforce Solutions Architect",
-     "url": "https://elementfleet.wd3.myworkdayjobs.com/External_Career_Site/job/Toronto/Salesforce-Solutions-Architect_R106089/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-07",
    "workday_plan": {
     "applied": {
@@ -32847,7 +32749,7 @@
    "count": 15,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "J00177686": "2026-12-08",
     "J00177693": "2026-12-08",
@@ -32895,7 +32797,7 @@
    "count": 44,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "JR-161800": "2026-12-02",
     "JR-162082": "2026-12-02",
@@ -33357,7 +33259,7 @@
    "count": 27,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "JR-202613499-1": "2026-12-02",
     "JR-202614896": "2026-12-02",
@@ -34655,19 +34557,7 @@
     "JR26120520": "2026-12-09"
    },
    "last_error": null,
-   "pending": {
-    "JR26111645": {
-     "company": "Manulife",
-     "day_only": true,
-     "posted": "2026-12-09T05:00:00+00:00",
-     "queued": "2026-12-09",
-     "score": -3,
-     "tier": "digest",
-     "title": "AI Solutions Engineer",
-     "url": "https://manulife.wd3.myworkdayjobs.com/MFCJH_Jobs/job/Waterloo-Ontario/AI-Solutions-Engineer_JR26111645/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -34881,7 +34771,7 @@
    "count": 15,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "AP-22952667-3": "2026-12-02",
     "AP-24664319": "2026-12-02",
@@ -35429,19 +35319,7 @@
     "JR-8609": "2026-12-09"
    },
    "last_error": null,
-   "pending": {
-    "JR-8607": {
-     "company": "OMERS",
-     "day_only": true,
-     "posted": "2026-12-09T05:00:00+00:00",
-     "queued": "2026-12-09",
-     "score": -3,
-     "tier": "digest",
-     "title": "Senior Salesforce Developer",
-     "url": "https://omers.wd3.myworkdayjobs.com/OMERS_External/job/Toronto-Ontario/Senior-Salesforce-Developer_JR-8607/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -35578,10 +35456,10 @@
    }
   },
   "workday/pwc.wd3/Global_Experienced_Careers": {
-   "count": 56,
+   "count": 55,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "648461WD": "2026-12-08",
     "665203WD-1": "2026-12-08",
@@ -35727,7 +35605,7 @@
    "count": 13,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "HM02122026001": "2026-12-07",
     "JR10845": "2026-12-02",
@@ -35773,7 +35651,7 @@
    "count": 161,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "R-0000163643-1": "2026-12-02",
     "R-0000164266-1": "2026-12-02",
@@ -36443,7 +36321,7 @@
    "count": 33,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "R09240": "2026-12-02",
     "R09537": "2026-12-02",
@@ -36504,7 +36382,7 @@
    "count": 19,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "330312-1": "2026-12-08",
     "331120-1": "2026-12-08",
@@ -36619,19 +36497,7 @@
     "R-802032": "2026-12-08"
    },
    "last_error": null,
-   "pending": {
-    "R-794567": {
-     "company": "State Street",
-     "day_only": true,
-     "posted": "2026-12-10T05:00:00+00:00",
-     "queued": "2026-12-10",
-     "score": -1,
-     "tier": "digest",
-     "title": "Cloud Platform Security Engineer - Customer Identify and Access Management (CIAM) & AI Agent Identity",
-     "url": "https://statestreet.wd1.myworkdayjobs.com/Global/job/Burlington-Massachusetts/Cloud-Platform-Engineer---AuthN-Z_R-794567/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -36873,7 +36739,7 @@
    "count": 238,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "R_1431479": "2026-12-02",
     "R_1440764": "2026-12-02",
@@ -37496,19 +37362,7 @@
     "R-6791": "2026-12-10"
    },
    "last_error": null,
-   "pending": {
-    "R-6791": {
-     "company": "TMX Group",
-     "day_only": true,
-     "posted": "2026-12-10T05:00:00+00:00",
-     "queued": "2026-12-10",
-     "score": -1,
-     "tier": "digest",
-     "title": "Managing Director, Investor Development",
-     "url": "https://tmx.wd3.myworkdayjobs.com/TMX_Careers/job/Toronto---100-Adelaide-St-W/Managing-Director--Investor-Development_R-6791/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -37537,7 +37391,7 @@
    "count": 14,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "19040601": "2026-12-08",
     "19041075": "2026-12-08",
@@ -37646,7 +37500,7 @@
    "count": 19,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "JOBREQ-2515475-1": "2026-12-02",
     "JOBREQ-2615749": "2026-12-02",
@@ -37702,7 +37556,7 @@
    "count": 4,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "181825-1": "2026-12-08",
     "182187": "2026-12-08",
@@ -37711,6 +37565,7 @@
    },
    "last_error": null,
    "pending": {},
+   "refused": 1,
    "seeded": "2026-12-08",
    "workday_plan": {
     "applied": {
@@ -37910,7 +37765,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-10T16:30+00:00",
+   "fetched": "2026-12-10T17:00+00:00",
    "jobs": {
     "JR-0102286": "2026-12-02",
     "JR-0103398": "2026-12-02",
@@ -37968,10 +37823,10 @@
    }
   }
  },
- "heartbeat": "2026-12-09",
+ "heartbeat": "2026-12-10",
  "since_heartbeat": {
-  "alerts": 51,
-  "hot": 14
+  "alerts": 0,
+  "hot": 0
  },
  "version": 1,
  "workday_limited": 0
