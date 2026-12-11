@@ -637,7 +637,7 @@
    "seeded": "2026-12-07"
   },
   "ashby/airwallex": {
-   "count": 529,
+   "count": 527,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -5995,7 +5995,7 @@
    "seeded": "2026-12-02"
   },
   "ashby/temporal": {
-   "count": 101,
+   "count": 102,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -6046,6 +6046,7 @@
     "797b2b7c-a7f6-4a9a-a092-232ed6dacc53": "2026-12-02",
     "7a1e439c-c349-4cd4-8490-6e22a62005bf": "2026-12-01",
     "7a8a7ed9-b569-450a-a649-a80db834a8f3": "2026-12-01",
+    "7af8784d-db74-43b1-ab0b-3a7604ddc9e2": "2026-12-11",
     "7b63cf37-2bdb-462c-858c-473167563623": "2026-12-01",
     "81cc8698-59f8-418a-85fd-1fc154b33ee4": "2026-12-01",
     "848e27dc-9f47-40ea-8608-172885a8a1d9": "2026-12-01",
@@ -6739,7 +6740,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-11T16:30+00:00",
+   "fetched": "2026-12-11T17:00+00:00",
    "jobs": {
     "102772753404175046": "2026-12-11",
     "103933499454431942": "2026-12-08",
@@ -7073,7 +7074,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/affirm": {
-   "count": 221,
+   "count": 222,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -7314,6 +7315,7 @@
     "8216747003": "2026-12-04",
     "8218344003": "2026-12-04",
     "8218346003": "2026-12-04",
+    "8219403003": "2026-12-11",
     "8219408003": "2026-12-05",
     "8219412003": "2026-12-01",
     "8220084003": "2026-12-01",
@@ -7337,7 +7339,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/airbnb": {
-   "count": 177,
+   "count": 174,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -7568,7 +7570,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/alpaca": {
-   "count": 71,
+   "count": 70,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -8830,7 +8832,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/braze": {
-   "count": 387,
+   "count": 392,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -13546,7 +13548,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/dropbox": {
-   "count": 98,
+   "count": 97,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -13656,28 +13658,7 @@
     "8471857": "2026-12-10"
    },
    "last_error": null,
-   "pending": {
-    "8301490": {
-     "company": "Dropbox",
-     "posted": "2026-12-10T16:21:37-05:00",
-     "queued": "2026-12-10",
-     "score": -3,
-     "tier": "digest",
-     "title": "Senior Atlassian Cloud Engineer, Confluence & AI Enablement",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=dropbox&token=8301490",
-     "where": "Remote \u00b7 Canada"
-    },
-    "8328492": {
-     "company": "Dropbox",
-     "posted": "2026-12-11T11:37:15-05:00",
-     "queued": "2026-12-11",
-     "score": -5,
-     "tier": "digest",
-     "title": "FDE & AI Platform Engineering Manager, Corp IT",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=dropbox&token=8328492",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/drweng": {
@@ -14987,7 +14968,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/gitlab": {
-   "count": 231,
+   "count": 229,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -17083,7 +17064,7 @@
    "seeded": "2026-12-07"
   },
   "greenhouse/life360": {
-   "count": 31,
+   "count": 32,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -17122,7 +17103,8 @@
     "8973133002": "2026-12-04",
     "8975439002": "2026-12-07",
     "8976756002": "2026-12-08",
-    "8977552002": "2026-12-08"
+    "8977552002": "2026-12-08",
+    "8982998002": "2026-12-11"
    },
    "last_error": null,
    "pending": {},
@@ -20814,7 +20796,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/stackadapt": {
-   "count": 77,
+   "count": 73,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -21928,18 +21910,7 @@
     "4762896005": "2026-12-10"
    },
    "last_error": null,
-   "pending": {
-    "4762896005": {
-     "company": "Tailscale",
-     "posted": "2026-12-10T17:59:53-05:00",
-     "queued": "2026-12-10",
-     "score": -4,
-     "tier": "digest",
-     "title": "Director, Production Engineering",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=tailscale&token=4762896005",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/thetradedesk": {
@@ -22161,7 +22132,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/toast": {
-   "count": 274,
+   "count": 275,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -22518,7 +22489,8 @@
     "8472679": "2026-12-10",
     "8472882": "2026-12-10",
     "8473112": "2026-12-10",
-    "8473122": "2026-12-10"
+    "8473122": "2026-12-10",
+    "8476672": "2026-12-11"
    },
    "last_error": null,
    "pending": {},
@@ -23208,7 +23180,7 @@
    "seeded": "2026-12-08"
   },
   "jsonld/careers-appliedsystems.icims.com": {
-   "count": 42,
+   "count": 41,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -28383,19 +28355,7 @@
     "fb2e2e18-ca4b-4323-8974-a479fd5618b7": "2026-12-08"
    },
    "last_error": null,
-   "pending": {
-    "bd17adc9-d35d-4d03-b37a-f26782859a8a": {
-     "company": "Shopify",
-     "day_only": true,
-     "posted": "2026-12-11T05:00:00+00:00",
-     "queued": "2026-12-11",
-     "score": -3,
-     "tier": "digest",
-     "title": "Lead Partner Solutions Architect, Cross-Border & Tax",
-     "url": "https://www.shopify.com/careers/lead-partner-solutions-architect-cross-border-tax_bd17adc9-d35d-4d03-b37a-f26782859a8a",
-     "where": "Remote \u00b7 Americas"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08"
   },
   "successfactors/careers-inc.nttdata.com": {
@@ -29877,18 +29837,7 @@
     "1457960000": "2026-12-11"
    },
    "last_error": null,
-   "pending": {
-    "1441479500": {
-     "company": "Rogers",
-     "posted": null,
-     "queued": "2026-12-10",
-     "score": -4,
-     "tier": "digest",
-     "title": "Solution Architect",
-     "url": "https://jobs.rogers.com/job/North-York-Solution-Architect-ON/1441479500/",
-     "where": "North York"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-07"
   },
   "successfactors/jobs.scotiabank.com": {
@@ -31451,25 +31400,14 @@
     "608898917": "2026-12-11"
    },
    "last_error": null,
-   "pending": {
-    "608889517": {
-     "company": "Scotiabank",
-     "posted": null,
-     "queued": "2026-12-11",
-     "score": -2,
-     "tier": "digest",
-     "title": "Solutions Architect - Web",
-     "url": "https://jobs.scotiabank.com/job/Toronto-Solutions-Architect-Web-ON-M5H-1A1/608889517/",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-07"
   },
   "workday/accenture.wd103/AccentureCareers": {
    "count": 120,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-11T16:30+00:00",
+   "fetched": "2026-12-11T17:00+00:00",
    "jobs": {
     "14822208": "2026-12-02",
     "14998366": "2026-12-09",
@@ -32809,7 +32747,7 @@
    "count": 162,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-11T16:30+00:00",
+   "fetched": "2026-12-11T17:00+00:00",
    "jobs": {
     "24792329": "2026-12-02",
     "25829568-1": "2026-12-02",
@@ -33089,7 +33027,7 @@
    "count": 42,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-11T16:30+00:00",
+   "fetched": "2026-12-11T17:00+00:00",
    "jobs": {
     "BF-REQ-2513": "2026-12-02",
     "BF-REQ-3129": "2026-12-02",
@@ -33458,10 +33396,10 @@
    }
   },
   "workday/equinix.wd1/External": {
-   "count": 44,
+   "count": 42,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-11T16:30+00:00",
+   "fetched": "2026-12-11T17:00+00:00",
    "jobs": {
     "JR-161800": "2026-12-02",
     "JR-162082": "2026-12-02",
@@ -33900,19 +33838,7 @@
     "R-2364": "2026-12-10"
    },
    "last_error": null,
-   "pending": {
-    "R-2364": {
-     "company": "Foresters",
-     "day_only": true,
-     "posted": "2026-12-10T05:00:00+00:00",
-     "queued": "2026-12-10",
-     "score": -2,
-     "tier": "digest",
-     "title": "Quality Assurance Engineer",
-     "url": "https://foresters.wd3.myworkdayjobs.com/ForestersFinancialCareers/job/Toronto-Ontario/Quality-Assurance-Engineer_R-2364/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -33936,7 +33862,7 @@
    "count": 27,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-11T16:30+00:00",
+   "fetched": "2026-12-11T17:00+00:00",
    "jobs": {
     "JR-202613499-1": "2026-12-02",
     "JR-202614896": "2026-12-02",
@@ -35367,19 +35293,7 @@
     "R-296268": "2026-12-10"
    },
    "last_error": null,
-   "pending": {
-    "R-296268": {
-     "company": "Mastercard",
-     "day_only": true,
-     "posted": "2026-12-10T05:00:00+00:00",
-     "queued": "2026-12-10",
-     "score": -2,
-     "tier": "digest",
-     "title": "Director, Foundry \u2013 Security Solutions Product Development",
-     "url": "https://mastercard.wd1.myworkdayjobs.com/CorporateCareers/job/Toronto-Canada/Director--Foundry---Security-Solutions-Product-Development_R-296268/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -35475,7 +35389,7 @@
    "count": 17,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-11T16:30+00:00",
+   "fetched": "2026-12-11T17:00+00:00",
    "jobs": {
     "AP-22952667-3": "2026-12-02",
     "AP-24150125-3": "2026-12-10",
@@ -35956,7 +35870,7 @@
    "count": 14,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-11T16:30+00:00",
+   "fetched": "2026-12-11T17:00+00:00",
    "jobs": {
     "JR2012546": "2026-12-02",
     "JR2012562": "2026-12-02",
@@ -36112,7 +36026,7 @@
    "count": 241,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-11T16:30+00:00",
+   "fetched": "2026-12-11T17:00+00:00",
    "jobs": {
     "R0134048-1": "2026-12-11",
     "R0134248-1": "2026-12-11",
@@ -36608,7 +36522,7 @@
    "count": 165,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-11T16:30+00:00",
+   "fetched": "2026-12-11T17:00+00:00",
    "jobs": {
     "R-0000163643-1": "2026-12-02",
     "R-0000164266-1": "2026-12-02",
@@ -37709,10 +37623,10 @@
    }
   },
   "workday/td.wd3/TD_Bank_Careers": {
-   "count": 236,
+   "count": 237,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-11T16:30+00:00",
+   "fetched": "2026-12-11T17:00+00:00",
    "jobs": {
     "R_1431479": "2026-12-02",
     "R_1440764": "2026-12-02",
@@ -38056,6 +37970,7 @@
     "R_1526223": "2026-12-07",
     "R_1526241-1": "2026-12-07",
     "R_1526263-1": "2026-12-10",
+    "R_1526362": "2026-12-11",
     "R_1526413": "2026-12-07",
     "R_1526472-1": "2026-12-08",
     "R_1526516": "2026-12-09",
@@ -38089,30 +38004,7 @@
     "R_1527119": "2026-12-10"
    },
    "last_error": null,
-   "pending": {
-    "R_1526586": {
-     "company": "TD",
-     "day_only": true,
-     "posted": "2026-12-10T05:00:00+00:00",
-     "queued": "2026-12-10",
-     "score": -1,
-     "tier": "digest",
-     "title": "Workday, Engineering Manager",
-     "url": "https://td.wd3.myworkdayjobs.com/TD_Bank_Careers/job/Toronto-Ontario/Workday--Engineering-Manager_R_1526586/apply",
-     "where": "Toronto"
-    },
-    "R_1527119": {
-     "company": "TD",
-     "day_only": true,
-     "posted": "2026-12-10T05:00:00+00:00",
-     "queued": "2026-12-10",
-     "score": -1,
-     "tier": "digest",
-     "title": "Software Engineer III - Salesforce Data 360",
-     "url": "https://td.wd3.myworkdayjobs.com/TD_Bank_Careers/job/Toronto-Ontario/Software-Engineer-III_R_1527119/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -38157,10 +38049,10 @@
    }
   },
   "workday/thomsonreuters.wd5/External_Career_Site": {
-   "count": 91,
+   "count": 92,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-11T16:30+00:00",
+   "fetched": "2026-12-11T17:00+00:00",
    "jobs": {
     "JREQ196458-3": "2026-12-02",
     "JREQ198518-1": "2026-12-02",
@@ -38245,6 +38137,7 @@
     "JREQ205598": "2026-12-02",
     "JREQ205637": "2026-12-02",
     "JREQ205670": "2026-12-02",
+    "JREQ205722": "2026-12-11",
     "JREQ205738": "2026-12-02",
     "JREQ205742": "2026-12-02",
     "JREQ205792": "2026-12-02",
@@ -38785,7 +38678,7 @@
    "count": 18,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-11T16:30+00:00",
+   "fetched": "2026-12-11T17:00+00:00",
    "jobs": {
     "JR-0102286": "2026-12-02",
     "JR-0103398": "2026-12-02",
@@ -38844,10 +38737,10 @@
    }
   }
  },
- "heartbeat": "2026-12-10",
+ "heartbeat": "2026-12-11",
  "since_heartbeat": {
-  "alerts": 38,
-  "hot": 14
+  "alerts": 0,
+  "hot": 0
  },
  "version": 1,
  "workday_limited": 0
