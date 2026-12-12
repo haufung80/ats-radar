@@ -6018,18 +6018,7 @@
     "edc814cf-73ef-4951-92a0-450217fb123b": "2026-12-07"
    },
    "last_error": null,
-   "pending": {
-    "3f0900d0-f1d7-4b83-a31a-7561645331f6": {
-     "company": "Solink",
-     "posted": "2026-12-11T20:12:15.597000+00:00",
-     "queued": "2026-12-11",
-     "score": -1,
-     "tier": "digest",
-     "title": "Senior AI/ML Engineer",
-     "url": "https://jobs.ashbyhq.com/solink/3f0900d0-f1d7-4b83-a31a-7561645331f6/application",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-07"
   },
   "ashby/stream": {
@@ -6447,18 +6436,7 @@
     "1970393557132511": "2026-12-10"
    },
    "last_error": null,
-   "pending": {
-    "1970393557107264": {
-     "company": "Microsoft",
-     "posted": "2026-12-11T19:45:25+00:00",
-     "queued": "2026-12-11",
-     "score": -5,
-     "tier": "digest",
-     "title": "Cloud & AI Data Solution Engineer",
-     "url": "https://apply.careers.microsoft.com/careers/job/1970393557107264",
-     "where": "Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08"
   },
   "eightfold/careers.qualcomm.com": {
@@ -6840,7 +6818,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T16:30+00:00",
+   "fetched": "2026-12-12T17:00+00:00",
    "jobs": {
     "102772753404175046": "2026-12-11",
     "103933499454431942": "2026-12-08",
@@ -10737,18 +10715,7 @@
     "8983324002": "2026-12-11"
    },
    "last_error": null,
-   "pending": {
-    "8983324002": {
-     "company": "Censys",
-     "posted": "2026-12-11T16:55:57-05:00",
-     "queued": "2026-12-11",
-     "score": -4,
-     "tier": "digest",
-     "title": "Senior Staff Frontend Design Engineer",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=censys&token=8983324002",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/chime": {
@@ -13641,18 +13608,7 @@
     "8474694": "2026-12-11"
    },
    "last_error": null,
-   "pending": {
-    "8448180": {
-     "company": "Datadog",
-     "posted": "2026-12-11T14:14:18-05:00",
-     "queued": "2026-12-11",
-     "score": -3,
-     "tier": "digest",
-     "title": "Senior Sales Engineer - Majors (Canada)",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=datadog&token=8448180",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/dominodatalab": {
@@ -18694,18 +18650,7 @@
     "5321518007": "2026-12-09"
    },
    "last_error": null,
-   "pending": {
-    "5320916007": {
-     "company": "Nexaminds",
-     "posted": "2026-12-11T18:02:42-05:00",
-     "queued": "2026-12-11",
-     "score": -2,
-     "tier": "digest",
-     "title": "AI Forward Deployed Engineer",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=nexaminds&token=5320916007",
-     "where": "Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08"
   },
   "greenhouse/nmi": {
@@ -26633,7 +26578,7 @@
    "seeded": "2026-12-08"
   },
   "jsonld/jobs.intuit.com": {
-   "count": 628,
+   "count": 626,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -33154,7 +33099,7 @@
    "count": 161,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T16:30+00:00",
+   "fetched": "2026-12-12T17:00+00:00",
    "jobs": {
     "24792329": "2026-12-02",
     "25829568-1": "2026-12-02",
@@ -33806,7 +33751,7 @@
    "count": 42,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T16:30+00:00",
+   "fetched": "2026-12-12T17:00+00:00",
    "jobs": {
     "JR-161800": "2026-12-02",
     "JR-162082": "2026-12-02",
@@ -33892,7 +33837,7 @@
    "count": 105,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T16:30+00:00",
+   "fetched": "2026-12-12T17:00+00:00",
    "jobs": {
     "J60801": "2026-12-02",
     "J61196": "2026-12-02",
@@ -34122,7 +34067,7 @@
    "count": 4,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T16:30+00:00",
+   "fetched": "2026-12-12T17:00+00:00",
    "jobs": {
     "JR0308003": "2026-12-02",
     "JR0308956": "2026-12-02",
@@ -34166,7 +34111,7 @@
    "count": 2,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T16:30+00:00",
+   "fetched": "2026-12-12T17:00+00:00",
    "jobs": {
     "R-10404852": "2026-12-02",
     "R-10408259": "2026-12-07"
@@ -34304,19 +34249,7 @@
     "JR-202625736-1": "2026-12-11"
    },
    "last_error": null,
-   "pending": {
-    "JR-202625736-1": {
-     "company": "General Motors",
-     "day_only": true,
-     "posted": "2026-12-11T05:00:00+00:00",
-     "queued": "2026-12-11",
-     "score": -1,
-     "tier": "digest",
-     "title": "Sr. Safety Design Software Architect - AV",
-     "url": "https://generalmotors.wd5.myworkdayjobs.com/Careers_GM/job/Remote---Canada/Sr-Safety-Design-Software-Architect---AV_JR-202625736-1/apply",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -34761,7 +34694,7 @@
    "count": 35,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T16:30+00:00",
+   "fetched": "2026-12-12T17:00+00:00",
    "jobs": {
     "REQ-2030": "2026-12-02",
     "REQ-2163-1": "2026-12-02",
@@ -35688,7 +35621,7 @@
    "count": 19,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T16:30+00:00",
+   "fetched": "2026-12-12T17:00+00:00",
    "jobs": {
     "R-277801": "2026-12-02",
     "R-281296": "2026-12-02",
@@ -35756,7 +35689,7 @@
    "count": 22,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T16:30+00:00",
+   "fetched": "2026-12-12T17:00+00:00",
    "jobs": {
     "JR105614": "2026-12-02",
     "JR105747": "2026-12-02",
@@ -36419,7 +36352,7 @@
    "count": 13,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T16:30+00:00",
+   "fetched": "2026-12-12T17:00+00:00",
    "jobs": {
     "JR2012546": "2026-12-02",
     "JR2012562": "2026-12-02",
@@ -36575,7 +36508,7 @@
    "count": 243,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T16:30+00:00",
+   "fetched": "2026-12-12T17:00+00:00",
    "jobs": {
     "R0134048-1": "2026-12-11",
     "R0134248-1": "2026-12-11",
@@ -37078,7 +37011,7 @@
    "count": 172,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T16:30+00:00",
+   "fetched": "2026-12-12T17:00+00:00",
    "jobs": {
     "R-0000163643-1": "2026-12-02",
     "R-0000164266-1": "2026-12-02",
@@ -38155,7 +38088,7 @@
    "count": 242,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T16:30+00:00",
+   "fetched": "2026-12-12T17:00+00:00",
    "jobs": {
     "R_1431479": "2026-12-02",
     "R_1440764": "2026-12-02",
@@ -38592,7 +38525,7 @@
    "count": 91,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T16:30+00:00",
+   "fetched": "2026-12-12T17:00+00:00",
    "jobs": {
     "JREQ196458-3": "2026-12-02",
     "JREQ198518-1": "2026-12-02",
@@ -38894,7 +38827,7 @@
    "count": 4,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T16:30+00:00",
+   "fetched": "2026-12-12T17:00+00:00",
    "jobs": {
     "R0071963": "2026-12-02",
     "R0072082-1": "2026-12-02",
@@ -39048,7 +38981,7 @@
    "count": 7,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T16:30+00:00",
+   "fetched": "2026-12-12T17:00+00:00",
    "jobs": {
     "REF088945W-1": "2026-12-02",
     "REF089265W": "2026-12-02",
@@ -39218,7 +39151,7 @@
    "count": 18,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T16:30+00:00",
+   "fetched": "2026-12-12T17:00+00:00",
    "jobs": {
     "JR-0102286": "2026-12-02",
     "JR-0103398": "2026-12-02",
@@ -39277,10 +39210,10 @@
    }
   }
  },
- "heartbeat": "2026-12-11",
+ "heartbeat": "2026-12-12",
  "since_heartbeat": {
-  "alerts": 32,
-  "hot": 8
+  "alerts": 0,
+  "hot": 0
  },
  "version": 1,
  "workday_limited": 0
