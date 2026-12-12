@@ -6384,7 +6384,7 @@
    "count": 42,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T06:40+00:00",
+   "fetched": "2026-12-12T07:10+00:00",
    "jobs": {
     "1970393556866298": "2026-12-08",
     "1970393556928710": "2026-12-08",
@@ -6455,7 +6455,7 @@
    "count": 106,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T06:40+00:00",
+   "fetched": "2026-12-12T07:10+00:00",
    "jobs": {
     "446714907262": "2026-12-08",
     "446714907756": "2026-12-08",
@@ -6601,7 +6601,7 @@
    "count": 5,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T06:40+00:00",
+   "fetched": "2026-12-12T07:10+00:00",
    "jobs": {
     "563774612353223": "2026-12-08",
     "563774612377287": "2026-12-08",
@@ -6618,7 +6618,7 @@
    "count": 109,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T06:40+00:00",
+   "fetched": "2026-12-12T07:10+00:00",
    "jobs": {
     "1443152973457": "2026-12-08",
     "1443152973481": "2026-12-08",
@@ -28695,7 +28695,7 @@
    "count": 1206,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-12T06:10+00:00",
+   "fetched": "2026-12-12T07:10+00:00",
    "jobs": {
     "1280551300": "2026-12-08",
     "1303477800": "2026-12-08",
@@ -32135,8 +32135,8 @@
   "workday/bdo.wd3/BDO": {
    "count": 87,
    "empty_warned": false,
-   "fails": 0,
-   "fetched": "2026-12-12T06:30+00:00",
+   "fails": 1,
+   "fetched": "2026-12-12T07:10+00:00",
    "jobs": {
     "JR4854": "2026-12-07",
     "JR5256": "2026-12-07",
@@ -32233,7 +32233,7 @@
     "JR7510-1": "2026-12-11",
     "JR7518": "2026-12-11"
    },
-   "last_error": null,
+   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
    "pending": {},
    "seeded": "2026-12-07",
    "workday_plan": {
@@ -32956,8 +32956,8 @@
   "workday/ciena.wd5/Careers": {
    "count": 67,
    "empty_warned": false,
-   "fails": 0,
-   "fetched": "2026-12-12T06:30+00:00",
+   "fails": 1,
+   "fetched": "2026-12-12T07:10+00:00",
    "jobs": {
     "R030255": "2026-12-02",
     "R030533": "2026-12-02",
@@ -33043,7 +33043,7 @@
     "R032236": "2026-12-10",
     "R032245-1": "2026-12-08"
    },
-   "last_error": null,
+   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -33663,8 +33663,8 @@
   "workday/elementfleet.wd3/External_Career_Site": {
    "count": 5,
    "empty_warned": false,
-   "fails": 0,
-   "fetched": "2026-12-12T06:30+00:00",
+   "fails": 1,
+   "fetched": "2026-12-12T07:10+00:00",
    "jobs": {
     "R106000-1": "2026-12-07",
     "R106027": "2026-12-07",
@@ -33672,7 +33672,7 @@
     "R106057-1": "2026-12-07",
     "R106089": "2026-12-09"
    },
-   "last_error": null,
+   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
    "pending": {},
    "seeded": "2026-12-07",
    "workday_plan": {
@@ -34398,8 +34398,8 @@
   "workday/guidewire.wd5/external": {
    "count": 16,
    "empty_warned": false,
-   "fails": 0,
-   "fetched": "2026-12-12T06:30+00:00",
+   "fails": 1,
+   "fetched": "2026-12-12T07:10+00:00",
    "jobs": {
     "JR_14342": "2026-12-08",
     "JR_14343": "2026-12-08",
@@ -34418,7 +34418,7 @@
     "JR_15524": "2026-12-08",
     "JR_15571": "2026-12-10"
    },
-   "last_error": null,
+   "last_error": "TimeoutError: The read operation timed out",
    "pending": {},
    "seeded": "2026-12-08",
    "workday_plan": {
@@ -34530,8 +34530,8 @@
   "workday/imcoinvest.wd3/IMCO": {
    "count": 16,
    "empty_warned": false,
-   "fails": 0,
-   "fetched": "2026-12-12T06:30+00:00",
+   "fails": 1,
+   "fetched": "2026-12-12T07:10+00:00",
    "jobs": {
     "R26-128-1": "2026-12-07",
     "R26-131-1": "2026-12-07",
@@ -34554,7 +34554,7 @@
     "R26-191-1": "2026-12-07",
     "R26-208-1": "2026-12-11"
    },
-   "last_error": null,
+   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
    "pending": {},
    "seeded": "2026-12-07",
    "workday_plan": {
@@ -35203,8 +35203,8 @@
   "workday/magna.wd3/Magna": {
    "count": 168,
    "empty_warned": false,
-   "fails": 0,
-   "fetched": "2026-12-12T06:30+00:00",
+   "fails": 1,
+   "fetched": "2026-12-12T07:10+00:00",
    "jobs": {
     "R00197990": "2026-12-07",
     "R00198482": "2026-12-07",
@@ -35388,7 +35388,7 @@
     "R00273241": "2026-12-10",
     "R00273244": "2026-12-11"
    },
-   "last_error": null,
+   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
    "pending": {},
    "seeded": "2026-12-07",
    "workday_plan": {
@@ -37632,8 +37632,8 @@
   "workday/simcorp.wd3/SimCorp_Jobs": {
    "count": 13,
    "empty_warned": false,
-   "fails": 0,
-   "fetched": "2026-12-12T06:30+00:00",
+   "fails": 1,
+   "fetched": "2026-12-12T07:10+00:00",
    "jobs": {
     "R-211109": "2026-12-07",
     "R-211185": "2026-12-07",
@@ -37649,7 +37649,7 @@
     "R-212874": "2026-12-07",
     "R-212876": "2026-12-07"
    },
-   "last_error": null,
+   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
    "pending": {},
    "seeded": "2026-12-07",
    "workday_plan": {
@@ -37833,15 +37833,15 @@
   "workday/ssctech.wd1/SSCTechnologies": {
    "count": 3,
    "empty_warned": false,
-   "fails": 0,
-   "fetched": "2026-12-12T06:30+00:00",
+   "fails": 1,
+   "fetched": "2026-12-12T07:10+00:00",
    "jobs": {
     "R45458-1": "2026-12-02",
     "R45794-1": "2026-12-02",
     "R45795": "2026-12-02",
     "R47338-1": "2026-12-02"
    },
-   "last_error": null,
+   "last_error": "TimeoutError: The read operation timed out",
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -38043,8 +38043,8 @@
   "workday/talentmanagementsolution.wd3/jonassoftwarecanada": {
    "count": 8,
    "empty_warned": false,
-   "fails": 0,
-   "fetched": "2026-12-12T06:30+00:00",
+   "fails": 1,
+   "fetched": "2026-12-12T07:10+00:00",
    "jobs": {
     "R48684-1": "2026-12-02",
     "R49412-2": "2026-12-02",
@@ -38059,7 +38059,7 @@
     "R55343-1": "2026-12-02",
     "R55694": "2026-12-04"
    },
-   "last_error": null,
+   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -39069,15 +39069,15 @@
   "workday/volarisgroup.wd3/BiblioCommons": {
    "count": 3,
    "empty_warned": false,
-   "fails": 0,
-   "fetched": "2026-12-12T06:30+00:00",
+   "fails": 1,
+   "fetched": "2026-12-12T07:10+00:00",
    "jobs": {
     "R66447": "2026-12-02",
     "R70510": "2026-12-02",
     "R72454": "2026-12-02",
     "R72456": "2026-12-02"
    },
-   "last_error": null,
+   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
