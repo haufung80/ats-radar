@@ -498,28 +498,7 @@
     "99559": "2026-12-08"
    },
    "last_error": null,
-   "pending": {
-    "105631": {
-     "company": "AMD",
-     "posted": "2026-12-14T18:35:00+00:00",
-     "queued": "2026-12-14",
-     "score": -6,
-     "tier": "digest",
-     "title": "Design Verification Engineer Manager",
-     "url": "https://canadacareers-amd.icims.com/jobs/105631/login",
-     "where": "Markham"
-    },
-    "107149": {
-     "company": "AMD",
-     "posted": "2026-12-14T18:24:00+00:00",
-     "queued": "2026-12-14",
-     "score": -5,
-     "tier": "digest",
-     "title": "Analog/Mixed-Signal SerDes Design Engineer",
-     "url": "https://canadacareers-amd.icims.com/jobs/107149/login",
-     "where": "Markham"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08"
   },
   "ashby/1password": {
@@ -3865,7 +3844,7 @@
    "seeded": "2026-12-02"
   },
   "ashby/openai": {
-   "count": 906,
+   "count": 905,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -6585,18 +6564,7 @@
     "1970393557133877": "2026-12-14"
    },
    "last_error": null,
-   "pending": {
-    "1970393557133727": {
-     "company": "Microsoft",
-     "posted": "2026-12-15T16:31:20+00:00",
-     "queued": "2026-12-15",
-     "score": -1,
-     "tier": "digest",
-     "title": "AI Applications Solution Engineer (SE)",
-     "url": "https://apply.careers.microsoft.com/careers/job/1970393557133727",
-     "where": "Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08"
   },
   "eightfold/careers.qualcomm.com": {
@@ -6722,25 +6690,14 @@
     "446722681513": "2026-12-14"
    },
    "last_error": null,
-   "pending": {
-    "446722681513": {
-     "company": "Qualcomm",
-     "posted": "2026-12-14T00:00:00+00:00",
-     "queued": "2026-12-14",
-     "score": -5,
-     "tier": "digest",
-     "title": "Digital Display Interface ASIC Design Engineer (Engineer to Senior)",
-     "url": "https://careers.qualcomm.com/careers/job/446722681513",
-     "where": "Markham"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08"
   },
   "eightfold/fortive.eightfold.ai": {
    "count": 12,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "893396797012": "2026-12-08",
     "893397474596": "2026-12-08",
@@ -6909,18 +6866,7 @@
     "1443155005085": "2026-12-14"
    },
    "last_error": null,
-   "pending": {
-    "1443154244406": {
-     "company": "Autodesk",
-     "posted": "2026-12-15T00:00:00+00:00",
-     "queued": "2026-12-15",
-     "score": -1,
-     "tier": "digest",
-     "title": "Senior Software Developer, Frontend",
-     "url": "https://jobs.autodesk.com/careers/job/1443154244406",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08"
   },
   "eightfold/jobs.ericsson.com": {
@@ -7006,7 +6952,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "102772753404175046": "2026-12-11",
     "103933499454431942": "2026-12-08",
@@ -7048,7 +6994,7 @@
    "seeded": "2026-12-08"
   },
   "greenhouse/adyen": {
-   "count": 235,
+   "count": 234,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -7959,22 +7905,11 @@
     "6293312004": "2026-12-15"
    },
    "last_error": null,
-   "pending": {
-    "6293312004": {
-     "company": "Alpaca",
-     "posted": "2026-12-15T11:29:08-05:00",
-     "queued": "2026-12-15",
-     "score": -4,
-     "tier": "digest",
-     "title": "Developer Relations Manager, Trading API",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=alpaca&token=6293312004",
-     "where": "Remote \u00b7 Americas"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-07"
   },
   "greenhouse/anthropic": {
-   "count": 716,
+   "count": 717,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -8802,6 +8737,7 @@
     "5510787008": "2026-12-14",
     "5510789008": "2026-12-15",
     "5510792008": "2026-12-15",
+    "5510796008": "2026-12-15",
     "5510980008": "2026-12-15"
    },
    "last_error": null,
@@ -8965,7 +8901,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/block": {
-   "count": 182,
+   "count": 181,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -9199,7 +9135,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/braze": {
-   "count": 399,
+   "count": 398,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -11147,18 +11083,7 @@
     "8980088002": "2026-12-14"
    },
    "last_error": null,
-   "pending": {
-    "8980088002": {
-     "company": "CircleCI",
-     "posted": "2026-12-14T12:31:46-05:00",
-     "queued": "2026-12-14",
-     "score": -2,
-     "tier": "digest",
-     "title": "Engineering Manager, Execution",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=circleci&token=8980088002",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-07"
   },
   "greenhouse/cloudflare": {
@@ -13506,7 +13431,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/datadog": {
-   "count": 398,
+   "count": 399,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -13970,6 +13895,7 @@
     "8462830": "2026-12-08",
     "8463973": "2026-12-15",
     "8469403": "2026-12-11",
+    "8469588": "2026-12-15",
     "8471144": "2026-12-10",
     "8471177": "2026-12-15",
     "8472017": "2026-12-10",
@@ -18071,7 +17997,7 @@
    "seeded": "2026-12-07"
   },
   "greenhouse/mongodb": {
-   "count": 448,
+   "count": 447,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -18617,7 +18543,8 @@
     "8484559": "2026-12-14",
     "8486834": "2026-12-14",
     "8487206": "2026-12-15",
-    "8487283": "2026-12-15"
+    "8487283": "2026-12-15",
+    "8487846": "2026-12-15"
    },
    "last_error": null,
    "pending": {},
@@ -20321,7 +20248,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/reddit": {
-   "count": 180,
+   "count": 179,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -20933,7 +20860,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/samsara": {
-   "count": 315,
+   "count": 316,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -21221,6 +21148,7 @@
     "8382746": "2026-12-01",
     "8383258": "2026-12-01",
     "8384192": "2026-12-01",
+    "8384752": "2026-12-15",
     "8386022": "2026-12-01",
     "8386261": "2026-12-01",
     "8387002": "2026-12-01",
@@ -21724,7 +21652,7 @@
    "seeded": "2026-12-07"
   },
   "greenhouse/stripe": {
-   "count": 735,
+   "count": 736,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -22333,6 +22261,7 @@
     "8324997": "2026-12-01",
     "8325009": "2026-12-01",
     "8325019": "2026-12-01",
+    "8325023": "2026-12-15",
     "8325807": "2026-12-01",
     "8326098": "2026-12-01",
     "8326105": "2026-12-01",
@@ -22730,21 +22659,11 @@
     "4764384005": "2026-12-14",
     "4764415005": "2026-12-15",
     "4764509005": "2026-12-14",
-    "4764527005": "2026-12-14"
+    "4764527005": "2026-12-14",
+    "4764781005": "2026-12-15"
    },
    "last_error": null,
-   "pending": {
-    "4764382005": {
-     "company": "Tailscale",
-     "posted": "2026-12-14T14:25:13-05:00",
-     "queued": "2026-12-14",
-     "score": -2,
-     "tier": "digest",
-     "title": "Security Operations Engineer",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=tailscale&token=4764382005",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/thetradedesk": {
@@ -22971,7 +22890,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/toast": {
-   "count": 287,
+   "count": 291,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -23253,6 +23172,7 @@
     "8402957": "2026-12-02",
     "8403418": "2026-12-02",
     "8405555": "2026-12-02",
+    "8405968": "2026-12-15",
     "8406160": "2026-12-02",
     "8406202": "2026-12-02",
     "8406848": "2026-12-02",
@@ -23349,6 +23269,7 @@
     "8486239": "2026-12-14",
     "8486242": "2026-12-14",
     "8486426": "2026-12-14",
+    "8486745": "2026-12-15",
     "8486759": "2026-12-15",
     "8486763": "2026-12-15",
     "8486767": "2026-12-15",
@@ -23368,6 +23289,7 @@
     "8486819": "2026-12-15",
     "8486821": "2026-12-15",
     "8486823": "2026-12-15",
+    "8486825": "2026-12-15",
     "8487442": "2026-12-15",
     "8487452": "2026-12-15",
     "8487479": "2026-12-15",
@@ -23376,7 +23298,8 @@
     "8487536": "2026-12-15",
     "8487537": "2026-12-15",
     "8487555": "2026-12-15",
-    "8487577": "2026-12-15"
+    "8487577": "2026-12-15",
+    "8487839": "2026-12-15"
    },
    "last_error": null,
    "pending": {},
@@ -23812,7 +23735,7 @@
    "seeded": "2026-12-08"
   },
   "greenhouse/virtu": {
-   "count": 38,
+   "count": 39,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -24084,19 +24007,7 @@
     "149150": "2026-12-14"
    },
    "last_error": null,
-   "pending": {
-    "149150": {
-     "company": "IBM",
-     "day_only": true,
-     "posted": "2026-12-14T05:00:00+00:00",
-     "queued": "2026-12-14",
-     "score": -5,
-     "tier": "digest",
-     "title": "Senior Solution Architect. RH Tech Sales",
-     "url": "https://careers.ibm.com/careers/JobDetail?jobId=149150",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08"
   },
   "jsonld/careers-appliedsystems.icims.com": {
@@ -27332,7 +27243,7 @@
    "seeded": "2026-12-08"
   },
   "jsonld/jobs.intuit.com": {
-   "count": 617,
+   "count": 618,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -32669,7 +32580,7 @@
    "count": 120,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "14822208": "2026-12-02",
     "14998366": "2026-12-09",
@@ -33027,7 +32938,7 @@
    "count": 83,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "JR4854": "2026-12-07",
     "JR5256": "2026-12-07",
@@ -33498,7 +33409,7 @@
    "count": 51,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "R1000870-1": "2026-12-02",
     "R1001099-1": "2026-12-02",
@@ -33667,10 +33578,10 @@
    }
   },
   "workday/cibc.wd3/search": {
-   "count": 73,
+   "count": 76,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "2608259-1": "2026-12-02",
     "2611743": "2026-12-11",
@@ -33831,6 +33742,7 @@
     "2625537": "2026-12-14",
     "2625543": "2026-12-09",
     "2625565": "2026-12-14",
+    "2625579": "2026-12-15",
     "2625596": "2026-12-09",
     "2625603": "2026-12-14",
     "2625609": "2026-12-09",
@@ -34058,7 +33970,7 @@
    "count": 176,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "24792329": "2026-12-02",
     "25829568-1": "2026-12-02",
@@ -34357,7 +34269,7 @@
    "count": 44,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "BF-REQ-2513": "2026-12-02",
     "BF-REQ-3129": "2026-12-02",
@@ -34489,7 +34401,7 @@
    "count": 28,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "JR00351": "2026-12-02",
     "JR00352": "2026-12-02",
@@ -34731,7 +34643,7 @@
    "count": 39,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "JR-161800": "2026-12-02",
     "JR-162082": "2026-12-02",
@@ -35203,7 +35115,7 @@
    "count": 29,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "JR-202613499-1": "2026-12-02",
     "JR-202614896": "2026-12-02",
@@ -36761,7 +36673,7 @@
    "count": 19,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "AP-22952667-3": "2026-12-02",
     "AP-24150125-3": "2026-12-10",
@@ -37354,7 +37266,7 @@
    "count": 13,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "JR2012546": "2026-12-02",
     "JR2012562": "2026-12-02",
@@ -38049,7 +37961,7 @@
    "count": 219,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "R-0000035680": "2026-12-15",
     "R-0000163643-1": "2026-12-02",
@@ -38276,6 +38188,7 @@
     "R-0000194211": "2026-12-09",
     "R-0000194213-1": "2026-12-09",
     "R-0000194220-2": "2026-12-10",
+    "R-0000194221-1": "2026-12-15",
     "R-0000194229-1": "2026-12-09",
     "R-0000194237-2": "2026-12-09",
     "R-0000194238-1": "2026-12-09",
@@ -39188,10 +39101,10 @@
    }
   },
   "workday/td.wd3/TD_Bank_Careers": {
-   "count": 219,
+   "count": 217,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "R_1431479": "2026-12-02",
     "R_1440764": "2026-12-02",
@@ -39640,7 +39553,7 @@
    "count": 92,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "JREQ196458-3": "2026-12-02",
     "JREQ198518-1": "2026-12-02",
@@ -39812,7 +39725,7 @@
    "count": 42,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "R-5999": "2026-12-02",
     "R-6055": "2026-12-02",
@@ -40268,7 +40181,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-15T16:30+00:00",
+   "fetched": "2026-12-15T17:00+00:00",
    "jobs": {
     "JR-0102286": "2026-12-02",
     "JR-0103398": "2026-12-02",
@@ -40329,10 +40242,10 @@
    }
   }
  },
- "heartbeat": "2026-12-14",
+ "heartbeat": "2026-12-15",
  "since_heartbeat": {
-  "alerts": 54,
-  "hot": 19
+  "alerts": 0,
+  "hot": 0
  },
  "version": 1,
  "workday_limited": 0
