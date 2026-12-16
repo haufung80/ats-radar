@@ -12059,7 +12059,9 @@
     "6291959004": "2026-12-14",
     "6291987004": "2026-12-14",
     "6293258004": "2026-12-15",
-    "6293472004": "2026-12-15"
+    "6293472004": "2026-12-15",
+    "6296542004": "2026-12-16",
+    "6296558004": "2026-12-16"
    },
    "last_error": null,
    "pending": {},
@@ -12677,7 +12679,7 @@
    "seeded": "2026-12-07"
   },
   "greenhouse/databricks": {
-   "count": 780,
+   "count": 779,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -20524,7 +20526,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/questrade": {
-   "count": 79,
+   "count": 78,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -21010,7 +21012,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/robinhood": {
-   "count": 185,
+   "count": 184,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -23317,7 +23319,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/toast": {
-   "count": 309,
+   "count": 308,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -25054,7 +25056,7 @@
    "seeded": "2026-12-08"
   },
   "jsonld/careers.munichre.com": {
-   "count": 1707,
+   "count": 1704,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -29886,7 +29888,7 @@
    "count": 1187,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-16T17:10+00:00",
+   "fetched": "2026-12-16T18:10+00:00",
    "jobs": {
     "1280551300": "2026-12-08",
     "1303477800": "2026-12-08",
@@ -35048,7 +35050,7 @@
    "count": 28,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-16T17:40+00:00",
+   "fetched": "2026-12-16T18:10+00:00",
    "jobs": {
     "JR00351": "2026-12-02",
     "JR00352": "2026-12-02",
@@ -36942,7 +36944,7 @@
    "count": 111,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-16T17:40+00:00",
+   "fetched": "2026-12-16T18:10+00:00",
    "jobs": {
     "JR25081344": "2026-12-02",
     "JR26031798-1": "2026-12-02",
@@ -37123,6 +37125,7 @@
    },
    "last_error": null,
    "pending": {},
+   "refused": 1,
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -39626,7 +39629,7 @@
    "count": 21,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-16T17:40+00:00",
+   "fetched": "2026-12-16T18:10+00:00",
    "jobs": {
     "JR00106798": "2026-12-02",
     "JR00106806": "2026-12-02",
@@ -39683,6 +39686,7 @@
    },
    "last_error": null,
    "pending": {},
+   "refused": 1,
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -39720,7 +39724,7 @@
    "count": 10,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-16T17:40+00:00",
+   "fetched": "2026-12-16T18:10+00:00",
    "jobs": {
     "JR1045340": "2026-12-02",
     "JR1045642-1": "2026-12-02",
@@ -40504,7 +40508,7 @@
    "count": 41,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-16T17:40+00:00",
+   "fetched": "2026-12-16T18:10+00:00",
    "jobs": {
     "R-5999": "2026-12-02",
     "R-6055": "2026-12-02",
@@ -40558,6 +40562,7 @@
    },
    "last_error": null,
    "pending": {},
+   "refused": 1,
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
