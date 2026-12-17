@@ -6880,7 +6880,7 @@
    "count": 11,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "893396797012": "2026-12-08",
     "893397474596": "2026-12-08",
@@ -7067,7 +7067,7 @@
    "count": 13,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "563121774641894": "2026-12-08",
     "563121775279366": "2026-12-08",
@@ -7103,7 +7103,7 @@
    "count": 30,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "549799014523": "2026-12-08",
     "549799033118": "2026-12-08",
@@ -7150,7 +7150,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "102772753404175046": "2026-12-11",
     "103933499454431942": "2026-12-08",
@@ -34191,7 +34191,7 @@
    "count": 7,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "JR1077021": "2026-12-02",
     "JR1084904": "2026-12-02",
@@ -34220,12 +34220,12 @@
       "00c4df2756e7100076736f51c5de0000",
       "dfa6c462630f103827c7acccb63f5607",
       "00c4df2756e710007587ed6e243b0000",
-      "dfa6c462630f103827c7a57bf08f5601",
-      "00c4df2756e7100075d377e0aedc0000"
+      "00c4df2756e7100075d377e0aedc0000",
+      "dfa6c462630f103827c7a57bf08f5601"
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -34234,7 +34234,7 @@
    "count": 26,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "R2044830-1": "2026-12-02",
     "R2047917-1": "2026-12-02",
@@ -34279,9 +34279,9 @@
       "34b4fd925ceb1001eb56826aa74b0000",
       "34b4fd925ceb1001eb57163fadea0000",
       "34b4fd925ceb1001eb56a600453f0000",
-      "34b4fd925ceb1001eb571fdf5b410000",
       "8d5b9123d198014fb96e6c273741ed93",
       "28347e57c9c21000fd1b6efb5e2b0000",
+      "34b4fd925ceb1001eb571fdf5b410000",
       "3653fa437add1001ec0b19f44fd00000",
       "3653fa437add1001ec0a8650625f0000",
       "34b4fd925ceb1001eb5693ea71dc0000",
@@ -34294,16 +34294,16 @@
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
   },
   "workday/canadiantirecorporation.wd3/enterprise_external_careers_site": {
-   "count": 32,
+   "count": 31,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "JR100656": "2026-12-02",
     "JR132785": "2026-12-02",
@@ -34370,11 +34370,10 @@
       "a4710df742e51025f25091724c250000",
       "a4710df742e51025f2509c45f9950000",
       "a4710df742e51025f250950e29ec0000",
+      "a4710df742e51025f2508a3c64f10000",
       "a4710df742e51025f25098a98f6a0000",
       "a4710df742e51025f250903e97120000",
-      "a4710df742e51025f2508c0984b30000",
       "a4710df742e51025f2508b6fee300000",
-      "a4710df742e51025f2508a3c64f10000",
       "a4710df742e51025f2509f47887c0000"
      ],
      "locationCountry": [
@@ -34382,7 +34381,7 @@
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -34391,7 +34390,7 @@
    "count": 51,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "R1000870-1": "2026-12-02",
     "R1001099-1": "2026-12-02",
@@ -34490,7 +34489,7 @@
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -34499,7 +34498,7 @@
    "count": 32,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "JR4895": "2026-12-02",
     "JR4956": "2026-12-02",
@@ -34556,16 +34555,16 @@
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
   },
   "workday/cibc.wd3/search": {
-   "count": 81,
+   "count": 74,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "2608259-1": "2026-12-02",
     "2611743": "2026-12-11",
@@ -34767,16 +34766,14 @@
       "4bbe6c74e8a701c2f88e2ea881011f10",
       "4bbe6c74e8a7013acad236a881013510",
       "4bbe6c74e8a70132da752ca881011910",
-      "4bbe6c74e8a7011e314d36a881013310",
       "4bbe6c74e8a7013edb3931a881012710",
-      "678f7c5a7b70100112c0e8c658a10000",
+      "4bbe6c74e8a7011e314d36a881013310",
       "4bbe6c74e8a7011c6e1c34a881012d10",
-      "affbe1c623ee10019e7a248dabd30000",
-      "4bbe6c74e8a701716ad134a881012f10"
+      "affbe1c623ee10019e7a248dabd30000"
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -34785,7 +34782,7 @@
    "count": 67,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "R030255": "2026-12-02",
     "R030533": "2026-12-02",
@@ -34903,7 +34900,7 @@
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -34977,7 +34974,7 @@
    "count": 180,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "24792329": "2026-12-02",
     "25829568-1": "2026-12-02",
@@ -35227,17 +35224,17 @@
       "8782a4413ca01001f7121f8d72da0000",
       "e32326e1708d0170affb000d120106c1",
       "e32326e1708d0106eb75f50c1201dac0",
-      "e32326e1708d019ce585000d120104c1",
       "e32326e1708d01298898fd0c1201fac0",
+      "e32326e1708d019ce585000d120104c1",
       "e32326e1708d0198789afe0c1201fec0",
       "538c239234271000c428fd3827220000",
-      "e32326e1708d010a1de4f90c1201ecc0",
       "e32326e1708d01307145f70c1201e0c0",
+      "e32326e1708d010a1de4f90c1201ecc0",
       "7c9821b99230100c685994dc66720000"
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -35570,7 +35567,7 @@
    "count": 2,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "R0035090": "2026-12-02",
     "R0035437": "2026-12-02",
@@ -35591,18 +35588,18 @@
       "e62e52f5824a0143d76f40527700e901",
       "3b4585f572b7010107f40293f78b0000",
       "1b5f5b274ad4011983febb4077009700",
+      "5523b630ff9d10b631972b1c1ce25766",
       "2ac5625d71c41000bbda3d47fe240000",
       "eafa3adaa266013e0afece407700191f",
-      "5523b630ff9d10b631972b1c1ce25766",
-      "e62e52f5824a0118c50c6e527700ef01",
       "eafa3adaa266018c51aac6407700171f",
+      "e62e52f5824a0118c50c6e527700ef01",
       "eafa3adaa266018c276e9e407700131f",
       "32f902f0bea4010194dab6d4494b0000",
       "eafa3adaa26601cce4a75d417700231f"
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -36080,7 +36077,7 @@
    "count": 28,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "R-1344": "2026-12-02",
     "R-2261": "2026-12-02",
@@ -36131,7 +36128,7 @@
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -36243,7 +36240,7 @@
    "count": 5,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "26034080": "2026-12-02",
     "26039947": "2026-12-02",
@@ -36264,7 +36261,7 @@
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -37098,7 +37095,7 @@
    "count": 163,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "R00197990": "2026-12-07",
     "R00198482": "2026-12-07",
@@ -37308,7 +37305,7 @@
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -37533,7 +37530,7 @@
    "count": 16,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "2603755": "2026-12-02",
     "2603862": "2026-12-02",
@@ -37566,16 +37563,16 @@
      "jobFamilyGroup": [
       "65dea26481d001dd99420ddd98172c01",
       "65dea26481d0016bd6c014dd98175a01",
-      "65dea26481d0011d9f4e14dd98175801",
       "65dea26481d00140b63919dd98177001",
+      "65dea26481d0011d9f4e14dd98175801",
       "65dea26481d001fb93160edd98173001",
       "65dea26481d001c0743715dd98175c01",
       "9e392e01df2001df819b36d51d01548b",
       "65dea26481d0018af1070fdd98173601",
       "65dea26481d001c0645116dd98176201",
       "65dea26481d00168dfc90ddd98172e01",
-      "65dea26481d0019002ed17dd98176a01",
       "f3a95b4628751001f26c3db9d9e40000",
+      "65dea26481d0019002ed17dd98176a01",
       "65dea26481d0016f700b17dd98176601",
       "65dea26481d001660cf219dd98177401",
       "65dea26481d00168dac718dd98176e01",
@@ -37585,7 +37582,7 @@
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -38358,7 +38355,7 @@
    "count": 13,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "JR2012546": "2026-12-02",
     "JR2012562": "2026-12-02",
@@ -38385,8 +38382,8 @@
       "0c40f6bd1d8f10ae43ffda1e8d447e94",
       "0c40f6bd1d8f10ae43ffc3fc7d8c7e8a",
       "0c40f6bd1d8f10ae43ffc668c6847e8c",
-      "0c40f6bd1d8f10ae43ffbd1459047e84",
       "0c40f6bd1d8f10ae43ffc8817cf47e8e",
+      "0c40f6bd1d8f10ae43ffbd1459047e84",
       "0c40f6bd1d8f10ae43ffac5fdfac7e76"
      ],
      "locationHierarchy1": [
@@ -38394,7 +38391,7 @@
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -39034,7 +39031,7 @@
    "count": 10,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "HM02122026001": "2026-12-07",
     "JR10845": "2026-12-02",
@@ -39072,16 +39069,16 @@
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
   },
   "workday/rbc.wd3/RBCGLOBAL1": {
-   "count": 245,
+   "count": 242,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "R-0000035680": "2026-12-15",
     "R-0000163643-1": "2026-12-02",
@@ -39448,11 +39445,11 @@
       "aea8255cf45601177997054a63b80000",
       "aea8255cf456011779971329e37b0000",
       "aea8255cf4560117799707b43e0d0000",
-      "aea8255cf45601177994a02449c50000",
       "aea8255cf456011779971d695cad0000",
       "aea8255cf45601177994b849f8610000",
       "aea8255cf45601177992e0cce5810000",
       "aea8255cf45601177994b7af56ff0000",
+      "aea8255cf456011779941cbe1dcc0000",
       "aea8255cf45601177994c9c61d040000",
       "aea8255cf45601177997054a63b70000",
       "aea8255cf45601177994c892da8f0000",
@@ -39463,7 +39460,6 @@
       "aea8255cf456011779971d695cac0000",
       "aea8255cf4560117799419b804620000",
       "aea8255cf45601177990f67da2f70000",
-      "aea8255cf45601177992eb06739e0000",
       "aea8255cf4560117799722d5f57f0000",
       "aea8255cf45601177997240a9f3f0000",
       "aea8255cf45601177994fd96d6960000",
@@ -39490,6 +39486,7 @@
       "aea8255cf45601177993a55cfd150000",
       "aea8255cf45601177993d89632240000",
       "aea8255cf4560117799733b5a1b10000",
+      "aea8255cf45601177995255ea0db0000",
       "aea8255cf45601177997436ab4b20000",
       "aea8255cf4560117799149128b340000",
       "aea8255cf456011779953e188eb50000",
@@ -39499,7 +39496,6 @@
       "aea8255cf456011779916e7806c10000",
       "aea8255cf456011779955463bf4f0000",
       "aea8255cf45601177992fc8644ad0000",
-      "aea8255cf456011779942ee17e1a0000",
       "aea8255cf45601177995702519da0000",
       "aea8255cf4560117799733b5a1b00000",
       "aea8255cf4560117799236af66700000",
@@ -39524,6 +39520,7 @@
       "aea8255cf45601177995b15032910000",
       "aea8255cf45601177997545472d50000",
       "aea8255cf456011779919170bce40000",
+      "aea8255cf45601177995d9123be30000",
       "aea8255cf45601177993cdbba2320000",
       "aea8255cf45601177995c530a1830000",
       "aea8255cf45601177993b033a6110000",
@@ -39609,6 +39606,7 @@
       "aea8255cf456011779967d2a1cb20000",
       "aea8255cf45601177993ec771d250000",
       "aea8255cf456011779967ac386ec0000",
+      "aea8255cf45601177993ce553e820000",
       "aea8255cf4560117799341da3ebc0000",
       "aea8255cf45601177992b8fc26320000",
       "aea8255cf456011779988756aa8a0000",
@@ -39648,7 +39646,7 @@
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -39943,7 +39941,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "R45458-1": "2026-12-02",
     "R45794-1": "2026-12-02",
@@ -39971,7 +39969,7 @@
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -40165,7 +40163,7 @@
    "count": 8,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "R48684-1": "2026-12-02",
     "R49412-2": "2026-12-02",
@@ -40206,7 +40204,7 @@
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -40258,10 +40256,10 @@
    }
   },
   "workday/td.wd3/TD_Bank_Careers": {
-   "count": 247,
+   "count": 235,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "R_1431479": "2026-12-02",
     "R_1440764": "2026-12-02",
@@ -40710,36 +40708,36 @@
       "f7777a07badf100ba1ea5a02ec390000",
       "1a7ff4b3fd6f103167e64d6ec2870000",
       "de76965296350151f6b9af0c0704bbaa",
-      "de769652963501276266b10d07048bab",
       "704d7f68d61b10548925f310c20c0000",
       "a43b6f90f37e105030f80c43f8da0000",
-      "dcb5568d022f1057ba9ff6a5ecc00000",
+      "de769652963501276266b10d07048bab",
       "de769652963501ab29a8b80c0704c3aa",
-      "b54479d99dcd105030ee58df4e9f0000",
+      "dcb5568d022f1057ba9ff6a5ecc00000",
       "a43b6f90f37e105030f82319cf1f0000",
-      "de7696529635017a5e49530d070443ab",
+      "b54479d99dcd105030ee58df4e9f0000",
       "de769652963501fb55bce40c0704e9aa",
       "de76965296350189ba75d00d0704a1ab",
+      "de7696529635017a5e49530d070443ab",
       "b54479d99dcd105030ed94a6df4b0000",
       "de769652963501797605d60c0704ddaa",
       "de7696529635018c809b780d07045fab",
       "de7696529635015c335eb90d070491ab",
       "de769652963501e3618e990d070479ab",
       "dcb5568d022f1057baa0b5fdf67e0000",
+      "de769652963501a0feb1f60c0704f9aa",
       "de7696529635017c0e048a0c070499aa",
+      "de7696529635016ae4b6ae0d070489ab",
       "de769652963501f89d411e0d07041bab",
       "ea79ab5a97191050323fd55862350000",
       "f7777a07badf100ba1e95d6072160000",
-      "de769652963501a0feb1f60c0704f9aa",
-      "90f50cf992da015012caee12732483f7",
-      "de7696529635016ae4b6ae0d070489ab"
+      "90f50cf992da015012caee12732483f7"
      ],
      "locationCountry": [
       "a30a87ed25634629aa6c3958aa2b91ea"
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -40748,7 +40746,7 @@
    "count": 93,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "JREQ196458-3": "2026-12-02",
     "JREQ198518-1": "2026-12-02",
@@ -40879,45 +40877,45 @@
      ],
      "jobFamily": [
       "f95730d5e7cb4830b5b70285df79c8b4",
-      "8d930836c67610016a46e7095aa80000",
       "9996fa6159c9489d8683d0c3edcac8a2",
+      "8d930836c67610016a46e7095aa80000",
       "e3ac6eaa12b54e11ae8689b1bdc7bec8",
       "7700166a01a644ae8f0a82abafb7852a",
-      "00b21e61fbfb01cbc190b0c3f8a050ce",
       "f2acd4fbd0e642bbba8b60fd10c4290a",
+      "00b21e61fbfb01cbc190b0c3f8a050ce",
       "dd9c5b3a866d100111d39ca6c6bc0000",
       "9170b23e2ac445b0a319828c09028f48",
       "98e71baa7095496faf35679c8a336322",
       "7bb0c1b6986301407d8ae7d7b5187bc8",
+      "1ca3fa32797f011c690c5abb0b3083ae",
       "4be4dd9722664278b95022ea485f5a90",
       "fcc44b4e5e56496ab313ae3ba6077dd2",
       "fe89eb4158f046b78c589ac92cd99f39",
       "01acf424aa49480da67b5c3ffe2e1b95",
-      "1ca3fa32797f011c690c5abb0b3083ae",
-      "1b81f7c5a5ec486b8215ad0312348c13",
       "622e82c2240b4c3b941fcd52edae5e25",
-      "9009995f8b361001f616fd0bab570000",
       "24afcbea511e100db986b66013b621de",
+      "1b81f7c5a5ec486b8215ad0312348c13",
+      "7f024350a1b7449084d35b779d407130",
+      "9f9bdb407da249b68c9bd6bf5fef51d5",
       "1ca3fa32797f015172de76420b305bad",
+      "7c5b2abf385645698f3f19dee171d638",
       "a3b23b0eeca34aeaac7084b71054ad95",
       "8a996692dd684a45b3f6bf8621251140",
       "bfca70ddf5e948b2a26554f36c99ecea",
       "043652dfccc14616ad28952a643eaac3",
       "7f2d76da3a4246819d496139f5780e0b",
-      "7f024350a1b7449084d35b779d407130",
-      "9f9bdb407da249b68c9bd6bf5fef51d5",
-      "7c5b2abf385645698f3f19dee171d638",
+      "ba09b6575c52417ea7db1c24283b163f",
       "c1f5da5795a046acbf55fc862ea6a54c",
+      "9009995f8b361001f616fd0bab570000",
       "31f40a07d4b64cd2b9f6e62d922682c0",
       "c47344af9df34d89a5fb30a350921f11",
       "b62b9b69a87310015b16506e2f6e0000",
       "8e284fa59a084ec8ba4c1acfdc0e39fa",
-      "ba09b6575c52417ea7db1c24283b163f",
       "a3c0d02cf3494aebbd3e0004b7429da0"
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -41118,7 +41116,7 @@
    "count": 14,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "JOBREQ-2515475-1": "2026-12-02",
     "JOBREQ-2615749": "2026-12-02",
@@ -41165,7 +41163,7 @@
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -41253,7 +41251,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "R66447": "2026-12-02",
     "R70510": "2026-12-02",
@@ -41274,7 +41272,7 @@
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
@@ -41384,7 +41382,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T04:30+00:00",
+   "fetched": "2026-12-17T05:00+00:00",
    "jobs": {
     "JR-0102286": "2026-12-02",
     "JR-0103398": "2026-12-02",
@@ -41438,7 +41436,7 @@
      ]
     },
     "for": [
-     "2026-12-16",
+     "2026-12-17",
      "(?<!\\w)(?:greater[\\s-]+toronto|mississauga|scarborough|north[\\s-]+york|etobicoke|brampton|toronto|markham|vaughan|gta)(?!\\w)|(?<!\\w)(?:richmond[\\s-]+hill|burlington|woodbridge|newmarket|pickering|thornhill|oakville|concord|milton|aurora|whitby|oshawa|ajax)(?!\\w)"
     ]
    }
