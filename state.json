@@ -623,18 +623,7 @@
     "febe5d7f-25c9-4d77-a184-0f99e748fe7f": "2026-12-01"
    },
    "last_error": null,
-   "pending": {
-    "18e4123e-3edf-4ee5-9b08-f05c9a20b278": {
-     "company": "1Password",
-     "posted": "2026-12-17T00:21:28.830000+00:00",
-     "queued": "2026-12-16",
-     "score": -7,
-     "tier": "digest",
-     "title": "IT Support Engineer",
-     "url": "https://jobs.ashbyhq.com/1password/18e4123e-3edf-4ee5-9b08-f05c9a20b278/application",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "ashby/aerovect": {
@@ -3527,28 +3516,7 @@
     "ff4d6af7-be94-4091-8e81-fc733fa4c086": "2026-12-07"
    },
    "last_error": null,
-   "pending": {
-    "2eaf0a22-1131-4d3f-b95c-5c0b434d655f": {
-     "company": "MaintainX",
-     "posted": "2026-12-16T17:39:39.884000+00:00",
-     "queued": "2026-12-16",
-     "score": -5,
-     "tier": "digest",
-     "title": "Solutions Architect, Integrations",
-     "url": "https://jobs.ashbyhq.com/maintainx/2eaf0a22-1131-4d3f-b95c-5c0b434d655f/application",
-     "where": "Toronto"
-    },
-    "c1e44038-5703-45d8-80a6-cd98afdfcfe5": {
-     "company": "MaintainX",
-     "posted": "2026-12-16T17:38:24.652000+00:00",
-     "queued": "2026-12-16",
-     "score": -5,
-     "tier": "digest",
-     "title": "Solutions Architect, Integrations",
-     "url": "https://jobs.ashbyhq.com/maintainx/c1e44038-5703-45d8-80a6-cd98afdfcfe5/application",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-07"
   },
   "ashby/moreta": {
@@ -6353,7 +6321,7 @@
    "seeded": "2026-12-02"
   },
   "ashby/super.com": {
-   "count": 12,
+   "count": 11,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -6890,25 +6858,14 @@
     "446722778406": "2026-12-17"
    },
    "last_error": null,
-   "pending": {
-    "446722778406": {
-     "company": "Qualcomm",
-     "posted": "2026-12-17T00:00:00+00:00",
-     "queued": "2026-12-17",
-     "score": -8,
-     "tier": "digest",
-     "title": "Display ASIC Design and Implementation Engineer (Sr to Staff )",
-     "url": "https://careers.qualcomm.com/careers/job/446722778406",
-     "where": "Markham"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08"
   },
   "eightfold/fortive.eightfold.ai": {
    "count": 11,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "893396797012": "2026-12-08",
     "893397474596": "2026-12-08",
@@ -7095,7 +7052,7 @@
    "count": 14,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "563121774641894": "2026-12-08",
     "563121775279366": "2026-12-08",
@@ -7131,7 +7088,7 @@
    "count": 30,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "549799014523": "2026-12-08",
     "549799033118": "2026-12-08",
@@ -7178,7 +7135,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "102772753404175046": "2026-12-11",
     "103696734013530822": "2026-12-17",
@@ -10273,7 +10230,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/capco": {
-   "count": 654,
+   "count": 655,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -11144,7 +11101,8 @@
     "8496410": "2026-12-16",
     "8498036": "2026-12-17",
     "8498413": "2026-12-17",
-    "8498527": "2026-12-17"
+    "8498527": "2026-12-17",
+    "8498547": "2026-12-17"
    },
    "last_error": null,
    "pending": {},
@@ -12818,7 +12776,7 @@
    "seeded": "2026-12-07"
   },
   "greenhouse/databricks": {
-   "count": 774,
+   "count": 773,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -16256,18 +16214,7 @@
     "8989026002": "2026-12-16"
    },
    "last_error": null,
-   "pending": {
-    "8965446002": {
-     "company": "GitLab",
-     "posted": "2026-12-16T13:59:40-05:00",
-     "queued": "2026-12-16",
-     "score": -3,
-     "tier": "digest",
-     "title": "Senior Engineering Manager, GitLab Delivery",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=gitlab&token=8965446002",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/goremutualinsurance": {
@@ -16296,7 +16243,7 @@
    "seeded": "2026-12-07"
   },
   "greenhouse/grafanalabs": {
-   "count": 120,
+   "count": 119,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -16490,28 +16437,7 @@
     "6296991004": "2026-12-16"
    },
    "last_error": null,
-   "pending": {
-    "6296898004": {
-     "company": "Grafana Labs",
-     "posted": "2026-12-16T16:48:35-05:00",
-     "queued": "2026-12-16",
-     "score": -3,
-     "tier": "digest",
-     "title": "Senior Engineering Manager, Grafana AI | Canada | Remote",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=grafanalabs&token=6296898004",
-     "where": "Remote \u00b7 Canada"
-    },
-    "6296986004": {
-     "company": "Grafana Labs",
-     "posted": "2026-12-16T17:10:43-05:00",
-     "queued": "2026-12-16",
-     "score": -2,
-     "tier": "digest",
-     "title": "Staff Machine Learning Engineer, AI Models - Grafana AI/ML | Canada | Remote",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=grafanalabs&token=6296986004",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/guidepoint": {
@@ -17470,7 +17396,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/jumptrading": {
-   "count": 58,
+   "count": 57,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -18544,18 +18470,7 @@
     "6297109004": "2026-12-16"
    },
    "last_error": null,
-   "pending": {
-    "6297109004": {
-     "company": "Mercury",
-     "posted": "2026-12-16T19:06:08-05:00",
-     "queued": "2026-12-16",
-     "score": -2,
-     "tier": "digest",
-     "title": "Senior Engineering Manager - Reliability",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=mercury&token=6297109004",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/mobsquad": {
@@ -18574,7 +18489,7 @@
    "seeded": "2026-12-07"
   },
   "greenhouse/mongodb": {
-   "count": 451,
+   "count": 453,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -22225,7 +22140,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/stackadapt": {
-   "count": 71,
+   "count": 70,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -22371,7 +22286,7 @@
    "seeded": "2026-12-07"
   },
   "greenhouse/stripe": {
-   "count": 738,
+   "count": 739,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -24232,18 +24147,7 @@
     "5314336007": "2026-12-08"
    },
    "last_error": null,
-   "pending": {
-    "5311784007": {
-     "company": "TripArc",
-     "posted": "2026-12-16T17:51:22-05:00",
-     "queued": "2026-12-16",
-     "score": -1,
-     "tier": "digest",
-     "title": "Senior QA Automation Developer, AI Testing Agents",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=triparc&token=5311784007",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-07"
   },
   "greenhouse/twilio": {
@@ -24845,7 +24749,7 @@
   "jsonld/careers-appliedsystems.icims.com": {
    "count": 41,
    "empty_warned": false,
-   "fails": 6,
+   "fails": 7,
    "jobs": {
     "6419": "2026-12-08",
     "6421": "2026-12-08",
@@ -24902,7 +24806,7 @@
   "jsonld/careers-kinaxis.icims.com": {
    "count": 71,
    "empty_warned": false,
-   "fails": 5,
+   "fails": 6,
    "jobs": {
     "32398": "2026-12-08",
     "33053": "2026-12-08",
@@ -27634,7 +27538,7 @@
   "jsonld/careersen-mackenzieinvestments.icims.com": {
    "count": 53,
    "empty_warned": false,
-   "fails": 5,
+   "fails": 6,
    "jobs": {
     "5416": "2026-12-08",
     "5417": "2026-12-08",
@@ -28889,7 +28793,7 @@
    "seeded": "2026-12-08"
   },
   "lever/achievers": {
-   "count": 14,
+   "count": 15,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -28899,6 +28803,7 @@
     "32e51056-eff0-477f-a258-2649ec527e0c": "2026-12-01",
     "3ba9b13c-35f7-43c8-88bd-f636fc6d645d": "2026-12-01",
     "3da4b2ca-cc45-460b-b3b5-9a043c794820": "2026-12-01",
+    "4629866d-acd9-469c-9c77-587692fc4bdb": "2026-12-17",
     "4a43689e-97ee-41cd-bba5-49dea9580c18": "2026-12-01",
     "658b070e-de40-4f1f-98bd-65aee11c495d": "2026-12-08",
     "6d94fafe-5a86-4d42-8418-2524c60bac21": "2026-12-01",
@@ -29139,18 +29044,7 @@
     "fc8a5b01-dd5b-43c4-9d05-54825d3866c3": "2026-12-17"
    },
    "last_error": null,
-   "pending": {
-    "fc8a5b01-dd5b-43c4-9d05-54825d3866c3": {
-     "company": "Emburse",
-     "posted": "2026-12-17T16:37:15.797000+00:00",
-     "queued": "2026-12-17",
-     "score": -2,
-     "tier": "digest",
-     "title": "Senior Engineering Manager, Analytics",
-     "url": "https://jobs.lever.co/emburse/fc8a5b01-dd5b-43c4-9d05-54825d3866c3/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-07"
   },
   "lever/eqbank": {
@@ -29304,18 +29198,7 @@
     "ff39ff91-8781-4a16-bc69-2bb57778d23e": "2026-12-07"
    },
    "last_error": null,
-   "pending": {
-    "bc31f60e-b96a-48bf-9f1d-c4e84d1a8864": {
-     "company": "Netomi",
-     "posted": "2026-12-17T06:27:19.547000+00:00",
-     "queued": "2026-12-17",
-     "score": -4,
-     "tier": "digest",
-     "title": "SDE II Frontend (Contract)",
-     "url": "https://jobs.lever.co/netomi/bc31f60e-b96a-48bf-9f1d-c4e84d1a8864/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-07"
   },
   "lever/pigment": {
@@ -30344,19 +30227,7 @@
     "ff826ae2-8ee7-4de0-b721-368b012764e8": "2026-12-17"
    },
    "last_error": null,
-   "pending": {
-    "f02c8627-ec22-4151-bc8c-6edb6b886539": {
-     "company": "Shopify",
-     "day_only": true,
-     "posted": "2026-12-16T05:00:00+00:00",
-     "queued": "2026-12-16",
-     "score": -3,
-     "tier": "digest",
-     "title": "Partner Solutions Architect",
-     "url": "https://www.shopify.com/careers/partner-solutions-architect_f02c8627-ec22-4151-bc8c-6edb6b886539",
-     "where": "Remote \u00b7 Americas"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08"
   },
   "successfactors/careers-inc.nttdata.com": {
@@ -33959,7 +33830,7 @@
    "count": 24,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "R29985": "2026-12-08",
     "R30925": "2026-12-08",
@@ -34374,7 +34245,7 @@
    "count": 7,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "JR1077021": "2026-12-02",
     "JR1084904": "2026-12-02",
@@ -34417,7 +34288,7 @@
    "count": 26,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "R2044830-1": "2026-12-02",
     "R2047917-1": "2026-12-02",
@@ -34486,7 +34357,7 @@
    "count": 32,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "JR100656": "2026-12-02",
     "JR132785": "2026-12-02",
@@ -34574,7 +34445,7 @@
    "count": 51,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "R1000870-1": "2026-12-02",
     "R1001099-1": "2026-12-02",
@@ -34682,7 +34553,7 @@
    "count": 32,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "JR4895": "2026-12-02",
     "JR4956": "2026-12-02",
@@ -34745,10 +34616,10 @@
    }
   },
   "workday/cibc.wd3/search": {
-   "count": 78,
+   "count": 80,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "2608259-1": "2026-12-02",
     "2611743": "2026-12-11",
@@ -34937,23 +34808,13 @@
     "2625853": "2026-12-11",
     "2625880": "2026-12-17",
     "2625957": "2026-12-14",
+    "2626044": "2026-12-17",
+    "2626087": "2026-12-17",
     "2626171": "2026-12-16",
     "2626190": "2026-12-15"
    },
    "last_error": null,
-   "pending": {
-    "2625227": {
-     "company": "CIBC",
-     "day_only": true,
-     "posted": "2026-12-17T05:00:00+00:00",
-     "queued": "2026-12-17",
-     "score": -1,
-     "tier": "digest",
-     "title": "Senior Manager, Application Development",
-     "url": "https://cibc.wd3.myworkdayjobs.com/search/job/Toronto-ON/Senior-Manager--Application-Development_2625227/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -34982,7 +34843,7 @@
    "count": 67,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "R030255": "2026-12-02",
     "R030533": "2026-12-02",
@@ -35170,10 +35031,10 @@
    }
   },
   "workday/citi.wd5/2": {
-   "count": 179,
+   "count": 178,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "24792329": "2026-12-02",
     "25829568-1": "2026-12-02",
@@ -35570,7 +35431,7 @@
    "count": 12,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "14126": "2026-12-08",
     "14203-1": "2026-12-08",
@@ -35769,7 +35630,7 @@
    "count": 1,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "R0035090": "2026-12-02",
     "R0035437": "2026-12-02",
@@ -37748,7 +37609,7 @@
    "count": 15,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "2603755": "2026-12-02",
     "2603862": "2026-12-02",
@@ -38578,7 +38439,7 @@
    "count": 13,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "JR2012546": "2026-12-02",
     "JR2012562": "2026-12-02",
@@ -38655,19 +38516,7 @@
     "JR-8615": "2026-12-15"
    },
    "last_error": null,
-   "pending": {
-    "JR-8614": {
-     "company": "OMERS",
-     "day_only": true,
-     "posted": "2026-12-16T05:00:00+00:00",
-     "queued": "2026-12-16",
-     "score": -5,
-     "tier": "digest",
-     "title": "Associate Director, AI Engineering",
-     "url": "https://omers.wd3.myworkdayjobs.com/OMERS_External/job/Toronto-Ontario/Associate-Director--AI-Engineering_JR-8614/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -39174,19 +39023,7 @@
     "779524WD-1": "2026-12-17"
    },
    "last_error": null,
-   "pending": {
-    "779524WD-1": {
-     "company": "PwC",
-     "day_only": true,
-     "posted": "2026-12-17T05:00:00+00:00",
-     "queued": "2026-12-17",
-     "score": -2,
-     "tier": "digest",
-     "title": "Data and AI Engineer, Manager",
-     "url": "https://pwc.wd3.myworkdayjobs.com/Global_Experienced_Careers/job/Toronto/Data-and-AI-Engineer--Manager_779524WD-1/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08",
    "workday_plan": {
     "applied": {
@@ -39269,7 +39106,7 @@
    "count": 10,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "HM02122026001": "2026-12-07",
     "JR10845": "2026-12-02",
@@ -39316,7 +39153,7 @@
    "count": 246,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "R-0000035680": "2026-12-15",
     "R-0000163643-1": "2026-12-02",
@@ -39897,7 +39734,7 @@
    "count": 1,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "R120020": "2026-12-08"
    },
@@ -40182,7 +40019,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "R45458-1": "2026-12-02",
     "R45794-1": "2026-12-02",
@@ -40497,10 +40334,10 @@
    }
   },
   "workday/td.wd3/TD_Bank_Careers": {
-   "count": 236,
+   "count": 237,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "R_1431479": "2026-12-02",
     "R_1440764": "2026-12-02",
@@ -40990,7 +40827,7 @@
    "count": 93,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "JREQ196458-3": "2026-12-02",
     "JREQ198518-1": "2026-12-02",
@@ -41360,7 +41197,7 @@
    "count": 14,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "JOBREQ-2515475-1": "2026-12-02",
     "JOBREQ-2615749": "2026-12-02",
@@ -41626,7 +41463,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-17T16:30+00:00",
+   "fetched": "2026-12-17T17:00+00:00",
    "jobs": {
     "JR-0102286": "2026-12-02",
     "JR-0103398": "2026-12-02",
@@ -41687,10 +41524,10 @@
    }
   }
  },
- "heartbeat": "2026-12-16",
+ "heartbeat": "2026-12-17",
  "since_heartbeat": {
-  "alerts": 37,
-  "hot": 7
+  "alerts": 0,
+  "hot": 0
  },
  "version": 1,
  "workday_limited": 0
