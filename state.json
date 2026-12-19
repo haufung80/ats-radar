@@ -25367,7 +25367,7 @@
   "jsonld/careers-appliedsystems.icims.com": {
    "count": 41,
    "empty_warned": false,
-   "fails": 244,
+   "fails": 245,
    "jobs": {
     "6419": "2026-12-08",
     "6421": "2026-12-08",
@@ -25424,7 +25424,7 @@
   "jsonld/careers-kinaxis.icims.com": {
    "count": 71,
    "empty_warned": false,
-   "fails": 243,
+   "fails": 244,
    "jobs": {
     "32398": "2026-12-08",
     "33053": "2026-12-08",
@@ -28183,7 +28183,7 @@
   "jsonld/careersen-mackenzieinvestments.icims.com": {
    "count": 53,
    "empty_warned": false,
-   "fails": 243,
+   "fails": 244,
    "jobs": {
     "5416": "2026-12-08",
     "5417": "2026-12-08",
@@ -29469,7 +29469,7 @@
   "lever/achievers": {
    "count": 16,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "0863526c-8511-4053-9aef-5f887a7157a2": "2026-12-01",
     "0e61d23f-5b1a-42b8-a385-fc3da0e5eeb5": "2026-12-01",
@@ -29494,7 +29494,7 @@
     "f4c605f3-6148-43af-8644-c53792748f4c": "2026-12-02",
     "fbcb0714-5365-4f9d-b3ff-d8fb565f10ce": "2026-12-01"
    },
-   "last_error": "TimeoutError: The read operation timed out",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-01"
   },
@@ -34634,8 +34634,8 @@
   "workday/ace.wd5/careers": {
    "count": 0,
    "empty_warned": false,
-   "fails": 3,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 4,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {},
    "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
    "pending": {},
@@ -34668,8 +34668,8 @@
   "workday/allstate.wd5/allstate_careers": {
    "count": 27,
    "empty_warned": false,
-   "fails": 3,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 4,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "R29985": "2026-12-08",
     "R30925": "2026-12-08",
@@ -35867,8 +35867,8 @@
   "workday/cisco.wd5/Cisco_Careers": {
    "count": 17,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 3,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "2018034": "2026-12-08",
     "2018892": "2026-12-08",
@@ -36208,8 +36208,8 @@
   "workday/clarioclinical.wd1/clarioclinical_careers": {
    "count": 0,
    "empty_warned": true,
-   "fails": 2,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 0,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "R18189": "2026-12-08",
     "R18219": "2026-12-08",
@@ -36223,7 +36223,7 @@
     "R18507": "2026-12-09",
     "R18508": "2026-12-09"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-08",
    "workday_plan": {
@@ -36564,8 +36564,8 @@
   "workday/equifax.wd5/External": {
    "count": 19,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 3,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "J00177686": "2026-12-08",
     "J00177693": "2026-12-08",
@@ -36706,8 +36706,8 @@
   "workday/fil.wd3/fidelitycanada": {
    "count": 104,
    "empty_warned": false,
-   "fails": 3,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 4,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "J60801": "2026-12-02",
     "J61196": "2026-12-02",
@@ -36868,8 +36868,8 @@
   "workday/finastra.wd3/FINC": {
    "count": 5,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 3,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "REQ0726_0037929": "2026-12-08",
     "REQ0826_0038043": "2026-12-08",
@@ -37313,8 +37313,8 @@
   "workday/hpe.wd5/ACJobSite": {
    "count": 6,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 3,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "1206773-1": "2026-12-10",
     "1208462": "2026-12-08",
@@ -37551,8 +37551,8 @@
   "workday/intel.wd1/External": {
    "count": 5,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 0,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "JR0287933": "2026-12-08",
     "JR0287979-1": "2026-12-08",
@@ -37570,7 +37570,7 @@
     "JR0290103": "2026-12-17",
     "JR0290125": "2026-12-16"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-08",
    "workday_plan": {
@@ -37601,8 +37601,8 @@
   "workday/interac.wd3/Interac": {
    "count": 31,
    "empty_warned": false,
-   "fails": 3,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 4,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "REQ-2030": "2026-12-02",
     "REQ-2163-1": "2026-12-02",
@@ -37946,8 +37946,8 @@
   "workday/invesco.wd1/IVZ": {
    "count": 9,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 0,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "R-13753": "2026-12-08",
     "R-13756": "2026-12-08",
@@ -37959,7 +37959,7 @@
     "R-15567": "2026-12-08",
     "R-15588": "2026-12-08"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-08",
    "workday_plan": {
@@ -38049,8 +38049,8 @@
   "workday/lseg.wd3/Careers": {
    "count": 3,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 3,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "R0120280-1": "2026-12-08",
     "R0123133": "2026-12-08",
@@ -38603,8 +38603,8 @@
   "workday/mastercard.wd1/CorporateCareers": {
    "count": 17,
    "empty_warned": false,
-   "fails": 3,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 0,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "R-277801": "2026-12-02",
     "R-281296": "2026-12-02",
@@ -38634,7 +38634,7 @@
     "R-296057": "2026-12-02",
     "R-296268": "2026-12-10"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -38673,8 +38673,8 @@
   "workday/moneris.wd3/Moneris": {
    "count": 18,
    "empty_warned": false,
-   "fails": 3,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 4,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "JR105614": "2026-12-02",
     "JR105747": "2026-12-02",
@@ -39898,8 +39898,8 @@
   "workday/pwc.wd3/Global_Experienced_Careers": {
    "count": 62,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 3,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "648461WD": "2026-12-08",
     "665203WD-1": "2026-12-08",
@@ -40697,8 +40697,8 @@
   "workday/relx.wd3/LexisNexisLegal": {
    "count": 0,
    "empty_warned": false,
-   "fails": 3,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 4,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "R120020": "2026-12-08"
    },
@@ -40732,7 +40732,7 @@
    "count": 6,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "JR345702": "2026-12-08",
     "JR345705": "2026-12-08",
@@ -40777,8 +40777,8 @@
   "workday/simcorp.wd3/SimCorp_Jobs": {
    "count": 12,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 3,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "R-211109": "2026-12-07",
     "R-211185": "2026-12-07",
@@ -40923,8 +40923,8 @@
   "workday/spgi.wd5/SPGI_Careers": {
    "count": 19,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 3,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "330312-1": "2026-12-08",
     "331120-1": "2026-12-08",
@@ -41271,8 +41271,8 @@
   "workday/talentmanagementsolution.wd3/perseus-careers": {
    "count": 23,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 3,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "R34251-1": "2026-12-08",
     "R42472": "2026-12-08",
@@ -42112,8 +42112,8 @@
   "workday/transunion.wd5/TransUnion": {
    "count": 14,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 3,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "19040601": "2026-12-08",
     "19041075": "2026-12-08",
@@ -42278,8 +42278,8 @@
   "workday/vanguard.wd5/vanguard_external": {
    "count": 3,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 3,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "181825-1": "2026-12-08",
     "182187": "2026-12-08",
@@ -42387,8 +42387,8 @@
   "workday/wf.wd1/WellsFargoJobs": {
    "count": 2,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 3,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "R-588627": "2026-12-08",
     "R-589770": "2026-12-08",
@@ -42449,8 +42449,8 @@
   "workday/wk.wd3/External": {
    "count": 6,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-19T08:10+00:00",
+   "fails": 3,
+   "fetched": "2026-12-19T08:40+00:00",
    "jobs": {
     "R0052280": "2026-12-08",
     "R0052613-1": "2026-12-08",
