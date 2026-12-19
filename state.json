@@ -25327,7 +25327,7 @@
   "jsonld/careers-appliedsystems.icims.com": {
    "count": 41,
    "empty_warned": false,
-   "fails": 322,
+   "fails": 323,
    "jobs": {
     "6419": "2026-12-08",
     "6421": "2026-12-08",
@@ -25384,7 +25384,7 @@
   "jsonld/careers-kinaxis.icims.com": {
    "count": 71,
    "empty_warned": false,
-   "fails": 321,
+   "fails": 322,
    "jobs": {
     "32398": "2026-12-08",
     "33053": "2026-12-08",
@@ -28143,7 +28143,7 @@
   "jsonld/careersen-mackenzieinvestments.icims.com": {
    "count": 53,
    "empty_warned": false,
-   "fails": 321,
+   "fails": 322,
    "jobs": {
     "5416": "2026-12-08",
     "5417": "2026-12-08",
@@ -28703,7 +28703,7 @@
    "seeded": "2026-12-08"
   },
   "jsonld/jobs.intuit.com": {
-   "count": 615,
+   "count": 616,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -36655,7 +36655,7 @@
    "count": 104,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-19T21:10+00:00",
+   "fetched": "2026-12-19T21:40+00:00",
    "jobs": {
     "J60801": "2026-12-02",
     "J61196": "2026-12-02",
@@ -36782,6 +36782,7 @@
    },
    "last_error": null,
    "pending": {},
+   "refused": 1,
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -37550,7 +37551,7 @@
    "count": 31,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-19T21:10+00:00",
+   "fetched": "2026-12-19T21:40+00:00",
    "jobs": {
     "REQ-2030": "2026-12-02",
     "REQ-2163-1": "2026-12-02",
@@ -37596,6 +37597,7 @@
    },
    "last_error": null,
    "pending": {},
+   "refused": 1,
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -42470,5 +42472,5 @@
   "hot": 0
  },
  "version": 1,
- "workday_limited": 0
+ "workday_limited": 1
 }
