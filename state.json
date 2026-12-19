@@ -426,8 +426,8 @@
   "amd/amd.com": {
    "count": 78,
    "empty_warned": false,
-   "fails": 81,
-   "fetched": "2026-12-19T08:20+00:00",
+   "fails": 82,
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "102596": "2026-12-08",
     "102628": "2026-12-08",
@@ -6843,7 +6843,7 @@
    "count": 44,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-19T08:20+00:00",
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "1970393556866298": "2026-12-08",
     "1970393556928710": "2026-12-08",
@@ -6913,7 +6913,7 @@
    "count": 104,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-19T08:20+00:00",
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "446714907262": "2026-12-08",
     "446714907756": "2026-12-08",
@@ -7065,7 +7065,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-19T08:20+00:00",
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "563774612353223": "2026-12-08",
     "563774612377287": "2026-12-08",
@@ -7083,7 +7083,7 @@
    "count": 110,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-19T08:20+00:00",
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "1443152973457": "2026-12-08",
     "1443152973481": "2026-12-08",
@@ -22778,7 +22778,7 @@
    "seeded": "2026-12-07"
   },
   "greenhouse/stripe": {
-   "count": 742,
+   "count": 741,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -25367,7 +25367,7 @@
   "jsonld/careers-appliedsystems.icims.com": {
    "count": 41,
    "empty_warned": false,
-   "fails": 245,
+   "fails": 246,
    "jobs": {
     "6419": "2026-12-08",
     "6421": "2026-12-08",
@@ -25424,7 +25424,7 @@
   "jsonld/careers-kinaxis.icims.com": {
    "count": 71,
    "empty_warned": false,
-   "fails": 244,
+   "fails": 245,
    "jobs": {
     "32398": "2026-12-08",
     "33053": "2026-12-08",
@@ -28183,7 +28183,7 @@
   "jsonld/careersen-mackenzieinvestments.icims.com": {
    "count": 53,
    "empty_warned": false,
-   "fails": 244,
+   "fails": 245,
    "jobs": {
     "5416": "2026-12-08",
     "5417": "2026-12-08",
@@ -30562,7 +30562,7 @@
    "count": 187,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-19T08:20+00:00",
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "1164606": "2026-12-08",
     "1165548": "2026-12-08",
@@ -32164,7 +32164,7 @@
    "count": 196,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-19T07:50+00:00",
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "1345361900": "2026-12-07",
     "1345362000": "2026-12-07",
@@ -32432,7 +32432,7 @@
    "count": 1352,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-19T07:50+00:00",
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "591428417": "2026-12-07",
     "592241917": "2026-12-07",
@@ -34920,8 +34920,8 @@
   "workday/bmo.wd3/External": {
    "count": 102,
    "empty_warned": false,
-   "fails": 3,
-   "fetched": "2026-12-19T08:20+00:00",
+   "fails": 4,
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "R260007018": "2026-12-03",
     "R260012012": "2026-12-18",
@@ -36943,8 +36943,8 @@
   "workday/fis.wd5/SearchJobs": {
    "count": 3,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-19T08:20+00:00",
+   "fails": 3,
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "JR0308003": "2026-12-02",
     "JR0308956": "2026-12-02",
@@ -37270,7 +37270,7 @@
    "count": 9,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-19T08:20+00:00",
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "JR102408": "2026-12-02",
     "JR102444": "2026-12-02",
@@ -37413,8 +37413,8 @@
   "workday/intactfc.wd3/intactfc": {
    "count": 62,
    "empty_warned": false,
-   "fails": 3,
-   "fetched": "2026-12-19T08:20+00:00",
+   "fails": 4,
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "R151526": "2026-12-02",
     "R152089": "2026-12-02",
@@ -38791,8 +38791,8 @@
   "workday/ntrs.wd1/northerntrust": {
    "count": 308,
    "empty_warned": false,
-   "fails": 3,
-   "fetched": "2026-12-19T08:20+00:00",
+   "fails": 0,
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "R121311": "2026-12-15",
     "R145787": "2026-12-02",
@@ -39329,7 +39329,7 @@
     "R165523": "2026-12-19",
     "R165541": "2026-12-16"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -39429,8 +39429,8 @@
   "workday/omers.wd3/OMERS_External": {
    "count": 21,
    "empty_warned": false,
-   "fails": 3,
-   "fetched": "2026-12-19T08:20+00:00",
+   "fails": 4,
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "JR-1679": "2026-12-02",
     "JR-4456": "2026-12-02",
@@ -39487,8 +39487,8 @@
   "workday/otppb.wd3/OntarioTeachers_Careers": {
    "count": 25,
    "empty_warned": false,
-   "fails": 3,
-   "fetched": "2026-12-19T08:20+00:00",
+   "fails": 4,
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "6988-1": "2026-12-02",
     "6990": "2026-12-02",
@@ -41020,8 +41020,8 @@
   "workday/statestreet.wd1/Global": {
    "count": 12,
    "empty_warned": false,
-   "fails": 3,
-   "fetched": "2026-12-19T08:20+00:00",
+   "fails": 0,
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "R-778404-1": "2026-12-02",
     "R-785447": "2026-12-02",
@@ -41043,7 +41043,7 @@
     "R-801704": "2026-12-02",
     "R-802032": "2026-12-08"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -42162,8 +42162,8 @@
   "workday/tsys.wd1/TSYS": {
    "count": 3,
    "empty_warned": false,
-   "fails": 3,
-   "fetched": "2026-12-19T08:20+00:00",
+   "fails": 0,
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "R0071963": "2026-12-02",
     "R0072082-1": "2026-12-02",
@@ -42172,7 +42172,7 @@
     "R0077335": "2026-12-02",
     "R0078497": "2026-12-04"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -42318,8 +42318,8 @@
   "workday/visa.wd5/Visa": {
    "count": 6,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2026-12-19T08:20+00:00",
+   "fails": 3,
+   "fetched": "2026-12-19T08:50+00:00",
    "jobs": {
     "REF088945W-1": "2026-12-02",
     "REF089265W": "2026-12-02",
