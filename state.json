@@ -25367,7 +25367,7 @@
   "jsonld/careers-appliedsystems.icims.com": {
    "count": 41,
    "empty_warned": false,
-   "fails": 238,
+   "fails": 239,
    "jobs": {
     "6419": "2026-12-08",
     "6421": "2026-12-08",
@@ -25424,7 +25424,7 @@
   "jsonld/careers-kinaxis.icims.com": {
    "count": 71,
    "empty_warned": false,
-   "fails": 237,
+   "fails": 238,
    "jobs": {
     "32398": "2026-12-08",
     "33053": "2026-12-08",
@@ -28183,7 +28183,7 @@
   "jsonld/careersen-mackenzieinvestments.icims.com": {
    "count": 53,
    "empty_warned": false,
-   "fails": 237,
+   "fails": 238,
    "jobs": {
     "5416": "2026-12-08",
     "5417": "2026-12-08",
@@ -34634,10 +34634,10 @@
   "workday/ace.wd5/careers": {
    "count": 0,
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-19T07:10+00:00",
+   "fails": 2,
+   "fetched": "2026-12-19T07:40+00:00",
    "jobs": {},
-   "last_error": "HTTP 500",
+   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
    "pending": {},
    "seeded": "2026-12-08",
    "workday_plan": {
@@ -34668,8 +34668,8 @@
   "workday/allstate.wd5/allstate_careers": {
    "count": 27,
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-19T07:10+00:00",
+   "fails": 2,
+   "fetched": "2026-12-19T07:40+00:00",
    "jobs": {
     "R29985": "2026-12-08",
     "R30925": "2026-12-08",
@@ -36706,8 +36706,8 @@
   "workday/fil.wd3/fidelitycanada": {
    "count": 104,
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-19T07:10+00:00",
+   "fails": 2,
+   "fetched": "2026-12-19T07:40+00:00",
    "jobs": {
     "J60801": "2026-12-02",
     "J61196": "2026-12-02",
@@ -37601,8 +37601,8 @@
   "workday/interac.wd3/Interac": {
    "count": 31,
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-19T07:10+00:00",
+   "fails": 2,
+   "fetched": "2026-12-19T07:40+00:00",
    "jobs": {
     "REQ-2030": "2026-12-02",
     "REQ-2163-1": "2026-12-02",
@@ -38603,8 +38603,8 @@
   "workday/mastercard.wd1/CorporateCareers": {
    "count": 17,
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-19T07:10+00:00",
+   "fails": 2,
+   "fetched": "2026-12-19T07:40+00:00",
    "jobs": {
     "R-277801": "2026-12-02",
     "R-281296": "2026-12-02",
@@ -38634,7 +38634,7 @@
     "R-296057": "2026-12-02",
     "R-296268": "2026-12-10"
    },
-   "last_error": "TimeoutError: The read operation timed out",
+   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -38673,8 +38673,8 @@
   "workday/moneris.wd3/Moneris": {
    "count": 18,
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-19T07:10+00:00",
+   "fails": 2,
+   "fetched": "2026-12-19T07:40+00:00",
    "jobs": {
     "JR105614": "2026-12-02",
     "JR105747": "2026-12-02",
@@ -40697,8 +40697,8 @@
   "workday/relx.wd3/LexisNexisLegal": {
    "count": 0,
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2026-12-19T07:10+00:00",
+   "fails": 2,
+   "fetched": "2026-12-19T07:40+00:00",
    "jobs": {
     "R120020": "2026-12-08"
    },
