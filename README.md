@@ -276,7 +276,7 @@ through. The score decides how it reaches you. When unsure, the rules let a job 
 
 A title passes when:
 - it has a **role word** (`filters.role`): engineer, developer, development, programmer, architect, SRE, DevOps, SWE,
-  SDE, SDET, technical staff, technologist, tech lead, technology analyst…;
+  SDE, SDET, FDE (forward deployed engineer), technical staff, technologist, tech lead, technology analyst…;
 - it has **no `never` word** (`filters.never`): only levels and job functions such as intern, new grad, campus,
   apprentice, recruiter, coordinator, business / sales / partner development. Never team names: "Software
   Engineer, Talent Platform" passes;
