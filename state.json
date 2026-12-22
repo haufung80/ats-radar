@@ -1,7 +1,7 @@
 {
  "boards": {
   "amazon/amazon.jobs": {
-   "count": 341,
+   "count": 340,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -436,8 +436,8 @@
   "amd/amd.com": {
    "count": 78,
    "empty_warned": false,
-   "fails": 241,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fails": 242,
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "102596": "2026-12-08",
     "102628": "2026-12-08",
@@ -2629,28 +2629,7 @@
     "fee876d2-b5dd-44fa-a336-e81f3e12c4ae": "2026-12-02"
    },
    "last_error": null,
-   "pending": {
-    "0e000995-2108-4a97-a672-f0301026ddf0": {
-     "company": "Hopper",
-     "posted": "2026-12-21T22:54:21.094000+00:00",
-     "queued": "2026-12-21",
-     "score": -1,
-     "tier": "digest",
-     "title": "Senior Machine Learning Engineer, Pricing & Customization",
-     "url": "https://jobs.ashbyhq.com/hopper/0e000995-2108-4a97-a672-f0301026ddf0/application",
-     "where": "Toronto"
-    },
-    "8f81c6a7-b566-4523-b1cd-5d4e62436cef": {
-     "company": "Hopper",
-     "posted": "2026-12-21T22:53:31.574000+00:00",
-     "queued": "2026-12-21",
-     "score": -1,
-     "tier": "digest",
-     "title": "Ing\u00e9nieur\u00b7e en apprentissage automatique senior, Tarification et personnalisation / Senior Machine Learning Engineer, Pricing & Customization",
-     "url": "https://jobs.ashbyhq.com/hopper/8f81c6a7-b566-4523-b1cd-5d4e62436cef/application",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02"
   },
   "ashby/ideogram": {
@@ -6484,18 +6463,7 @@
     "ffd8c928-c5d1-4fae-8f82-452c4a29ab0c": "2026-12-01"
    },
    "last_error": null,
-   "pending": {
-    "ee20dfe7-8ef1-4a5b-81fc-61c1d0cc8cce": {
-     "company": "Snowflake",
-     "posted": "2026-12-22T14:53:42.717000+00:00",
-     "queued": "2026-12-22",
-     "score": -5,
-     "tier": "digest",
-     "title": "Principal Solution Engineer",
-     "url": "https://jobs.ashbyhq.com/snowflake/ee20dfe7-8ef1-4a5b-81fc-61c1d0cc8cce/application",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-01"
   },
   "ashby/snyk": {
@@ -6588,18 +6556,7 @@
     "edc814cf-73ef-4951-92a0-450217fb123b": "2026-12-07"
    },
    "last_error": null,
-   "pending": {
-    "ceafcc44-ebe2-4299-96b2-0a0196ca56ee": {
-     "company": "Solink",
-     "posted": "2026-12-21T23:45:14.274000+00:00",
-     "queued": "2026-12-21",
-     "score": -1,
-     "tier": "digest",
-     "title": "Intermediate QA Automation Engineer",
-     "url": "https://jobs.ashbyhq.com/solink/ceafcc44-ebe2-4299-96b2-0a0196ca56ee/application",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-07"
   },
   "ashby/stream": {
@@ -6819,18 +6776,7 @@
     "e8d43056-b380-4658-a54e-79e8e507a999": "2026-12-02"
    },
    "last_error": null,
-   "pending": {
-    "1b8f1f0f-7361-4183-a30e-282f82b5b599": {
-     "company": "Top Hat",
-     "posted": "2026-12-22T16:38:52.700000+00:00",
-     "queued": "2026-12-22",
-     "score": -1,
-     "tier": "digest",
-     "title": "Associate Security Engineer",
-     "url": "https://jobs.ashbyhq.com/top-hat/1b8f1f0f-7361-4183-a30e-282f82b5b599/application",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02"
   },
   "ashby/trulioo": {
@@ -6988,10 +6934,10 @@
    "seeded": "2026-12-08"
   },
   "eightfold/apply.careers.microsoft.com": {
-   "count": 41,
+   "count": 42,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "1970393556866298": "2026-12-08",
     "1970393556928710": "2026-12-08",
@@ -7047,6 +6993,7 @@
     "1970393557132079": "2026-12-18",
     "1970393557132392": "2026-12-11",
     "1970393557132511": "2026-12-10",
+    "1970393557132809": "2026-12-22",
     "1970393557133727": "2026-12-15",
     "1970393557133781": "2026-12-15",
     "1970393557133877": "2026-12-14",
@@ -7063,7 +7010,7 @@
    "count": 107,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "446714907262": "2026-12-08",
     "446714907756": "2026-12-08",
@@ -7190,38 +7137,7 @@
     "446722914640": "2026-12-22"
    },
    "last_error": null,
-   "pending": {
-    "446722882220": {
-     "company": "Qualcomm",
-     "posted": "2026-12-21T00:00:00+00:00",
-     "queued": "2026-12-21",
-     "score": -2,
-     "tier": "digest",
-     "title": "SoC Debug Engineer, Staff",
-     "url": "https://careers.qualcomm.com/careers/job/446722882220",
-     "where": "Markham"
-    },
-    "446722882248": {
-     "company": "Qualcomm",
-     "posted": "2026-12-21T00:00:00+00:00",
-     "queued": "2026-12-21",
-     "score": -2,
-     "tier": "digest",
-     "title": "SoC Debug Engineer, Senior Staff",
-     "url": "https://careers.qualcomm.com/careers/job/446722882248",
-     "where": "Markham"
-    },
-    "446722914640": {
-     "company": "Qualcomm",
-     "posted": "2026-12-22T00:00:00+00:00",
-     "queued": "2026-12-22",
-     "score": -3,
-     "tier": "digest",
-     "title": "Design Engineer, Compute Subsystems",
-     "url": "https://careers.qualcomm.com/careers/job/446722914640",
-     "where": "Markham"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08"
   },
   "eightfold/fortive.eightfold.ai": {
@@ -7251,7 +7167,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "563774612353223": "2026-12-08",
     "563774612377287": "2026-12-08",
@@ -7266,10 +7182,10 @@
    "seeded": "2026-12-08"
   },
   "eightfold/jobs.autodesk.com": {
-   "count": 112,
+   "count": 115,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "1443152973457": "2026-12-08",
     "1443152973481": "2026-12-08",
@@ -7514,7 +7430,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "102772753404175046": "2026-12-11",
     "103696734013530822": "2026-12-17",
@@ -7889,7 +7805,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/affirm": {
-   "count": 210,
+   "count": 211,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -7919,6 +7835,7 @@
     "7808142003": "2026-12-01",
     "7808384003": "2026-12-01",
     "7808386003": "2026-12-01",
+    "7808667003": "2026-12-22",
     "7813107003": "2026-12-01",
     "7815948003": "2026-12-01",
     "7815950003": "2026-12-01",
@@ -9632,7 +9549,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/block": {
-   "count": 173,
+   "count": 172,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -12758,18 +12675,7 @@
     "6304447004": "2026-12-22"
    },
    "last_error": null,
-   "pending": {
-    "6304155004": {
-     "company": "Clutch",
-     "posted": "2026-12-22T09:35:53-05:00",
-     "queued": "2026-12-22",
-     "score": -3,
-     "tier": "digest",
-     "title": "Senior Manager, Production Development Engineering",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=clutch&token=6304155004",
-     "where": "Mississauga"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/cockroachlabs": {
@@ -14421,7 +14327,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/datadog": {
-   "count": 393,
+   "count": 392,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -14929,18 +14835,7 @@
     "8508709": "2026-12-22"
    },
    "last_error": null,
-   "pending": {
-    "8500889": {
-     "company": "Datadog",
-     "posted": "2026-12-22T09:58:48-05:00",
-     "queued": "2026-12-22",
-     "score": -3,
-     "tier": "digest",
-     "title": "Enterprise Sales Engineer - Canada",
-     "url": "https://job-boards.greenhouse.io/embed/job_app?for=datadog&token=8500889",
-     "where": "Remote \u00b7 Canada"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/dominodatalab": {
@@ -17497,7 +17392,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/imc": {
-   "count": 142,
+   "count": 144,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -17667,7 +17562,9 @@
     "5072958101": "2026-12-21",
     "5072959101": "2026-12-21",
     "5072968101": "2026-12-21",
-    "5086029101": "2026-12-22"
+    "5086029101": "2026-12-22",
+    "5087332101": "2026-12-22",
+    "5087364101": "2026-12-22"
    },
    "last_error": null,
    "pending": {},
@@ -20561,7 +20458,7 @@
    "seeded": "2026-12-07"
   },
   "greenhouse/okta": {
-   "count": 332,
+   "count": 331,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -23044,7 +22941,7 @@
    "seeded": "2026-12-02"
   },
   "greenhouse/sofi": {
-   "count": 71,
+   "count": 70,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -24392,7 +24289,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/thetradedesk": {
-   "count": 156,
+   "count": 157,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -24576,6 +24473,7 @@
     "5331574007": "2026-12-18",
     "5332994007": "2026-12-22",
     "5334227007": "2026-12-22",
+    "5334235007": "2026-12-22",
     "5334242007": "2026-12-22"
    },
    "last_error": null,
@@ -25928,7 +25826,7 @@
   "jsonld/careers-appliedsystems.icims.com": {
    "count": 41,
    "empty_warned": false,
-   "fails": 725,
+   "fails": 726,
    "jobs": {
     "6419": "2026-12-08",
     "6421": "2026-12-08",
@@ -25985,7 +25883,7 @@
   "jsonld/careers-kinaxis.icims.com": {
    "count": 71,
    "empty_warned": false,
-   "fails": 724,
+   "fails": 725,
    "jobs": {
     "32398": "2026-12-08",
     "33053": "2026-12-08",
@@ -28783,7 +28681,7 @@
   "jsonld/careersen-mackenzieinvestments.icims.com": {
    "count": 53,
    "empty_warned": false,
-   "fails": 724,
+   "fails": 725,
    "jobs": {
     "5416": "2026-12-08",
     "5417": "2026-12-08",
@@ -29347,7 +29245,7 @@
    "seeded": "2026-12-08"
   },
   "jsonld/jobs.intuit.com": {
-   "count": 600,
+   "count": 599,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -30441,18 +30339,7 @@
     "f8a66dbc-dace-426e-a1cb-dcb26a00c70a": "2026-12-02"
    },
    "last_error": null,
-   "pending": {
-    "61f4fbe2-804a-4d29-8112-d1d777b160d4": {
-     "company": "EQ Bank",
-     "posted": "2026-12-09T18:50:20.788000+00:00",
-     "queued": "2026-12-21",
-     "score": -2,
-     "tier": "digest",
-     "title": "Senior Director, Engineering, Operations & Servicing",
-     "url": "https://jobs.lever.co/eqbank/61f4fbe2-804a-4d29-8112-d1d777b160d4/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02"
   },
   "lever/luxurypresence": {
@@ -31208,7 +31095,7 @@
    "count": 186,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "1164606": "2026-12-08",
     "1165548": "2026-12-08",
@@ -32814,7 +32701,7 @@
    "count": 197,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:00+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "1345361900": "2026-12-07",
     "1345362000": "2026-12-07",
@@ -33087,10 +32974,10 @@
    "seeded": "2026-12-07"
   },
   "successfactors/jobs.scotiabank.com": {
-   "count": 1352,
+   "count": 1355,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:00+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "591428417": "2026-12-07",
     "592241917": "2026-12-07",
@@ -35138,7 +35025,12 @@
     "609195317": "2026-12-22",
     "609195617": "2026-12-22",
     "609198117": "2026-12-22",
-    "609198217": "2026-12-22"
+    "609198217": "2026-12-22",
+    "609199317": "2026-12-22",
+    "609199417": "2026-12-22",
+    "609200317": "2026-12-22",
+    "609201517": "2026-12-22",
+    "609201617": "2026-12-22"
    },
    "last_error": null,
    "pending": {},
@@ -35690,7 +35582,7 @@
    "count": 103,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "R260007018": "2026-12-03",
     "R260012012": "2026-12-18",
@@ -35887,19 +35779,7 @@
     "JR1088135": "2026-12-21"
    },
    "last_error": null,
-   "pending": {
-    "JR1088135": {
-     "company": "Broadridge",
-     "day_only": true,
-     "posted": "2026-12-21T05:00:00+00:00",
-     "queued": "2026-12-21",
-     "score": -4,
-     "tier": "digest",
-     "title": "Security Operations Engineer (SOC Engineering & Automation) (Hybrid)",
-     "url": "https://broadridge.wd5.myworkdayjobs.com/Careers/job/Toronto-ON/Security-Operations-Engineer--SOC-Engineering---Automation---Hybrid-_JR1088135/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -37020,7 +36900,7 @@
    "count": 0,
    "empty_warned": true,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "R18189": "2026-12-08",
     "R18219": "2026-12-08",
@@ -37256,7 +37136,7 @@
    "count": 16,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "R26316": "2026-12-02",
     "R26832": "2026-12-02",
@@ -37305,7 +37185,7 @@
    "count": 2,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "R106000-1": "2026-12-07",
     "R106027": "2026-12-07",
@@ -37380,7 +37260,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "J00177686": "2026-12-08",
     "J00177693": "2026-12-08",
@@ -37522,10 +37402,10 @@
    }
   },
   "workday/fil.wd3/fidelitycanada": {
-   "count": 104,
+   "count": 103,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "J60801": "2026-12-02",
     "J61196": "2026-12-02",
@@ -37762,7 +37642,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "JR0308003": "2026-12-02",
     "JR0308956": "2026-12-02",
@@ -37806,7 +37686,7 @@
    "count": 2,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "R-10404852": "2026-12-02",
     "R-10408259": "2026-12-07"
@@ -38052,7 +37932,7 @@
    "count": 11,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "JR_14342": "2026-12-08",
     "JR_14343": "2026-12-08",
@@ -38090,7 +37970,7 @@
    "count": 9,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "JR102408": "2026-12-02",
     "JR102444": "2026-12-02",
@@ -38135,7 +38015,7 @@
    "count": 5,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "1206773-1": "2026-12-10",
     "1208462": "2026-12-08",
@@ -38191,7 +38071,7 @@
    "count": 15,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "R26-128-1": "2026-12-07",
     "R26-131-1": "2026-12-07",
@@ -38395,19 +38275,7 @@
     "JR0290125": "2026-12-16"
    },
    "last_error": null,
-   "pending": {
-    "JR0290040-1": {
-     "company": "Intel",
-     "day_only": true,
-     "posted": "2026-12-21T05:00:00+00:00",
-     "queued": "2026-12-21",
-     "score": -3,
-     "tier": "digest",
-     "title": "XSE Emulation Engineering Manager",
-     "url": "https://intel.wd1.myworkdayjobs.com/External/job/Canada-Toronto/XSE-Emulation-Engineering-Manager_JR0290040-1/apply",
-     "where": "Toronto"
-    }
-   },
+   "pending": {},
    "seeded": "2026-12-08",
    "workday_plan": {
     "applied": {
@@ -38438,7 +38306,7 @@
    "count": 30,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "REQ-2030": "2026-12-02",
     "REQ-2163-1": "2026-12-02",
@@ -39524,7 +39392,7 @@
    "count": 19,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "JR105614": "2026-12-02",
     "JR105747": "2026-12-02",
@@ -39645,7 +39513,7 @@
    "count": 305,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "R121311": "2026-12-15",
     "R145787": "2026-12-02",
@@ -40294,7 +40162,7 @@
    "count": 23,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "JR-1679": "2026-12-02",
     "JR-4456": "2026-12-02",
@@ -40355,7 +40223,7 @@
    "count": 25,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "6988-1": "2026-12-02",
     "6990": "2026-12-02",
@@ -40416,7 +40284,7 @@
    "count": 0,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "R0134048-1": "2026-12-11",
     "R0134248-1": "2026-12-11",
@@ -40767,7 +40635,7 @@
    "count": 61,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "648461WD": "2026-12-08",
     "665203WD-1": "2026-12-08",
@@ -41610,7 +41478,7 @@
    "count": 6,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "JR345702": "2026-12-08",
     "JR345705": "2026-12-08",
@@ -41803,7 +41671,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "330312-1": "2026-12-08",
     "331120-1": "2026-12-08",
@@ -41901,7 +41769,7 @@
    "count": 12,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "R-778404-1": "2026-12-02",
     "R-785447": "2026-12-02",
@@ -42147,7 +42015,7 @@
    "count": 23,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "R34251-1": "2026-12-08",
     "R42472": "2026-12-08",
@@ -42987,7 +42855,7 @@
    "count": 14,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "19040601": "2026-12-08",
     "19041075": "2026-12-08",
@@ -43037,7 +42905,7 @@
    "count": 4,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "R0071963": "2026-12-02",
     "R0072082-1": "2026-12-02",
@@ -43154,7 +43022,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "181825-1": "2026-12-08",
     "182187": "2026-12-08",
@@ -43194,7 +43062,7 @@
    "count": 6,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "REF088945W-1": "2026-12-02",
     "REF089265W": "2026-12-02",
@@ -43324,7 +43192,7 @@
    "count": 6,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-22T16:30+00:00",
+   "fetched": "2026-12-22T17:00+00:00",
    "jobs": {
     "R0052280": "2026-12-08",
     "R0052613-1": "2026-12-08",
@@ -43426,10 +43294,10 @@
    }
   }
  },
- "heartbeat": "2026-12-21",
+ "heartbeat": "2026-12-22",
  "since_heartbeat": {
-  "alerts": 43,
-  "hot": 7
+  "alerts": 0,
+  "hot": 0
  },
  "version": 1,
  "workday_limited": 0
