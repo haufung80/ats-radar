@@ -727,7 +727,7 @@
    "seeded": "2026-12-07"
   },
   "ashby/airwallex": {
-   "count": 527,
+   "count": 526,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -1517,7 +1517,7 @@
    "seeded": "2026-12-02"
   },
   "ashby/benevity": {
-   "count": 26,
+   "count": 25,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -1549,6 +1549,7 @@
     "acaca815-c2b9-4919-9a94-5f4fb6835a94": "2026-12-03",
     "b6ffe0af-2439-4c81-8590-6fb368dbe478": "2026-12-02",
     "b7d2d2d9-5e9b-4523-ace0-63cf84dfb5d3": "2026-12-02",
+    "bd7f4bca-bb2d-4aea-9db6-92097b3f06cd": "2026-12-24",
     "c2f46d50-bf0f-4f6f-841f-7ff6d5845d97": "2026-12-18",
     "c306606e-e14f-4031-a3f5-f151d4730477": "2026-12-22",
     "cc4b2845-1e6b-47ef-ba89-d5b7de097011": "2026-12-02",
@@ -1961,7 +1962,7 @@
   "ashby/creditgenie": {
    "count": 13,
    "empty_warned": false,
-   "fails": 21,
+   "fails": 22,
    "jobs": {
     "0336e012-d51b-49a8-a1ee-d124fa4e3fdd": "2026-12-07",
     "1fe564fe-dd61-4a39-91a5-9db697c0b35c": "2026-12-02",
@@ -12102,7 +12103,7 @@
    "seeded": "2026-12-07"
   },
   "greenhouse/cloudflare": {
-   "count": 544,
+   "count": 543,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -13408,7 +13409,7 @@
   "greenhouse/coursera": {
    "count": 0,
    "empty_warned": true,
-   "fails": 141,
+   "fails": 142,
    "jobs": {
     "6184735004": "2026-12-02",
     "6192106004": "2026-12-08",
@@ -16805,7 +16806,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/gitlab": {
-   "count": 245,
+   "count": 244,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -26295,7 +26296,7 @@
   "jsonld/careers-appliedsystems.icims.com": {
    "count": 41,
    "empty_warned": false,
-   "fails": 1018,
+   "fails": 1019,
    "jobs": {
     "6419": "2026-12-08",
     "6421": "2026-12-08",
@@ -26352,7 +26353,7 @@
   "jsonld/careers-kinaxis.icims.com": {
    "count": 71,
    "empty_warned": false,
-   "fails": 1017,
+   "fails": 1018,
    "jobs": {
     "32398": "2026-12-08",
     "33053": "2026-12-08",
@@ -29189,7 +29190,7 @@
   "jsonld/careersen-mackenzieinvestments.icims.com": {
    "count": 53,
    "empty_warned": false,
-   "fails": 1017,
+   "fails": 1018,
    "jobs": {
     "5416": "2026-12-08",
     "5417": "2026-12-08",
@@ -29767,7 +29768,7 @@
    "seeded": "2026-12-08"
   },
   "jsonld/jobs.intuit.com": {
-   "count": 597,
+   "count": 596,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -31112,7 +31113,7 @@
   "lever/plooto": {
    "count": 4,
    "empty_warned": false,
-   "fails": 0,
+   "fails": 1,
    "jobs": {
     "321d5795-ba30-453a-8976-9b1d7e0d94ca": "2026-12-02",
     "3697a2d3-2733-4ec7-b686-abc7a353783c": "2026-12-02",
@@ -31121,7 +31122,7 @@
     "b5b137b1-3cca-4097-8314-dd5e8a0bbe78": "2026-12-02",
     "bfc7562b-fb2b-4be4-92aa-f6d4f21642fd": "2026-12-02"
    },
-   "last_error": null,
+   "last_error": "TimeoutError: The read operation timed out",
    "pending": {},
    "seeded": "2026-12-02"
   },
@@ -35696,7 +35697,7 @@
    "count": 156,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "14822208": "2026-12-02",
     "14945407": "2026-12-17",
@@ -36061,7 +36062,7 @@
    "count": 19,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "R-166858": "2026-12-02",
     "R-167934": "2026-12-02",
@@ -36439,7 +36440,7 @@
    "count": 8,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "JR1077021": "2026-12-02",
     "JR1084904": "2026-12-02",
@@ -36483,7 +36484,7 @@
    "count": 25,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "R2044830-1": "2026-12-02",
     "R2047917-1": "2026-12-02",
@@ -36555,7 +36556,7 @@
    "count": 35,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "JR100656": "2026-12-02",
     "JR132785": "2026-12-02",
@@ -36761,7 +36762,7 @@
    "count": 25,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "JR4895": "2026-12-02",
     "JR4956": "2026-12-02",
@@ -37107,7 +37108,7 @@
    "count": 63,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "R029369": "2026-12-18",
     "R030255": "2026-12-02",
@@ -37625,7 +37626,7 @@
    "count": 42,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "BF-REQ-2513": "2026-12-02",
     "BF-REQ-3129": "2026-12-02",
@@ -37763,7 +37764,7 @@
    "count": 27,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "JR00351": "2026-12-02",
     "JR00352": "2026-12-02",
@@ -38498,7 +38499,7 @@
    "count": 24,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "JR-202613499-1": "2026-12-02",
     "JR-202614896": "2026-12-02",
@@ -39091,7 +39092,7 @@
    "count": 185,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "11968-SL": "2026-12-02",
     "12160-SL-1": "2026-12-02",
@@ -39721,10 +39722,10 @@
    }
   },
   "workday/manulife.wd3/MFCJH_Jobs": {
-   "count": 119,
+   "count": 118,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "JR25081344": "2026-12-02",
     "JR26031798-1": "2026-12-02",
@@ -39988,7 +39989,7 @@
    "count": 22,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "2603755": "2026-12-02",
     "2603862": "2026-12-02",
@@ -40192,7 +40193,7 @@
    "count": 13,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "AP-22952667-3": "2026-12-02",
     "AP-24150125-3": "2026-12-10",
@@ -41346,7 +41347,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "R5645": "2026-12-02",
     "R5840": "2026-12-02",
@@ -41540,7 +41541,7 @@
    "count": 9,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "HM02122026001": "2026-12-07",
     "JR10845": "2026-12-02",
@@ -42374,7 +42375,7 @@
    "count": 26,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "R09240": "2026-12-02",
     "R09537": "2026-12-02",
@@ -42500,7 +42501,7 @@
    "count": 4,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "R45458-1": "2026-12-02",
     "R45794-1": "2026-12-02",
@@ -42590,10 +42591,10 @@
    }
   },
   "workday/sunlife.wd3/Experienced-Jobs": {
-   "count": 29,
+   "count": 30,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "JR00106798": "2026-12-02",
     "JR00106806": "2026-12-02",
@@ -42658,10 +42659,23 @@
     "JR00130980": "2026-12-21",
     "JR00131039": "2026-12-17",
     "JR00131126": "2026-12-22",
-    "JR00131189": "2026-12-23"
+    "JR00131189": "2026-12-23",
+    "JR00131254": "2026-12-24"
    },
    "last_error": null,
-   "pending": {},
+   "pending": {
+    "JR00131254": {
+     "company": "Sun Life",
+     "day_only": true,
+     "posted": "2026-12-24T05:00:00+00:00",
+     "queued": "2026-12-24",
+     "score": -1,
+     "tier": "digest",
+     "title": "Director, Domain Architect (Artificial Intelligence, AI)",
+     "url": "https://sunlife.wd3.myworkdayjobs.com/Experienced-Jobs/job/Montreal-Quebec/Director--Domain-Architect--Artificial-Intelligence--AI-_JR00131254/apply",
+     "where": "Toronto"
+    }
+   },
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -42699,7 +42713,7 @@
    "count": 10,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "JR1045340": "2026-12-02",
     "JR1045642-1": "2026-12-02",
@@ -43567,7 +43581,7 @@
    "count": 38,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "R-5999": "2026-12-02",
     "R-6055": "2026-12-02",
@@ -43763,7 +43777,7 @@
    "count": 11,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-24T17:20+00:00",
+   "fetched": "2026-12-24T17:50+00:00",
    "jobs": {
     "JOBREQ-2515475-1": "2026-12-02",
     "JOBREQ-2615749": "2026-12-02",
