@@ -1968,7 +1968,7 @@
   "ashby/creditgenie": {
    "count": 13,
    "empty_warned": false,
-   "fails": 624,
+   "fails": 625,
    "jobs": {
     "0336e012-d51b-49a8-a1ee-d124fa4e3fdd": "2026-12-07",
     "1fe564fe-dd61-4a39-91a5-9db697c0b35c": "2026-12-02",
@@ -2155,7 +2155,7 @@
    "seeded": "2026-12-07"
   },
   "ashby/harvey": {
-   "count": 323,
+   "count": 324,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -5352,7 +5352,7 @@
    "seeded": "2026-12-02"
   },
   "ashby/owner": {
-   "count": 52,
+   "count": 53,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -5385,6 +5385,7 @@
     "5302a69d-a764-4f99-b2b5-7037f866f63f": "2026-12-02",
     "54d8a3cf-d69f-46bb-8757-a8b24cc02b37": "2026-12-02",
     "58629883-c075-4169-bfc4-5188d5c3b8e3": "2026-12-02",
+    "5d74b307-35d1-4ea2-8338-ad5a4619d3ec": "2026-12-28",
     "6733e842-b846-4a31-bc9f-4d3b67d2e94a": "2026-12-02",
     "675d6f1e-5c25-4a9a-a3cb-d588d511b4d3": "2026-12-02",
     "68f1a777-5130-4ad8-a04c-e4779153947e": "2026-12-02",
@@ -7077,7 +7078,7 @@
    "count": 0,
    "empty_warned": true,
    "fails": 0,
-   "fetched": "2026-12-28T21:20+00:00",
+   "fetched": "2026-12-28T22:20+00:00",
    "jobs": {
     "25566": "2026-12-08",
     "26070": "2026-12-08",
@@ -13455,7 +13456,7 @@
   "greenhouse/coursera": {
    "count": 0,
    "empty_warned": true,
-   "fails": 744,
+   "fails": 745,
    "jobs": {
     "6184735004": "2026-12-02",
     "6192106004": "2026-12-08",
@@ -21521,7 +21522,7 @@
    "seeded": "2026-12-07"
   },
   "greenhouse/optiverus": {
-   "count": 131,
+   "count": 130,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -26398,7 +26399,7 @@
   "jsonld/careers-appliedsystems.icims.com": {
    "count": 41,
    "empty_warned": false,
-   "fails": 1621,
+   "fails": 1622,
    "jobs": {
     "6419": "2026-12-08",
     "6421": "2026-12-08",
@@ -26455,7 +26456,7 @@
   "jsonld/careers-kinaxis.icims.com": {
    "count": 71,
    "empty_warned": false,
-   "fails": 1620,
+   "fails": 1621,
    "jobs": {
     "32398": "2026-12-08",
     "33053": "2026-12-08",
@@ -29307,7 +29308,7 @@
   "jsonld/careersen-mackenzieinvestments.icims.com": {
    "count": 53,
    "empty_warned": false,
-   "fails": 1620,
+   "fails": 1621,
    "jobs": {
     "5416": "2026-12-08",
     "5417": "2026-12-08",
@@ -36626,7 +36627,7 @@
    "count": 8,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-28T21:50+00:00",
+   "fetched": "2026-12-28T22:20+00:00",
    "jobs": {
     "JR1077021": "2026-12-02",
     "JR1084904": "2026-12-02",
@@ -36640,6 +36641,7 @@
    },
    "last_error": null,
    "pending": {},
+   "refused": 1,
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -37959,7 +37961,7 @@
    "count": 26,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-28T21:50+00:00",
+   "fetched": "2026-12-28T22:20+00:00",
    "jobs": {
     "JR00351": "2026-12-02",
     "JR00352": "2026-12-02",
@@ -42892,7 +42894,7 @@
    "count": 10,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-28T21:50+00:00",
+   "fetched": "2026-12-28T22:20+00:00",
    "jobs": {
     "JR1045340": "2026-12-02",
     "JR1045642-1": "2026-12-02",
@@ -42914,6 +42916,7 @@
    },
    "last_error": null,
    "pending": {},
+   "refused": 1,
    "seeded": "2026-12-02",
    "workday_plan": {
     "applied": {
@@ -43767,7 +43770,7 @@
    "count": 38,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-28T21:50+00:00",
+   "fetched": "2026-12-28T22:20+00:00",
    "jobs": {
     "R-5999": "2026-12-02",
     "R-6055": "2026-12-02",
