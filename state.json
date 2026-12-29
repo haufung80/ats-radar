@@ -1968,7 +1968,7 @@
   "ashby/creditgenie": {
    "count": 13,
    "empty_warned": false,
-   "fails": 661,
+   "fails": 662,
    "jobs": {
     "0336e012-d51b-49a8-a1ee-d124fa4e3fdd": "2026-12-07",
     "1fe564fe-dd61-4a39-91a5-9db697c0b35c": "2026-12-02",
@@ -13461,7 +13461,7 @@
   "greenhouse/coursera": {
    "count": 0,
    "empty_warned": true,
-   "fails": 781,
+   "fails": 782,
    "jobs": {
     "6184735004": "2026-12-02",
     "6192106004": "2026-12-08",
@@ -14648,7 +14648,7 @@
    "seeded": "2026-12-01"
   },
   "greenhouse/datadog": {
-   "count": 374,
+   "count": 375,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -15158,7 +15158,8 @@
     "8505709": "2026-12-21",
     "8507283": "2026-12-28",
     "8508391": "2026-12-28",
-    "8508709": "2026-12-22"
+    "8508709": "2026-12-22",
+    "8512461": "2026-12-28"
    },
    "last_error": null,
    "pending": {},
@@ -26410,7 +26411,7 @@
   "jsonld/careers-appliedsystems.icims.com": {
    "count": 41,
    "empty_warned": false,
-   "fails": 1658,
+   "fails": 1659,
    "jobs": {
     "6419": "2026-12-08",
     "6421": "2026-12-08",
@@ -26467,7 +26468,7 @@
   "jsonld/careers-kinaxis.icims.com": {
    "count": 71,
    "empty_warned": false,
-   "fails": 1657,
+   "fails": 1658,
    "jobs": {
     "32398": "2026-12-08",
     "33053": "2026-12-08",
@@ -29320,7 +29321,7 @@
   "jsonld/careersen-mackenzieinvestments.icims.com": {
    "count": 53,
    "empty_warned": false,
-   "fails": 1657,
+   "fails": 1658,
    "jobs": {
     "5416": "2026-12-08",
     "5417": "2026-12-08",
@@ -37837,7 +37838,7 @@
    "count": 42,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-29T04:00+00:00",
+   "fetched": "2026-12-29T04:40+00:00",
    "jobs": {
     "BF-REQ-2513": "2026-12-02",
     "BF-REQ-3129": "2026-12-02",
@@ -38708,7 +38709,7 @@
    "count": 23,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-29T04:00+00:00",
+   "fetched": "2026-12-29T04:40+00:00",
    "jobs": {
     "JR-202613499-1": "2026-12-02",
     "JR-202614896": "2026-12-02",
@@ -42581,7 +42582,7 @@
    "count": 25,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2026-12-29T04:00+00:00",
+   "fetched": "2026-12-29T04:40+00:00",
    "jobs": {
     "R09240": "2026-12-02",
     "R09537": "2026-12-02",
