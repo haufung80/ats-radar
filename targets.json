@@ -11,10 +11,10 @@
     "skills": {"java": 2, "spring": 2, "kafka": 2, "payments": 2, "money movement": 2, "ledger": 2, "entitlements": 2, "access control": 2, "authorization": 2, "iam": 1, "microservices": 1, "event-driven": 1, "distributed systems": 1, "kotlin": 1, "mongodb": 1, "kubernetes": 1, "aws": 1, "grpc": 1, "fintech": 1, "settlement": 2, "clearing": 2, "securities": 2, "custody": 1, "reconciliation": 1, "treasury": 1, "trading": 1, "brokerage": 1, "swift messaging": 2, "swift payments": 2, "swift network": 2, "iso 20022": 2},
     "penalties": {
       "-1": ["ii", "intermediate", "associate", "security engineer", "product security", "security architect", "appsec", "documentation", "marketing"],
-      "-2": ["mobile", "qa", "quality assurance", "in test", "sdet", "machine learning engineer", "ml engineer", "research", "it", "incident response", "detection and response", "security operations", "infosec", "enterprise systems", "client platform", "silicon", "firmware", "fpga", "asic", "rtl", "soc", "pcb", "analog", "hardware"],
+      "-2": ["mobile", "qa", "quality assurance", "in test", "sdet", "machine learning engineer", "ml engineer", "research", "it", "incident response", "detection and response", "security operations", "infosec", "support engineer", "enterprise systems", "client platform", "silicon", "firmware", "fpga", "asic", "rtl", "soc", "pcb", "analog", "hardware"],
       "-3": ["frontend", "front end", "web developer", "ios", "android", "design", "designer", "grc", "security analyst", "salesforce", "manager", "implementation", "integration reliability", "partner engineer", "gtm", "workplace", "endpoint", "atlassian", "corporate it", "creative"],
       "-4": ["director", "head of", "vp of", "vice president of", "program manager", "product manager", "developer relations", "developer advocate", "customer reliability", "professional services", "demo"],
-      "-5": ["sales engineer", "solutions engineer", "solution engineer", "solutions architect", "solution architect", "solutions consultant", "customer engineer", "customer success", "support engineer", "field engineer", "talent development"]
+      "-5": ["sales engineer", "solutions engineer", "solution engineer", "solutions architect", "solution architect", "solutions consultant", "customer engineer", "customer success", "field engineer", "talent development"]
     },
     "priority_bonus": 2,
     "hot_score": 6
@@ -104,7 +104,7 @@
     {"name": "Airwallex", "ats": "ashby", "slug": "airwallex"},
     {"name": "Hopper", "ats": "ashby", "slug": "hopper"},
     {"name": "Super.com", "ats": "ashby", "slug": "super.com"},
-    {"name": "OpenAI", "ats": "ashby", "slug": "openai"},
+    {"name": "OpenAI", "ats": "ashby", "slug": "openai", "priority": true},
     {"name": "Ashby", "ats": "ashby", "slug": "ashby"},
     {"name": "Plaid", "ats": "ashby", "slug": "plaid"},
     {"name": "Notion", "ats": "ashby", "slug": "notion"},
@@ -272,6 +272,13 @@
     {"name": "Datatonic", "ats": "ashby", "slug": "datatonic"},
     {"name": "Loopio", "ats": "ashby", "slug": "loopio"},
     {"name": "Firecrawl", "ats": "ashby", "slug": "firecrawl"},
+    {"name": "ClickHouse", "ats": "ashby", "slug": "clickhouse"},
+    {"name": "Thumbtack", "ats": "ashby", "slug": "thumbtack"},
+    {"name": "Webflow", "ats": "ashby", "slug": "webflow"},
+    {"name": "Socure", "ats": "ashby", "slug": "socure"},
+    {"name": "WorkOS", "ats": "ashby", "slug": "workos"},
+    {"name": "Sophos", "ats": "ashby", "slug": "sophos"},
+    {"name": "ShyftLabs", "ats": "lever", "slug": "shyftlabs"},
     {"name": "Salesforce", "ats": "workday", "slug": "salesforce.wd12/External_Career_Site"},
     {"name": "HPE", "ats": "workday", "slug": "hpe.wd5/ACJobSite"},
     {"name": "Finastra", "ats": "workday", "slug": "finastra.wd3/FINC"},

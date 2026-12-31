@@ -297,6 +297,7 @@
  {"title": "Solutions Architect - Financial Services", "expect": "match", "penalized": true},
  {"title": "Senior Customer Engineer - Toronto", "expect": "match", "penalized": true},
  {"title": "Senior Technical Support Engineer", "expect": "match", "penalized": true},
+ {"title": "AI Support Engineer - Toronto", "expect": "match", "penalized": true},
  {"title": "Forward Deployed Engineer", "expect": "match", "penalized": false},
  {"title": "Senior Forward-Deployed Engineer, Digital & AI Sovereignty", "expect": "match", "penalized": false},
  {"title": "FDE", "expect": "match", "penalized": false},
