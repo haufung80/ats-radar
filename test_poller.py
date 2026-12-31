@@ -1523,6 +1523,12 @@ class TierTests(unittest.TestCase):
         poller.score_job(self.cfg, job)
         return job
 
+    def test_a_support_engineer_role_alerts_with_priority_or_skills_but_is_never_hot(self):
+        title = "AI Support Engineer - Toronto"
+        self.assertEqual(self.scored(title).tier, poller.DIGEST)
+        self.assertEqual(self.scored(title, priority=True).tier, poller.ALERT)
+        self.assertEqual(self.scored(title, "Java Spring Kafka payments ledger", priority=True).tier, poller.ALERT)
+
     def test_a_strong_test_engineer_role_is_silent_not_hot(self):
         job = self.scored("Senior Software Engineer in Test", "Java, Kafka and payments", priority=True)
         self.assertGreaterEqual(job.score, self.cfg.hot_score)
@@ -3497,6 +3503,11 @@ class ReadmeTests(unittest.TestCase):
         table = "\n".join(line for line in self.readme.splitlines() if line.startswith("| **"))
         missing = [c["name"] for c in companies if not re.search(rf"(?<!\w){re.escape(c['name'])}(?!\w)", table)]
         self.assertEqual(missing, [], "add them to the README's company table")
+
+    def test_the_company_table_stars_the_priority_companies(self):
+        table = "\n".join(line for line in self.readme.splitlines() if line.startswith("| **"))
+        starred = {re.sub(r" \([A-Z]\)$", "", name.strip()) for name in re.findall(r"★ ([^,|]+)", table)}
+        self.assertEqual(starred, {c["name"] for c in real_raw()["companies"] if c.get("priority")})
 
     def test_screenshots_show_the_messages_the_poller_sends_today(self):
         saved = json.loads(self.screenshots.TEXTS.read_text(encoding="utf-8"))
