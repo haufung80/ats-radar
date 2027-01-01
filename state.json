@@ -455,8 +455,8 @@
   "amd/amd.com": {
    "count": 78,
    "empty_warned": false,
-   "fails": 691,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fails": 692,
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "102596": "2026-12-08",
     "102628": "2026-12-08",
@@ -2370,7 +2370,7 @@
   "ashby/creditgenie": {
    "count": 13,
    "empty_warned": false,
-   "fails": 1077,
+   "fails": 1078,
    "jobs": {
     "0336e012-d51b-49a8-a1ee-d124fa4e3fdd": "2026-12-07",
     "1fe564fe-dd61-4a39-91a5-9db697c0b35c": "2026-12-02",
@@ -7911,7 +7911,7 @@
    "count": 32,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "1970393556866298": "2026-12-08",
     "1970393556928710": "2026-12-08",
@@ -7988,7 +7988,7 @@
    "count": 104,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "446714907262": "2026-12-08",
     "446714907756": "2026-12-08",
@@ -8147,7 +8147,7 @@
    "count": 1,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "563774612353223": "2026-12-08",
     "563774612377287": "2026-12-08",
@@ -8165,7 +8165,7 @@
    "count": 117,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "1443152973457": "2026-12-08",
     "1443152973481": "2026-12-08",
@@ -8420,7 +8420,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "102772753404175046": "2026-12-11",
     "103696734013530822": "2026-12-17",
@@ -8478,7 +8478,7 @@
   "greenhouse/adyen": {
    "count": 190,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5359280": "2026-12-02",
     "6720006": "2026-12-07",
@@ -8799,7 +8799,7 @@
     "8506206": "2026-12-29",
     "8508632": "2026-12-22"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
@@ -9405,7 +9405,7 @@
   "greenhouse/alpaca": {
    "count": 70,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5389088004": "2026-12-07",
     "5585968004": "2026-12-07",
@@ -9502,14 +9502,14 @@
     "6302363004": "2026-12-21",
     "6310279004": "2026-12-31"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-07"
   },
   "greenhouse/anthropic": {
    "count": 736,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4017331008": "2026-12-02",
     "4017544008": "2026-12-02",
@@ -10420,14 +10420,14 @@
     "5519911008": "2026-12-26",
     "5520359008": "2026-12-28"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/appnovation": {
    "count": 29,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "8502408002": "2026-12-31",
     "8648087002": "2026-12-31",
@@ -10459,14 +10459,14 @@
     "9003744002": "2026-12-31",
     "9003749002": "2026-12-31"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-31"
   },
   "greenhouse/behavox": {
    "count": 15,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "8132556": "2026-12-02",
     "8132559": "2026-12-02",
@@ -10544,14 +10544,14 @@
     "8486420": "2026-12-14",
     "8486421": "2026-12-14"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/bitgo": {
    "count": 53,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "6319680002": "2026-12-02",
     "7307107002": "2026-12-02",
@@ -10621,7 +10621,7 @@
     "8995925002": "2026-12-28",
     "9000913002": "2026-12-28"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
@@ -10889,7 +10889,7 @@
   "greenhouse/braze": {
    "count": 379,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "7947577": "2026-12-02",
     "7954008": "2026-12-02",
@@ -11405,7 +11405,7 @@
     "8521401": "2026-12-29",
     "8521402": "2026-12-29"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
@@ -11808,7 +11808,7 @@
   "greenhouse/capco": {
    "count": 659,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4524207": "2026-12-04",
     "4646357": "2026-12-02",
@@ -12727,14 +12727,14 @@
     "8522111": "2026-12-30",
     "8522118": "2026-12-30"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/carta": {
    "count": 60,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5505536003": "2026-12-02",
     "5505562003": "2026-12-02",
@@ -12836,14 +12836,14 @@
     "8239269003": "2026-12-18",
     "8242399003": "2026-12-23"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/censys": {
    "count": 27,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "8485923002": "2026-12-02",
     "8527413002": "2026-12-02",
@@ -12883,14 +12883,14 @@
     "8999230002": "2026-12-23",
     "8999326002": "2026-12-23"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/chime": {
    "count": 75,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "8342899002": "2026-12-02",
     "8505462002": "2026-12-02",
@@ -12995,14 +12995,14 @@
     "8996382002": "2026-12-21",
     "8997410002": "2026-12-22"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/circleci": {
    "count": 17,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "8185740002": "2026-12-07",
     "8420901002": "2026-12-07",
@@ -13025,14 +13025,14 @@
     "8959150002": "2026-12-15",
     "8980088002": "2026-12-14"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-07"
   },
   "greenhouse/cloudflare": {
    "count": 531,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5390243": "2026-12-01",
     "6528593": "2026-12-01",
@@ -13728,14 +13728,14 @@
     "8511152": "2026-12-27",
     "8518255": "2026-12-28"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/clutch": {
    "count": 75,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5645808004": "2026-12-02",
     "5755331004": "2026-12-02",
@@ -13856,14 +13856,14 @@
     "6308284004": "2026-12-29",
     "6310312004": "2026-12-31"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/cockroachlabs": {
    "count": 7,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "2578081": "2026-12-02",
     "8079608": "2026-12-02",
@@ -13875,7 +13875,7 @@
     "8331987": "2026-12-02",
     "8444455": "2026-12-03"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
@@ -14214,7 +14214,7 @@
   "greenhouse/colabsoftware": {
    "count": 23,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5158282008": "2026-12-02",
     "5386531008": "2026-12-02",
@@ -14242,14 +14242,14 @@
     "5491010008": "2026-12-02",
     "5497515008": "2026-12-02"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/conga": {
    "count": 35,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4553214007": "2026-12-07",
     "5068674007": "2026-12-07",
@@ -14309,14 +14309,14 @@
     "5331260007": "2026-12-21",
     "5334833007": "2026-12-22"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-07"
   },
   "greenhouse/consensys": {
    "count": 9,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "7903661": "2026-12-02",
     "8048308": "2026-12-02",
@@ -14334,14 +14334,14 @@
     "8440271": "2026-12-08",
     "8500138": "2026-12-18"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/coursera": {
    "count": 0,
    "empty_warned": true,
-   "fails": 1197,
+   "fails": 1198,
    "jobs": {
     "6184735004": "2026-12-02",
     "6192106004": "2026-12-08",
@@ -14406,14 +14406,14 @@
     "6290798004": "2026-12-11",
     "6290977004": "2026-12-13"
    },
-   "last_error": "HTTP 429",
+   "last_error": "HTTP 404",
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/cresta": {
    "count": 56,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4123841008": "2026-12-07",
     "4123863008": "2026-12-07",
@@ -14486,14 +14486,14 @@
     "5500803008": "2026-12-07",
     "5512468008": "2026-12-16"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-07"
   },
   "greenhouse/databricks": {
    "count": 683,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4513122002": "2026-12-01",
     "4799387002": "2026-12-01",
@@ -15528,7 +15528,7 @@
     "8999628002": "2026-12-24",
     "9004186002": "2026-12-30"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-01"
   },
@@ -16055,7 +16055,7 @@
   "greenhouse/dominodatalab": {
    "count": 12,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "7624589": "2026-12-02",
     "7992534": "2026-12-02",
@@ -16073,14 +16073,14 @@
     "8325816": "2026-12-02",
     "8417126": "2026-12-02"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/doordashcanada": {
    "count": 34,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4092165": "2026-12-01",
     "4447752": "2026-12-01",
@@ -16136,14 +16136,14 @@
     "8507190": "2026-12-21",
     "8509096": "2026-12-22"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/dropbox": {
    "count": 88,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "6330333": "2026-12-09",
     "6333181": "2026-12-01",
@@ -16266,7 +16266,7 @@
     "8509807": "2026-12-28",
     "8522670": "2026-12-31"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-01"
   },
@@ -16992,7 +16992,7 @@
   "greenhouse/faire": {
    "count": 70,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "8396231002": "2026-12-01",
     "8445628002": "2026-12-01",
@@ -17092,7 +17092,7 @@
     "8999409002": "2026-12-23",
     "9003797002": "2026-12-30"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-01"
   },
@@ -17288,7 +17288,7 @@
   "greenhouse/fireblocks": {
    "count": 38,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4352196006": "2026-12-02",
     "4620939006": "2026-12-02",
@@ -17339,14 +17339,14 @@
     "4736191006": "2026-12-14",
     "4739364006": "2026-12-31"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/fiveringsllc": {
    "count": 22,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4009569008": "2026-12-02",
     "4009580008": "2026-12-02",
@@ -17372,14 +17372,14 @@
     "5493427008": "2026-12-02",
     "5513092008": "2026-12-16"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/fivetran": {
    "count": 169,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4289730003": "2026-12-02",
     "7494261003": "2026-12-02",
@@ -17631,14 +17631,14 @@
     "8241814003": "2026-12-22",
     "8241816003": "2026-12-22"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/gemini": {
    "count": 5,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "7811967": "2026-12-02",
     "7846814": "2026-12-02",
@@ -17665,14 +17665,14 @@
     "8328881": "2026-12-02",
     "8414913": "2026-12-08"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/geotab": {
    "count": 65,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5232317008": "2026-12-01",
     "5254440008": "2026-12-01",
@@ -17763,14 +17763,14 @@
     "5514027008": "2026-12-24",
     "5514029008": "2026-12-24"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/gitlab": {
    "count": 242,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "8478405002": "2026-12-01",
     "8530337002": "2026-12-01",
@@ -18137,14 +18137,14 @@
     "8998998002": "2026-12-23",
     "8999384002": "2026-12-24"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/goremutualinsurance": {
    "count": 13,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4718425006": "2026-12-07",
     "4722153006": "2026-12-07",
@@ -18167,14 +18167,14 @@
     "4736316006": "2026-12-17",
     "4738199006": "2026-12-23"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-07"
   },
   "greenhouse/grafanalabs": {
    "count": 93,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5694251004": "2026-12-02",
     "5697434004": "2026-12-02",
@@ -18375,14 +18375,14 @@
     "6302324004": "2026-12-21",
     "6308200004": "2026-12-29"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/guidepoint": {
    "count": 107,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "7461499002": "2026-12-02",
     "7461521002": "2026-12-02",
@@ -18504,7 +18504,7 @@
     "8985745002": "2026-12-23",
     "8993381002": "2026-12-22"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
@@ -18650,7 +18650,7 @@
   "greenhouse/hootsuite": {
    "count": 21,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "8077515": "2026-12-02",
     "8221711": "2026-12-02",
@@ -18679,7 +18679,7 @@
     "8509114": "2026-12-22",
     "8521282": "2026-12-29"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
@@ -18872,7 +18872,7 @@
   "greenhouse/instacart": {
    "count": 69,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "6819435": "2026-12-01",
     "6819437": "2026-12-01",
@@ -19030,14 +19030,14 @@
     "8510160": "2026-12-28",
     "8512382": "2026-12-23"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/ixllearning": {
    "count": 107,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "8058715002": "2026-12-07",
     "8378585002": "2026-12-07",
@@ -19160,7 +19160,7 @@
     "8998903002": "2026-12-23",
     "9004181002": "2026-12-30"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-07"
   },
@@ -19509,7 +19509,7 @@
   "greenhouse/justworks": {
    "count": 89,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4923006": "2026-12-02",
     "5104078": "2026-12-02",
@@ -19629,14 +19629,14 @@
     "8523482": "2026-12-31",
     "9930": "2026-12-08"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/kaseya": {
    "count": 65,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5824675004": "2026-12-02",
     "5971281004": "2026-12-02",
@@ -19765,14 +19765,14 @@
     "6291136004": "2026-12-14",
     "6302328004": "2026-12-21"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/klaviyo": {
    "count": 112,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "7559750003": "2026-12-02",
     "7577984003": "2026-12-02",
@@ -19940,14 +19940,14 @@
     "8242557003": "2026-12-23",
     "8245000003": "2026-12-31"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/konradgroup": {
    "count": 113,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5893240003": "2026-12-07",
     "6029691003": "2026-12-07",
@@ -20088,14 +20088,14 @@
     "8243910003": "2026-12-28",
     "8243920003": "2026-12-28"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-07"
   },
   "greenhouse/levio": {
    "count": 63,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4029922002": "2026-12-07",
     "4278119002": "2026-12-07",
@@ -20162,14 +20162,14 @@
     "8960342002": "2026-12-07",
     "8995279002": "2026-12-21"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-07"
   },
   "greenhouse/life360": {
    "count": 37,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "8659252002": "2026-12-02",
     "8750960002": "2026-12-02",
@@ -20221,14 +20221,14 @@
     "8996021002": "2026-12-21",
     "8996092002": "2026-12-21"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/lithic": {
    "count": 14,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5346284004": "2026-12-07",
     "5737189004": "2026-12-07",
@@ -20246,14 +20246,14 @@
     "6271487004": "2026-12-07",
     "6288887004": "2026-12-10"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-07"
   },
   "greenhouse/lyft": {
    "count": 155,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "8430552002": "2026-12-01",
     "8445493002": "2026-12-01",
@@ -20479,14 +20479,14 @@
     "9003112002": "2026-12-29",
     "9003729002": "2026-12-30"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/mercury": {
    "count": 54,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5803347004": "2026-12-01",
     "5806201004": "2026-12-01",
@@ -20574,14 +20574,14 @@
     "6301339004": "2026-12-18",
     "6304825004": "2026-12-22"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/mobsquad": {
    "count": 5,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4095824002": "2026-12-07",
     "4095825002": "2026-12-07",
@@ -20589,14 +20589,14 @@
     "4521772002": "2026-12-07",
     "8893592002": "2026-12-07"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-07"
   },
   "greenhouse/mongodb": {
    "count": 427,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5607962": "2026-12-02",
     "6530934": "2026-12-02",
@@ -21196,7 +21196,7 @@
     "8511249": "2026-12-23",
     "8511886": "2026-12-30"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
@@ -21311,7 +21311,7 @@
   "greenhouse/movableink": {
    "count": 19,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "7738702": "2026-12-02",
     "7776323": "2026-12-02",
@@ -21340,14 +21340,14 @@
     "8494859": "2026-12-22",
     "8496278": "2026-12-22"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/mozilla": {
    "count": 119,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "7114644": "2026-12-01",
     "7137777": "2026-12-01",
@@ -21565,14 +21565,14 @@
     "8502653": "2026-12-21",
     "8502654": "2026-12-21"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/nasdaq": {
    "count": 138,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4513656009": "2026-12-21",
     "4536203009": "2026-12-17",
@@ -21766,14 +21766,14 @@
     "4566107009": "2026-12-22",
     "4566109009": "2026-12-28"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-08"
   },
   "greenhouse/nexaminds": {
    "count": 29,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5143888007": "2026-12-08",
     "5181797007": "2026-12-08",
@@ -21811,14 +21811,14 @@
     "5341426007": "2026-12-30",
     "5341448007": "2026-12-30"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-08"
   },
   "greenhouse/nmi": {
    "count": 10,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5262738008": "2026-12-07",
     "5374890008": "2026-12-07",
@@ -21839,7 +21839,7 @@
     "5511151008": "2026-12-15",
     "5512792008": "2026-12-16"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-07"
   },
@@ -22355,7 +22355,7 @@
   "greenhouse/opentable": {
    "count": 70,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "8606925002": "2026-12-07",
     "8620441002": "2026-12-07",
@@ -22468,7 +22468,7 @@
     "8985386002": "2026-12-14",
     "8996380002": "2026-12-22"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-07"
   },
@@ -22651,7 +22651,7 @@
   "greenhouse/pagerduty": {
    "count": 47,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5707881004": "2026-12-02",
     "5818237004": "2026-12-02",
@@ -22717,14 +22717,14 @@
     "6293828004": "2026-12-22",
     "6304938004": "2026-12-22"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/penninteractive": {
    "count": 23,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "6091978004": "2026-12-02",
     "6092018004": "2026-12-02",
@@ -22754,14 +22754,14 @@
     "6301660004": "2026-12-18",
     "6301667004": "2026-12-18"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/pinterest": {
    "count": 135,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5132899": "2026-12-17",
     "5572858": "2026-12-17",
@@ -22985,14 +22985,14 @@
     "8510441": "2026-12-24",
     "8510445": "2026-12-24"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/questrade": {
    "count": 76,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4485039009": "2026-12-01",
     "4485496009": "2026-12-01",
@@ -23092,14 +23092,14 @@
     "4562302009": "2026-12-23",
     "4566029009": "2026-12-23"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/reddit": {
    "count": 167,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "6469397": "2026-12-01",
     "6512458": "2026-12-01",
@@ -23334,14 +23334,14 @@
     "8501777": "2026-12-18",
     "8506000": "2026-12-21"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/ripple": {
    "count": 100,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "7462072": "2026-12-02",
     "7646347": "2026-12-02",
@@ -23474,14 +23474,14 @@
     "8512112": "2026-12-23",
     "8512148": "2026-12-23"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/ritual": {
    "count": 15,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4029531007": "2026-12-02",
     "4068271007": "2026-12-02",
@@ -23499,7 +23499,7 @@
     "4815356007": "2026-12-02",
     "4981486007": "2026-12-02"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
@@ -23805,7 +23805,7 @@
   "greenhouse/samsara": {
    "count": 303,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "7266287": "2026-12-01",
     "7266397": "2026-12-01",
@@ -24197,14 +24197,14 @@
     "8507530": "2026-12-21",
     "8507532": "2026-12-21"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/scaleai": {
    "count": 152,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4282118005": "2026-12-02",
     "4363623005": "2026-12-02",
@@ -24391,14 +24391,14 @@
     "4767074005": "2026-12-26",
     "4767076005": "2026-12-26"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/shakepay": {
    "count": 5,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4609637005": "2026-12-08",
     "4695148005": "2026-12-02",
@@ -24409,14 +24409,14 @@
     "4750517005": "2026-12-02",
     "4765370005": "2026-12-17"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/sofi": {
    "count": 78,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "7573978003": "2026-12-02",
     "7593403003": "2026-12-02",
@@ -24526,14 +24526,14 @@
     "8244906003": "2026-12-29",
     "8244919003": "2026-12-30"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/stackadapt": {
    "count": 69,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4019906009": "2026-12-02",
     "4069200009": "2026-12-02",
@@ -24639,14 +24639,14 @@
     "4565948009": "2026-12-23",
     "4565962009": "2026-12-22"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/staffbase": {
    "count": 28,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4355974002": "2026-12-07",
     "7982519002": "2026-12-07",
@@ -24687,7 +24687,7 @@
     "9002004002": "2026-12-29",
     "9002009002": "2026-12-29"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-07"
   },
@@ -25654,7 +25654,7 @@
   "greenhouse/tailscale": {
    "count": 103,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4713950005": "2026-12-15",
     "4713959005": "2026-12-01",
@@ -25794,14 +25794,14 @@
     "4767267005": "2026-12-28",
     "4767269005": "2026-12-28"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-01"
   },
   "greenhouse/thetradedesk": {
    "count": 158,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4320633007": "2026-12-02",
     "4368970007": "2026-12-02",
@@ -25990,14 +25990,14 @@
     "5334743007": "2026-12-22",
     "5335140007": "2026-12-22"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/tines": {
    "count": 28,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "6123481004": "2026-12-02",
     "6126843004": "2026-12-02",
@@ -26043,14 +26043,14 @@
     "6296215004": "2026-12-16",
     "6301289004": "2026-12-22"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/toast": {
    "count": 283,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "6909101": "2026-12-11",
     "7371232": "2026-12-02",
@@ -26553,14 +26553,14 @@
     "8522662": "2026-12-30",
     "8522666": "2026-12-30"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/towerresearchcapital": {
    "count": 87,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "16619": "2026-12-02",
     "16635": "2026-12-02",
@@ -26662,14 +26662,14 @@
     "8475962": "2026-12-11",
     "8486702": "2026-12-15"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/triparc": {
    "count": 10,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5262713007": "2026-12-07",
     "5271486007": "2026-12-07",
@@ -26686,14 +26686,14 @@
     "5330486007": "2026-12-21",
     "5330543007": "2026-12-21"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-07"
   },
   "greenhouse/twilio": {
    "count": 111,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "6372770": "2026-12-02",
     "7689461": "2026-12-09",
@@ -26891,14 +26891,14 @@
     "8508409": "2026-12-22",
     "8511690": "2026-12-24"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/upgrade": {
    "count": 0,
    "empty_warned": true,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4710213005": "2026-12-02",
     "4724366005": "2026-12-02",
@@ -26935,14 +26935,14 @@
     "4762825005": "2026-12-11",
     "4762829005": "2026-12-10"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
   "greenhouse/viralnation": {
    "count": 62,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4735791007": "2026-12-08",
     "4866161007": "2026-12-08",
@@ -27020,14 +27020,14 @@
     "5336312007": "2026-12-23",
     "5340877007": "2026-12-30"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-08"
   },
   "greenhouse/virtu": {
    "count": 40,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "4205353002": "2026-12-02",
     "4232867002": "2026-12-02",
@@ -27083,7 +27083,7 @@
     "8959722002": "2026-12-02",
     "8990267002": "2026-12-18"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
@@ -27191,7 +27191,7 @@
   "greenhouse/zafinlabsamericasinc": {
    "count": 29,
    "empty_warned": false,
-   "fails": 1,
+   "fails": 0,
    "jobs": {
     "5008432007": "2026-12-02",
     "5073375007": "2026-12-02",
@@ -27234,7 +27234,7 @@
     "5308781007": "2026-12-10",
     "5308785007": "2026-12-10"
    },
-   "last_error": "HTTP 429",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02"
   },
@@ -27383,7 +27383,7 @@
   "jsonld/careers-appliedsystems.icims.com": {
    "count": 41,
    "empty_warned": false,
-   "fails": 2074,
+   "fails": 2075,
    "jobs": {
     "6419": "2026-12-08",
     "6421": "2026-12-08",
@@ -27440,7 +27440,7 @@
   "jsonld/careers-kinaxis.icims.com": {
    "count": 71,
    "empty_warned": false,
-   "fails": 2073,
+   "fails": 2074,
    "jobs": {
     "32398": "2026-12-08",
     "33053": "2026-12-08",
@@ -30311,7 +30311,7 @@
   "jsonld/careersen-mackenzieinvestments.icims.com": {
    "count": 53,
    "empty_warned": false,
-   "fails": 2073,
+   "fails": 2074,
    "jobs": {
     "5416": "2026-12-08",
     "5417": "2026-12-08",
@@ -32838,7 +32838,7 @@
    "count": 186,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "1164606": "2026-12-08",
     "1165548": "2026-12-08",
@@ -34448,7 +34448,7 @@
    "count": 195,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:00+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "1345361900": "2026-12-07",
     "1345362000": "2026-12-07",
@@ -34748,7 +34748,7 @@
    "count": 1315,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:00+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "591428417": "2026-12-07",
     "592241917": "2026-12-07",
@@ -37352,7 +37352,7 @@
    "count": 22,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R-166858": "2026-12-02",
     "R-167934": "2026-12-02",
@@ -37413,7 +37413,7 @@
    "count": 76,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "JR4854": "2026-12-07",
     "JR5256": "2026-12-07",
@@ -37545,7 +37545,7 @@
    "count": 115,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R260005483": "2026-12-22",
     "R260007018": "2026-12-03",
@@ -37775,7 +37775,7 @@
    "count": 8,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "JR1077021": "2026-12-02",
     "JR1084904": "2026-12-02",
@@ -37891,7 +37891,7 @@
    "count": 33,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "JR100656": "2026-12-02",
     "JR132785": "2026-12-02",
@@ -38457,7 +38457,7 @@
    "count": 63,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R029369": "2026-12-18",
     "R030255": "2026-12-02",
@@ -39247,7 +39247,7 @@
    "count": 1,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R106000-1": "2026-12-07",
     "R106027": "2026-12-07",
@@ -39279,7 +39279,7 @@
    "count": 32,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R0031125-1": "2026-12-29",
     "R0031644": "2026-12-29",
@@ -39735,7 +39735,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "JR0308003": "2026-12-02",
     "JR0308956": "2026-12-02",
@@ -39823,7 +39823,7 @@
    "count": 27,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R-1344": "2026-12-02",
     "R-2261": "2026-12-02",
@@ -39990,7 +39990,7 @@
    "count": 5,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "26034080": "2026-12-02",
     "26039947": "2026-12-02",
@@ -40022,7 +40022,7 @@
    "count": 12,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "JR_14342": "2026-12-08",
     "JR_14343": "2026-12-08",
@@ -40061,7 +40061,7 @@
    "count": 10,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "JR102408": "2026-12-02",
     "JR102444": "2026-12-02",
@@ -40163,7 +40163,7 @@
    "count": 16,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R26-128-1": "2026-12-07",
     "R26-131-1": "2026-12-07",
@@ -40404,7 +40404,7 @@
    "count": 28,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "REQ-2030": "2026-12-02",
     "REQ-2163-1": "2026-12-02",
@@ -40800,7 +40800,7 @@
    "count": 20,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R-22385": "2026-12-02",
     "R-22446-1": "2026-12-02",
@@ -40887,7 +40887,7 @@
    "count": 149,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R00197990": "2026-12-07",
     "R00198482": "2026-12-07",
@@ -41111,7 +41111,7 @@
    "count": 105,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "JR25081344": "2026-12-02",
     "JR26031798-1": "2026-12-02",
@@ -41383,7 +41383,7 @@
    "count": 25,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "2603755": "2026-12-02",
     "2603862": "2026-12-02",
@@ -41456,7 +41456,7 @@
    "count": 15,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R-277801": "2026-12-02",
     "R-281296": "2026-12-02",
@@ -41528,7 +41528,7 @@
    "count": 19,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "JR105614": "2026-12-02",
     "JR105747": "2026-12-02",
@@ -41652,7 +41652,7 @@
    "count": 264,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R121311": "2026-12-15",
     "R145787": "2026-12-02",
@@ -42294,7 +42294,7 @@
    "count": 19,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "JR-1679": "2026-12-02",
     "JR-4456": "2026-12-02",
@@ -42355,7 +42355,7 @@
    "count": 25,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "6988-1": "2026-12-02",
     "6990": "2026-12-02",
@@ -43673,7 +43673,7 @@
    "count": 11,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R-211109": "2026-12-07",
     "R-211185": "2026-12-07",
@@ -43716,7 +43716,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R0047083-1": "2026-12-02",
     "R0047452-1": "2026-12-02",
@@ -43882,7 +43882,7 @@
    "count": 4,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R45458-1": "2026-12-02",
     "R45794-1": "2026-12-02",
@@ -43918,7 +43918,7 @@
    "count": 10,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R-778404-1": "2026-12-02",
     "R-785447": "2026-12-02",
@@ -43974,7 +43974,7 @@
    "count": 33,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "JR00106798": "2026-12-02",
     "JR00106806": "2026-12-02",
@@ -44083,7 +44083,7 @@
    "count": 11,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "JR1045340": "2026-12-02",
     "JR1045642-1": "2026-12-02",
@@ -44123,7 +44123,7 @@
    "count": 8,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R48684-1": "2026-12-02",
     "R49412-2": "2026-12-02",
@@ -45124,7 +45124,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R0071963": "2026-12-02",
     "R0072082-1": "2026-12-02",
@@ -45279,7 +45279,7 @@
    "count": 6,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "REF088945W-1": "2026-12-02",
     "REF089265W": "2026-12-02",
@@ -45318,7 +45318,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-01T01:30+00:00",
+   "fetched": "2027-01-01T02:00+00:00",
    "jobs": {
     "R66447": "2026-12-02",
     "R70510": "2026-12-02",
