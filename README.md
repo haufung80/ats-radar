@@ -2,7 +2,7 @@
 
 Get a Telegram alert within minutes of a matching job going live, then apply from your phone.
 
-ATS Radar watches the public job boards of **297 companies**: banks, capital-markets firms, insurers, payment
+ATS Radar watches the public job boards of **298 companies**: banks, capital-markets firms, insurers, payment
 networks, fintech, crypto and big tech. It sends you every new engineering role in the **Greater Toronto Area** or
 **open to Canada**, scored against your skills: every match rings, the best fits marked 🔥, and weaker fits wait for a daily check-in.
 
@@ -326,7 +326,7 @@ Identical postings (same company, title and description, e.g. one requisition po
 
 ## Companies watched
 
-**297 boards:** 97 Greenhouse, 81 Workday, 70 Ashby, 23 Lever, 9 JSON-LD careers sites, 7 Eightfold, 6 employers'
+**298 boards:** 96 Greenhouse, 80 Workday, 72 Ashby, 23 Lever, 9 JSON-LD careers sites, 8 Eightfold, 6 employers'
 own careers sites, 3 SuccessFactors and 1 Recruitee. ★ marks a priority company (+2 fit); (W) marks a Workday board,
 (E) an Eightfold one, (S) a SuccessFactors one, (O) an employer's own careers site, (J) a JSON-LD careers site and (R)
 a Recruitee one. `targets.json` is the source of truth; this table is updated with it.
@@ -338,10 +338,10 @@ a Recruitee one. `targets.json` is the source of truth; this table is updated wi
 | **Trading firms** (9) | Jane Street, Hudson River Trading, Jump Trading, Optiver, IMC Trading, DRW, Tower Research Capital, Five Rings, Virtu Financial |
 | **Consulting and IT services** (14) | ★ Capco, ★ Accenture (W), Quantiphi (W), Konrad Group, BDO Canada (W), Bounteous, Levio, MobSquad, PwC (W), Nexaminds, Datatonic, NTT DATA (S), ShyftLabs, Appnovation |
 | **Insurers** (10) | ★ Manulife (W), Sun Life (W), Intact (W), Aviva (W), Foresters (W), PolicyMe, Gore Mutual Insurance, Chubb (W), Allstate (W), Munich Re (J) |
-| **Payment networks and processors** (18) | ★ Interac (W), ★ Moneris (W), Mastercard (W), Visa (W), Global Payments (W), FIS (W), Fiserv (W), PayPal (W), Stripe, Adyen, Block, Airwallex, Toast, Plooto, Very Good Security, Lithic, NMI, Corpay (W) |
+| **Payment networks and processors** (18) | ★ Interac (W), ★ Moneris (W), Mastercard (W), Visa (W), Global Payments (W), FIS (W), Fiserv (W), PayPal (E), Stripe, Adyen, Block, Airwallex, Toast, Plooto, Very Good Security, Lithic, NMI, Corpay (W) |
 | **Fintech** (33) | ★ Affirm, ★ Wealthsimple, ★ Nubank, Brex, Mercury, Ramp, Float, Neo Financial, KOHO, Wave, Carta, Upgrade, Chime, SoFi, Monzo, Plaid, Lightspeed, Trulioo, Super.com, Hopper, Zafin, Credit Genie, Sardine, Venn, Alpaca, Element Fleet (W), Moreta, Baselane, Emburse, TransUnion (W), Equifax (W), Finastra (W), Intuit (J) |
 | **Crypto** (10) | ★ BitGo, Coinbase, Robinhood, Kraken, Ripple, Consensys, Gemini, Fireblocks, Phantom, Shakepay |
-| **Security and identity** (8) | ★ Okta, 1Password, CrowdStrike (W), Censys, Snyk, Tines, Socure, Sophos |
+| **Security and identity** (9) | ★ Okta, 1Password, CrowdStrike (W), Censys, Snyk, Tines, Socure, Sophos, HUMAN Security |
 | **Infrastructure, developer tools and data** (51) | ★ Elastic, ★ MongoDB, ★ Thomson Reuters (W), Cloudflare, Tailscale, GitLab, Databricks, Snowflake, Sentry, Temporal, Linear, Grafana Labs, Fivetran, PagerDuty, Twilio, Datadog, Figma, Notion, Mozilla, Ashby, Klaviyo, Workday (W), NVIDIA (W), Equinix (W), Cockroach Labs, Redpanda, Domino Data Lab, Sanity, Kaseya, SOTI (W), Ciena (W), Marvell (W), Camunda, CircleCI, Kong, turbopuffer, LanceDB, Azul, Litmus IO, HPE (W), Cisco (W), Microsoft (E), Qualcomm (E), Ericsson (E), IBM (O), Intel (W), AMD (O), Huawei Canada (R), ClickHouse, WorkOS, Datafold |
 | **AI** (14) | ★ OpenAI, Anthropic, Cohere, Scale AI, Harvey, Ideogram, Waabi, AltaML, AeroVect, Netomi, Cresta, Didero, Firecrawl, Cerebras |
 | **Business software** (54) | ★ Movable Ink, ★ Benevity, ★ Autodesk (E), ★ OpenText (J), Braze, Justworks, Guidepoint, Pigment, Basis, Luxury Presence, Owner.com, Procurify, Canals, Thinkific, Top Hat, Coursera, Smile Digital Health, Circle.so, Terminal, Stream, The Trade Desk, Apollo.io, Behavox, CoLab Software, Clio (W), Epiq (W), Jonas Software (W), BiblioCommons (W), Omnicom (W), MaintainX, KEV Group, Conga, ClickUp, Agiloft, H2 Analytics, Solink, Staffbase, Gigi, Guidewire (W), Wolters Kluwer (W), Perseus (W), Loopio, Viral Nation, Salesforce (W), LexisNexis (W), Atlassian (O), Kinaxis (J), Applied Systems (J), Fortive (E), Shopify (O), Webflow, Gorgias, Feathery, BuildOps |
@@ -432,7 +432,7 @@ but `/sitemap.xml` is allowed, and it is an RSS feed of every open job with its 
 
 ## Eightfold boards
 
-Autodesk, Microsoft, HSBC, Qualcomm, Ericsson, Morgan Stanley and Fortive (Intelex) run their careers sites on Eightfold. ATS Radar reads
+Autodesk, Microsoft, HSBC, Qualcomm, Ericsson, Morgan Stanley, PayPal and Fortive (Intelex) run their careers sites on Eightfold. ATS Radar reads
 the JSON API those pages use themselves (`/api/pcsx/search`, or `/api/apply/v2/jobs` on sites without it), which
 their `robots.txt` allows. Requests carry the careers page's own `Origin` and `Referer`, and our own `User-Agent`.
 

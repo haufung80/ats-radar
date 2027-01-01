@@ -139,6 +139,7 @@ OTHER_PROVINCES = ("british columbia", "alberta", "saskatchewan", "manitoba", "q
                    "nunavut")
 WIDE_REGIONS = ("north america", "americas")  # only counts when remote: may or may not include Canada
 US_WORDS = ("us", "usa", "u.s.", "united states")
+HOME_TIME_ZONE_WORDS = ("east coast",)       # Toronto's own time zone: "Canada (East Coast/ET)" is still all of Canada
 HOT, ALERT, DIGEST = "hot", "alert", "digest"
 DIGEST_BELOW = 0           # a score below this waits for the check-in digest
 RING_MAX_PENALTY = -2      # a title penalty this bad (or worse) never rings, whatever the score
@@ -220,7 +221,7 @@ HOME = word_regex(HOME_REGIONS)
 WIDE = word_regex(WIDE_REGIONS)
 PROVINCES = word_regex(OTHER_PROVINCES)
 HOME_CODE = re.compile(rf"(?<![\w-])(?:{'|'.join(HOME_CODES)})(?![\w-])")
-NEUTRAL = word_regex((*WORKPLACE_WORDS, *HOME_REGIONS, *WIDE_REGIONS, *US_WORDS))
+NEUTRAL = word_regex((*WORKPLACE_WORDS, *HOME_REGIONS, *WIDE_REGIONS, *US_WORDS, *HOME_TIME_ZONE_WORDS))
 ELEMENT_SPLIT = re.compile(r"\s*[|;/&]\s*|\s+(?:and|or)\s+")  # case-sensitive: "Remote - OR" is Oregon
 TECH_FAMILY = word_regex(TECH_FAMILY_WORDS)
 NON_TECH_FAMILY = word_regex(NON_TECH_FAMILY_WORDS)

@@ -53,7 +53,7 @@
     {"name": "BitGo", "ats": "greenhouse", "slug": "bitgo", "priority": true},
     {"name": "Ripple", "ats": "greenhouse", "slug": "ripple"},
     {"name": "Carta", "ats": "greenhouse", "slug": "carta"},
-    {"name": "Upgrade", "ats": "greenhouse", "slug": "upgrade"},
+    {"name": "Upgrade", "ats": "ashby", "slug": "upgrade"},
     {"name": "Consensys", "ats": "greenhouse", "slug": "consensys"},
     {"name": "Toast", "ats": "greenhouse", "slug": "toast"},
     {"name": "Adyen", "ats": "greenhouse", "slug": "adyen"},
@@ -139,7 +139,7 @@
     {"name": "Global Payments", "ats": "workday", "slug": "tsys.wd1/TSYS"},
     {"name": "FIS", "ats": "workday", "slug": "fis.wd5/SearchJobs"},
     {"name": "Fiserv", "ats": "workday", "slug": "fiserv.wd5/EXT"},
-    {"name": "PayPal", "ats": "workday", "slug": "paypal.wd1/jobs"},
+    {"name": "PayPal", "ats": "eightfold", "slug": "paypal.eightfold.ai/paypal.com"},
     {"name": "Thomson Reuters", "ats": "workday", "slug": "thomsonreuters.wd5/External_Career_Site", "priority": true},
     {"name": "NVIDIA", "ats": "workday", "slug": "nvidia.wd5/NVIDIAExternalCareerSite"},
     {"name": "Workday", "ats": "workday", "slug": "workday.wd5/Workday"},
@@ -322,6 +322,7 @@
     {"name": "Munich Re", "ats": "jsonld", "slug": "careers.munichre.com"},
     {"name": "OpenText", "ats": "jsonld", "slug": "careers.opentext.com", "priority": true},
     {"name": "eBay", "ats": "jsonld", "slug": "jobs.ebayinc.com"},
-    {"name": "Bell", "ats": "jsonld", "slug": "jobs.bell.ca"}
+    {"name": "Bell", "ats": "jsonld", "slug": "jobs.bell.ca"},
+    {"name": "HUMAN Security", "ats": "ashby", "slug": "HUMAN"}
   ]
 }
