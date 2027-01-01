@@ -137,5 +137,8 @@
  {"location": "CAN, Ontario - Full Time Remote", "expect": "home"},
  {"location": "Montreal Quebec", "expect": "reject"},
  {"location": "Virtual - US", "expect": "reject"},
- {"location": "Waterloo, Ontario, Canada | Toronto, Ontario", "expect": "place"}
+ {"location": "Waterloo, Ontario, Canada | Toronto, Ontario", "expect": "place"},
+ {"location": "Remote in the United States or Canada (East Coast/ET)", "expect": "home"},
+ {"location": "Remote in the United States or Canada (West Coast/PT)", "expect": "reject"},
+ {"location": "Remote in the US (East Coast)", "expect": "reject"}
 ]
