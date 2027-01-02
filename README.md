@@ -2,7 +2,7 @@
 
 Get a Telegram alert within minutes of a matching job going live, then apply from your phone.
 
-ATS Radar watches the public job boards of **302 companies**: banks, capital-markets firms, insurers, payment
+ATS Radar watches the public job boards of **300 companies**: banks, capital-markets firms, insurers, payment
 networks, fintech, crypto and big tech. It sends you every new engineering role in the **Greater Toronto Area** or
 **open to Canada**, scored against your skills: every match rings, the best fits marked 🔥, and weaker fits wait for a daily check-in.
 
@@ -326,7 +326,7 @@ Identical postings (same company, title and description, e.g. one requisition po
 
 ## Companies watched
 
-**302 boards:** 96 Greenhouse, 81 Workday, 75 Ashby, 23 Lever, 9 JSON-LD careers sites, 8 Eightfold, 6 employers'
+**300 boards:** 95 Greenhouse, 80 Workday, 74 Ashby, 23 Lever, 10 JSON-LD careers sites, 8 Eightfold, 6 employers'
 own careers sites, 3 SuccessFactors and 1 Recruitee. ★ marks a priority company (+2 fit); (W) marks a Workday board,
 (E) an Eightfold one, (S) a SuccessFactors one, (O) an employer's own careers site, (J) a JSON-LD careers site and (R)
 a Recruitee one. `targets.json` is the source of truth; this table is updated with it.
@@ -339,13 +339,13 @@ a Recruitee one. `targets.json` is the source of truth; this table is updated wi
 | **Consulting and IT services** (14) | ★ Capco, ★ Accenture (W), Quantiphi (W), Konrad Group, BDO Canada (W), Bounteous, Levio, MobSquad, PwC (W), Nexaminds, Datatonic, NTT DATA (S), ShyftLabs, Appnovation |
 | **Insurers** (10) | ★ Manulife (W), Sun Life (W), Intact (W), Aviva (W), Foresters (W), PolicyMe, Gore Mutual Insurance, Chubb (W), Allstate (W), Munich Re (J) |
 | **Payment networks and processors** (18) | ★ Interac (W), ★ Moneris (W), Mastercard (W), Visa (W), Global Payments (W), FIS (W), Fiserv (W), PayPal (E), Stripe, Adyen, Block, Airwallex, Toast, Plooto, Very Good Security, Lithic, NMI, Corpay (W) |
-| **Fintech** (34) | ★ Affirm, ★ Wealthsimple, ★ Nubank, Brex, Mercury, Ramp, Float, Neo Financial, KOHO, Wave, Carta, Upgrade, Chime, SoFi, Monzo, Plaid, Lightspeed, Trulioo, Super.com, Hopper, Zafin, Credit Genie, Sardine, Venn, Alpaca, Element Fleet (W), Moreta, Baselane, Emburse, TransUnion (W), Equifax (W), Finastra (W), Intuit (J), Relay |
+| **Fintech** (33) | ★ Affirm, ★ Wealthsimple, ★ Nubank, Brex, Mercury, Ramp, Float, Neo Financial, KOHO, Wave, Carta, Upgrade, Chime, SoFi, Monzo, Plaid, Lightspeed, Trulioo, Super.com, Hopper, Zafin, Sardine, Venn, Alpaca, Element Fleet (W), Moreta, Baselane, Emburse, TransUnion (W), Equifax (W), Finastra (W), Intuit (J), Relay |
 | **Crypto** (10) | ★ BitGo, Coinbase, Robinhood, Kraken, Ripple, Consensys, Gemini, Fireblocks, Phantom, Shakepay |
 | **Security and identity** (9) | ★ Okta, 1Password, CrowdStrike (W), Censys, Snyk, Tines, Socure, Sophos, HUMAN Security |
 | **Infrastructure, developer tools and data** (53) | ★ Elastic, ★ MongoDB, ★ Thomson Reuters (W), Cloudflare, Tailscale, GitLab, Databricks, Snowflake, Sentry, Temporal, Linear, Grafana Labs, Fivetran, PagerDuty, Twilio, Datadog, Figma, Notion, Mozilla, Ashby, Klaviyo, Workday (W), NVIDIA (W), Equinix (W), Cockroach Labs, Redpanda, Domino Data Lab, Sanity, Kaseya, SOTI (W), Ciena (W), Marvell (W), Camunda, CircleCI, Kong, turbopuffer, LanceDB, Azul, Litmus IO, HPE (W), Cisco (W), Microsoft (E), Qualcomm (E), Ericsson (E), IBM (O), Intel (W), AMD (O), Huawei Canada (R), ClickHouse, WorkOS, Datafold, Nylas, Motorola Solutions (W) |
 | **AI** (14) | ★ OpenAI, Anthropic, Cohere, Scale AI, Harvey, Ideogram, Waabi, AltaML, AeroVect, Netomi, Cresta, Didero, Firecrawl, Cerebras |
-| **Business software** (55) | ★ Movable Ink, ★ Benevity, ★ Autodesk (E), ★ OpenText (J), Braze, Justworks, Guidepoint, Pigment, Basis, Luxury Presence, Owner.com, Procurify, Canals, Thinkific, Top Hat, Coursera, Smile Digital Health, Circle.so, Terminal, Stream, The Trade Desk, Apollo.io, Behavox, CoLab Software, Clio (W), Epiq (W), Jonas Software (W), BiblioCommons (W), Omnicom (W), MaintainX, KEV Group, Conga, ClickUp, Agiloft, H2 Analytics, Solink, Staffbase, Gigi, Guidewire (W), Wolters Kluwer (W), Perseus (W), Loopio, Viral Nation, Salesforce (W), LexisNexis (W), Atlassian (O), Kinaxis (J), Applied Systems (J), Fortive (E), Shopify (O), Webflow, Gorgias, Feathery, BuildOps, Intellistack |
-| **Consumer and other tech** (40) | ★ General Motors (W), ★ Amazon (O), Instacart, Dropbox, DoorDash, Pinterest, Reddit, Lyft, Spotify, Airbnb, Faire, Samsara, Geotab, Jobber, StackAdapt, PointClickCare, Hootsuite, Gusto, Achievers, Penn Interactive, Life360, Ritual, Clutch, Wattpad, Warner Music Group, Unity (W), Snap (W), Priceline (W), Canadian Tire (W), TELUS Health (W), OpenTable, Magna (W), TripArc, IXL Learning, Rogers (S), Clario (W), Google (O), eBay (J), Bell (J), Thumbtack |
+| **Business software** (54) | ★ Movable Ink, ★ Benevity, ★ Autodesk (E), ★ OpenText (J), Braze, Justworks, Guidepoint, Pigment, Basis, Luxury Presence, Owner.com, Procurify, Canals, Thinkific, Top Hat, Smile Digital Health, Circle.so, Terminal, Stream, The Trade Desk, Apollo.io, Behavox, CoLab Software, Clio (W), Epiq (W), Jonas Software (W), BiblioCommons (W), Omnicom (W), MaintainX, KEV Group, Conga, ClickUp, Agiloft, H2 Analytics, Solink, Staffbase, Gigi, Guidewire (W), Wolters Kluwer (W), Perseus (W), Loopio, Viral Nation, Salesforce (W), LexisNexis (W), Atlassian (O), Kinaxis (J), Applied Systems (J), Fortive (E), Shopify (O), Webflow, Gorgias, Feathery, BuildOps, Intellistack |
+| **Consumer and other tech** (40) | ★ General Motors (W), ★ Amazon (O), Instacart, Dropbox, DoorDash, Pinterest, Reddit, Lyft, Spotify, Airbnb, Faire, Samsara, Geotab, Jobber, StackAdapt, PointClickCare, Hootsuite, Gusto, Achievers, Penn Interactive, Life360, Ritual, Clutch, Wattpad, Warner Music Group, Unity (W), Snap (W), Priceline (W), Canadian Tire (W), TELUS Health (W), OpenTable, Magna (W), TripArc, IXL Learning, Rogers (S), Thermo Fisher (J), Google (O), eBay (J), Bell (J), Thumbtack |
 
 Some companies are watched even though they rarely hire in Canada today (trading firms, US-only fintechs), so a
 Canadian role is caught the day one appears. Between polls they cost nothing but a request.
@@ -381,6 +381,8 @@ URL with `f_TPR=r7200&sortBy=DD` shows roles from the last 2 hours, newest first
 | Meta | Its own careers site (`www.metacareers.com`) | Its sitemap lists 1,450 job pages with JSON-LD, but the links name no title or place, so every new page (600 KB) would have to be read for a handful of Canadian roles (none in a sample of 40; checked 2026-12-08) |
 | Uber | Its own careers site (`www.uber.com/careers`) | Its pages answer HTTP 406 to anything but a browser, its job API is disallowed by `robots.txt`, and `jobs.uber.com` is behind a Cloudflare challenge (checked 2026-12-08) |
 | Netflix, ServiceNow | Eightfold, SmartRecruiters | Netflix's `robots.txt` disallows everything; ServiceNow's site answers HTTP 403 (checked 2026-12-08) |
+| Coursera | Its own careers site (`careers.coursera.com`) | Left Greenhouse; its sitemap lists no jobs, and its search page showed none and sometimes answers with a bot challenge (checked 2027-01-02) |
+| Credit Genie | None found | Its Ashby board is gone, its website has no careers page, and nothing answers on Greenhouse or Lever (checked 2027-01-02) |
 | Oracle, Adobe, Expedia, TikTok, Samsung AI Centre | Oracle Cloud HCM, Phenom, Workday, own site, Greenhouse | Readable, but no Toronto tech roles open today (checked 2026-12-08) |
 
 ### Adding a company
@@ -496,16 +498,18 @@ These six post on their own careers sites, each backed by one public listing tha
 ## JSON-LD careers sites
 
 Intuit, Moody's and Munich Re run Radancy ("TalentBrew") careers sites; Mackenzie Investments, Kinaxis and Applied
-Systems run iCIMS; OpenText, eBay and Bell run Phenom. None has a public job API, but each site's `/sitemap.xml` (allowed by `robots.txt`) links every open job's page, and each job
+Systems run iCIMS; OpenText, eBay, Bell and Thermo Fisher (which bought Clario) run Phenom. None has a public job API, but each site's `/sitemap.xml` (allowed by `robots.txt`) links every open job's page, and each job
 page describes the job in schema.org JSON-LD (`JobPosting`: title, places, posting date and description), the data
 search engines read.
 
-- **Every run, one request:** the sitemap (Intuit lists 600+ jobs worldwide in 25 KB).
+- **Every run, one request:** the sitemap (Intuit lists 600+ jobs worldwide in 25 KB). Thermo Fisher's 2,400 jobs are
+  split over seven sitemaps, so it takes eight.
 - **Pages only for new, likely roles.** A Radancy link names the city (`/job/toronto/…`), so a job page is read only
   for a new role whose title and city pass the rules. iCIMS and Phenom links name no place, so a new role whose title
   passes is read for its place (iCIMS with `?in_iframe=1`, the page without its frame); meanwhile the sitemap's
   last-changed day dates it. A page that can't be read, or has no `JobPosting` (Phenom keeps some closed jobs in its
   sitemap), is tried again next run, and the role isn't recorded as seen until then.
+  At most 40 pages are read per site and run, so a big new site (Thermo Fisher) catches up over several runs.
 - **Until its page is read** a role's title comes from its link ("Senior Staff Software Developer"), and the alert
   uses the page's real title.
 - **Guards:** a sitemap that isn't one (an error page, an RSS feed) is a failed fetch, and links that leave the

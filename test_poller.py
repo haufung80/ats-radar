@@ -3207,6 +3207,44 @@ class JsonLdTests(PollerTestCase):
         self.web.routes[OPENTEXT_MAP] = sitemap("https://careers.opentext.com/global/en/job/R0077739/Software-Engineer-3")
         self.assertEqual([j.id for j in poller.fetch_board(OPENTEXT)], ["R0077739"])  # other locales, lettered ids
 
+    def test_a_sitemap_split_into_parts_is_read_whole_or_fails(self):
+        thermo = {"name": "Thermo Fisher", "ats": "jsonld", "slug": "jobs.thermofisher.com"}
+        site = "https://jobs.thermofisher.com"
+        parts = [f"{site}/global/en/sitemap{n}.xml" for n in (1, 2)]
+
+        def index(*urls):
+            return sitemap(*urls).replace(b"urlset", b"sitemapindex").replace(b"url>", b"sitemap>")
+
+        java, devops = (f"{site}/global/en/job/R-0136{n}/{title}" for n, title in ((7743, "Java-Developer"), (1611, "DevOps-Engineer")))
+        self.web.routes.update({f"{site}/sitemap.xml": index(*parts), parts[0]: sitemap(f"{site}/global/en", java),
+                                parts[1]: sitemap(java, devops)})
+        jobs = poller.fetch_board(thermo)
+        self.assertEqual([(j.id, j.title) for j in jobs],  # hyphenated ids; a link in two parts is one job
+                         [("R-01367743", "Java Developer"), ("R-01361611", "DevOps Engineer")])
+        self.web.routes[parts[1]] = poller.FetchError("HTTP 503", 503, transient=True)
+        with self.assertRaisesRegex(poller.FetchError, "HTTP 503"):  # never half a list
+            poller.fetch_board(thermo)
+        for bad in (index(), index(parts[0], "https://evil.example/sitemap.xml")):
+            self.web.routes[f"{site}/sitemap.xml"] = bad
+            with self.assertRaisesRegex(poller.FetchError, "sitemap index"):
+                poller.fetch_board(thermo)
+
+    def test_a_big_new_site_leaves_lookup_time_for_the_other_boards(self):
+        self.write_config(companies=[OPENTEXT])
+        roles = [f"https://careers.opentext.com/us/en/job/{n}/Senior-Java-Developer" for n in range(5)]
+        self.web.routes[OPENTEXT_MAP] = sitemap(*roles)
+        self.web.routes.update({role: jsonld_page("Senior Java Developer", ("Pune", "", "IN")) for role in roles})
+        closed = [f"https://careers.opentext.com/us/en/job/9{n}/Senior-Java-Developer" for n in range(3)]
+        self.web.routes[OPENTEXT_MAP] = sitemap(*closed, *roles)
+        self.web.routes.update({page: b"<html></html>" for page in closed})  # unreadable: they never use up the cap
+        recorded = []
+        with mock.patch.object(poller, "JSONLD_PAGES", 2):
+            for _ in range(3):  # the rest wait for the next runs, and none is read twice
+                self.poll()
+                recorded.append(len(self.board("jsonld/careers.opentext.com")["jobs"]))
+        self.assertEqual(recorded, [2, 4, 5])
+        self.assertEqual(sorted(u for u in self.web.calls if u in roles), roles)
+
     def test_a_closed_phenom_role_without_a_job_posting_waits_for_the_next_run(self):
         self.write_config(companies=[OPENTEXT])
         self.web.routes[OPENTEXT_MAP] = sitemap()
