@@ -1,7 +1,7 @@
 {
  "boards": {
   "amazon/amazon.jobs": {
-   "count": 320,
+   "count": 321,
    "empty_warned": false,
    "fails": 0,
    "jobs": {
@@ -27377,7 +27377,7 @@
   "jsonld/careers-appliedsystems.icims.com": {
    "count": 41,
    "empty_warned": false,
-   "fails": 2261,
+   "fails": 2262,
    "jobs": {
     "6419": "2026-12-08",
     "6421": "2026-12-08",
@@ -27434,7 +27434,7 @@
   "jsonld/careers-kinaxis.icims.com": {
    "count": 71,
    "empty_warned": false,
-   "fails": 2260,
+   "fails": 2261,
    "jobs": {
     "32398": "2026-12-08",
     "33053": "2026-12-08",
@@ -30307,7 +30307,7 @@
   "jsonld/careersen-mackenzieinvestments.icims.com": {
    "count": 53,
    "empty_warned": false,
-   "fails": 2260,
+   "fails": 2261,
    "jobs": {
     "5416": "2026-12-08",
     "5417": "2026-12-08",
@@ -40020,7 +40020,7 @@
    "count": 0,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-02T08:40+00:00",
+   "fetched": "2027-01-02T09:10+00:00",
    "jobs": {},
    "last_error": null,
    "pending": {},
@@ -40053,7 +40053,7 @@
    "count": 24,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-02T08:40+00:00",
+   "fetched": "2027-01-02T09:10+00:00",
    "jobs": {
     "R29985": "2026-12-08",
     "R30925": "2026-12-08",
@@ -41812,7 +41812,7 @@
    "count": 13,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-02T08:40+00:00",
+   "fetched": "2027-01-02T09:10+00:00",
    "jobs": {
     "14126": "2026-12-08",
     "14203-1": "2026-12-08",
@@ -42472,7 +42472,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-02T08:40+00:00",
+   "fetched": "2027-01-02T09:10+00:00",
    "jobs": {
     "JR0308003": "2026-12-02",
     "JR0308956": "2026-12-02",
@@ -42516,7 +42516,7 @@
    "count": 1,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-02T08:40+00:00",
+   "fetched": "2027-01-02T09:10+00:00",
    "jobs": {
     "R-10404852": "2026-12-02",
     "R-10408259": "2026-12-07"
@@ -43086,7 +43086,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-02T08:30+00:00",
+   "fetched": "2027-01-02T09:10+00:00",
    "jobs": {
     "JR0287933": "2026-12-08",
     "JR0287979-1": "2026-12-08",
@@ -43491,7 +43491,7 @@
    "count": 8,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-02T08:40+00:00",
+   "fetched": "2027-01-02T09:10+00:00",
    "jobs": {
     "R-13753": "2026-12-08",
     "R-13756": "2026-12-08",
@@ -43595,7 +43595,7 @@
    "count": 4,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-02T08:30+00:00",
+   "fetched": "2027-01-02T09:10+00:00",
    "jobs": {
     "R0120280-1": "2026-12-08",
     "R0123133": "2026-12-08",
@@ -44387,7 +44387,7 @@
    "count": 18,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-02T08:40+00:00",
+   "fetched": "2027-01-02T09:10+00:00",
    "jobs": {
     "R66145-1": "2027-01-02",
     "R66151": "2027-01-02",
@@ -46074,7 +46074,7 @@
    "count": 0,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-02T08:40+00:00",
+   "fetched": "2027-01-02T09:10+00:00",
    "jobs": {
     "R120020": "2026-12-08"
    },
@@ -47263,7 +47263,7 @@
    "count": 80,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-02T08:40+00:00",
+   "fetched": "2027-01-02T09:10+00:00",
    "jobs": {
     "JREQ196458-3": "2026-12-02",
     "JREQ196459-3": "2026-12-30",
@@ -47592,7 +47592,7 @@
    "count": 3,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-02T08:40+00:00",
+   "fetched": "2027-01-02T09:10+00:00",
    "jobs": {
     "R0071963": "2026-12-02",
     "R0072082-1": "2026-12-02",
@@ -47815,8 +47815,8 @@
   "workday/wf.wd1/WellsFargoJobs": {
    "count": 3,
    "empty_warned": false,
-   "fails": 3,
-   "fetched": "2027-01-02T08:30+00:00",
+   "fails": 0,
+   "fetched": "2027-01-02T09:10+00:00",
    "jobs": {
     "R-588627": "2026-12-08",
     "R-589770": "2026-12-08",
@@ -47824,7 +47824,7 @@
     "R-590346": "2026-12-08",
     "R-591800": "2026-12-30"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-08",
    "workday_plan": {
