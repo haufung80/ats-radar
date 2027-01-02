@@ -63,6 +63,7 @@ DIGEST_MAX = 100           # roles listed in one digest; longer digests are spli
 PENDING_MAX = 150          # weaker fits waiting for the check-in, across all boards
 STATE_VERSION = 1
 LOOKUP_DEADLINE = 120      # seconds per run for follow-up requests (Greenhouse offices/descriptions, Workday/Eightfold job pages)
+JSONLD_PAGES = 40          # job pages read for their place per JSON-LD site and run, so a big new one leaves time for the other boards
 EIGHTFOLD_GAP = 2.5        # seconds between any two Eightfold requests: its tenants share one backend (HTTP 429 after ~35 quick ones)
 EIGHTFOLD_EVERY = timedelta(minutes=25)  # an Eightfold board is listed 10 postings a request: about every third run
 EIGHTFOLD_RUN_BUDGET = 90  # seconds of Eightfold listing per poll (alongside Workday's, in parallel); the rest go first next run
@@ -103,7 +104,7 @@ SHOPIFY_JOB = re.compile(r"/careers/(?P<title>[a-z0-9-]+)_(?P<id>[0-9a-f]{8}(?:-
 NEWEST_ONLY = ("google",)  # boards that list only their newest roles: a role that drops off has not closed
 RADANCY_JOB = re.compile(r"(?:/[a-z]{2})?/job/(?P<city>[^/]+)/(?P<title>[^/]+)/\d+/(?P<id>\d+)/?")  # /job/toronto/<title>/27595/<id>
 ICIMS_JOB = re.compile(r"/jobs/(?P<id>\d+)/(?P<title>[^/]+)/job/?")  # /jobs/6071/<title>/job: no place
-PHENOM_JOB = re.compile(r"/[a-z]{2,6}/[a-z]{2}/job/(?P<id>[A-Za-z0-9]+)/(?P<title>[^/]+)/?")  # /us/en/job/R0077739/<title>: no place
+PHENOM_JOB = re.compile(r"/[a-z]{2,6}/[a-z]{2}/job/(?P<id>[A-Za-z0-9-]+)/(?P<title>[^/]+)/?")  # /us/en/job/R-0077739/<title>: no place
 PLACELESS_JOBS = ((ICIMS_JOB, "?mode=apply", "?in_iframe=1"),  # (link shape, Apply suffix, suffix to read the page):
                   (PHENOM_JOB, "", ""))                        # iCIMS read without its frame; Phenom's page has Apply
 JSONLD = re.compile(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", re.S | re.I)
@@ -967,15 +968,21 @@ def deslug(text):
     return " ".join(word[:1].upper() + word[1:] for word in urllib.parse.unquote(text).replace("-", " ").split())
 
 
-def sitemap_entries(payload):
-    """A sitemap's <url> entries, each as {"loc": ..., "lastmod": ...}."""
+def sitemap_root(payload):
+    """A sitemap's kind ("urlset", or "sitemapindex": a list of sitemaps) and entries, each {"loc": ..., "lastmod": ...}."""
     try:
         root = ET.fromstring(payload)
     except ET.ParseError as e:
         raise ValueError(f"not an XML sitemap: {e}") from None
-    if local_name(root.tag) != "urlset":
+    return local_name(root.tag), [{local_name(child.tag): clean(child.text) for child in node} for node in root]
+
+
+def sitemap_entries(payload):
+    """A sitemap's <url> entries."""
+    kind, entries = sitemap_root(payload)
+    if kind != "urlset":
         raise ValueError("the sitemap has no <urlset>")
-    return [{local_name(child.tag): clean(child.text) for child in node} for node in root]
+    return entries
 
 
 def placeless(url, lastmod, **links):
@@ -984,9 +991,10 @@ def placeless(url, lastmod, **links):
                 day_only=True) | links
 
 
-def _parse_jsonld(company, payload):
-    """A careers site's /sitemap.xml -> a Job per job page link, completed from that page's JSON-LD when it matters.
+def _parse_jsonld(company, entries):
+    """A careers site's sitemap entries (read_sitemap) -> a Job per job page link.
 
+    Each Job is completed from its page's JSON-LD when it matters.
     Radancy links name the city (/job/toronto/<title>/27595/<id>), so only a new role passing the title and location
     rules has its page read.  iCIMS (/jobs/<id>/<title>/job) and Phenom (/us/en/job/<id>/<title>) links name no
     place: each new role passing the title rule has its page read for the place; its <lastmod> dates it meanwhile
@@ -994,7 +1002,7 @@ def _parse_jsonld(company, payload):
     """
     host = careers_host(company["slug"])
     jobs, off_site = [], 0
-    for field in sitemap_entries(payload):
+    for field in entries:
         url = field.get("loc", "")
         parts = urllib.parse.urlsplit(url)
         if parts.hostname != host or parts.scheme != "https":
@@ -1550,9 +1558,28 @@ def fetch_amd():
     return read_pages(page, "AMD", AMD_MAX_POSTINGS, key="req_id")
 
 
+def read_sitemap(url):
+    """Every link in a site's sitemap, once each.
+
+    A big site's (Thermo Fisher's) is an index of several sitemaps: all are read, and one that can't be read fails the
+    board, so its jobs never look closed.
+    """
+    kind, entries = sitemap_root(paced_get(http_bytes, url))
+    if kind == "urlset":
+        return entries
+    if kind != "sitemapindex":
+        raise ValueError("the sitemap has no <urlset>")
+    host = urllib.parse.urlsplit(url).hostname
+    parts = [on_site(entry.get("loc"), host) for entry in entries]
+    if not parts or not all(parts):
+        raise ValueError(f"the sitemap index lists no sitemaps, or some off {host}")
+    return list({link.get("loc", ""): link for part in parts
+                 for link in sitemap_entries(paced_get(http_bytes, part))}.values())
+
+
 def fetch_shopify():
     """Every link in Shopify's careers sitemap (its job pages)."""
-    return sitemap_entries(paced_get(http_bytes, SHOPIFY_SITEMAP))
+    return read_sitemap(SHOPIFY_SITEMAP)
 
 
 SINGLE_FETCHERS = {"amazon": fetch_amazon, "ibm": fetch_ibm, "atlassian": fetch_atlassian, "google": fetch_google,
@@ -1582,7 +1609,8 @@ def fetch_board(company, cfg=None, now=None, plans=None, known=None):
         else:
             xml = company["ats"] in SITEMAP_HOSTS  # a sitemap: an RSS feed of every job, or every job page's link
             url = ENDPOINTS[company["ats"]].format(slug=careers_host(company["slug"]) if xml else company["slug"])
-            payload = paced_get(http_bytes, url) if xml else get_json(url)
+            payload = (read_sitemap(url) if company["ats"] == "jsonld" else paced_get(http_bytes, url) if xml
+                       else get_json(url))
             jobs = parse_jobs(company["ats"], company, payload)
             jobs = Board(jobs, len(jobs))
     except (LookupError, TypeError, AttributeError, ValueError) as e:  # LookupError: KeyError, IndexError
@@ -1794,6 +1822,7 @@ class Lookups:
         self.deadline = None if seconds is None else time.monotonic() + seconds
         self.offices = {}  # Greenhouse board slug -> {job id: [office names]}, or None when the lookup failed
         self.pages = {}    # lookup_url -> a Workday jobPostingInfo or an Eightfold description, or None when it failed
+        self.reads = Counter()  # JSON-LD careers host -> its job pages read for a place
 
     def open(self):
         return self.deadline is None or time.monotonic() < self.deadline
@@ -1808,10 +1837,15 @@ def job_page(job, lookups, headers, read, fetch=None):
         return lookups.pages[job.lookup_url]
     if refusing(job.ats) or not lookups.open():
         return None
+    capped = job.ats == "jsonld" and job.partial_location and lookups.deadline is not None  # --audit, --dry-run: no cap
+    if capped and lookups.reads[job.slug] >= JSONLD_PAGES:
+        return None
     try:
         info = read(paced_get(fetch or http_json, job.lookup_url, None, headers, job.ats if job.ats in FAMILIES else None))
     except (FetchError, KeyError, TypeError, AttributeError):
         info = None  # unreachable, or a changed shape: undecided, never "no location"
+    if capped and info is not None:  # a page that can't be read never uses up the place of one that can
+        lookups.reads[job.slug] += 1
     lookups.pages[job.lookup_url] = info
     return info
 
