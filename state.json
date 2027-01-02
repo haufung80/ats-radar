@@ -27377,7 +27377,7 @@
   "jsonld/careers-appliedsystems.icims.com": {
    "count": 41,
    "empty_warned": false,
-   "fails": 2249,
+   "fails": 2250,
    "jobs": {
     "6419": "2026-12-08",
     "6421": "2026-12-08",
@@ -27434,7 +27434,7 @@
   "jsonld/careers-kinaxis.icims.com": {
    "count": 71,
    "empty_warned": false,
-   "fails": 2248,
+   "fails": 2249,
    "jobs": {
     "32398": "2026-12-08",
     "33053": "2026-12-08",
@@ -30307,7 +30307,7 @@
   "jsonld/careersen-mackenzieinvestments.icims.com": {
    "count": 53,
    "empty_warned": false,
-   "fails": 2248,
+   "fails": 2249,
    "jobs": {
     "5416": "2026-12-08",
     "5417": "2026-12-08",
@@ -42122,15 +42122,15 @@
   "workday/fis.wd5/SearchJobs": {
    "count": 3,
    "empty_warned": false,
-   "fails": 0,
-   "fetched": "2027-01-02T06:40+00:00",
+   "fails": 1,
+   "fetched": "2027-01-02T07:10+00:00",
    "jobs": {
     "JR0308003": "2026-12-02",
     "JR0308956": "2026-12-02",
     "JR0309104": "2026-12-02",
     "JR0311515": "2026-12-04"
    },
-   "last_error": null,
+   "last_error": "TimeoutError: The read operation timed out",
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -42166,13 +42166,13 @@
   "workday/fiserv.wd5/EXT": {
    "count": 1,
    "empty_warned": false,
-   "fails": 0,
-   "fetched": "2027-01-02T06:40+00:00",
+   "fails": 1,
+   "fetched": "2027-01-02T07:10+00:00",
    "jobs": {
     "R-10404852": "2026-12-02",
     "R-10408259": "2026-12-07"
    },
-   "last_error": null,
+   "last_error": "TimeoutError: The read operation timed out",
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -46913,8 +46913,8 @@
   "workday/thomsonreuters.wd5/External_Career_Site": {
    "count": 80,
    "empty_warned": false,
-   "fails": 0,
-   "fetched": "2027-01-02T06:40+00:00",
+   "fails": 1,
+   "fetched": "2027-01-02T07:10+00:00",
    "jobs": {
     "JREQ196458-3": "2026-12-02",
     "JREQ196459-3": "2026-12-30",
@@ -47050,7 +47050,7 @@
     "JREQ206930-4": "2026-12-20",
     "JREQ207059": "2026-12-23"
    },
-   "last_error": null,
+   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -47242,8 +47242,8 @@
   "workday/tsys.wd1/TSYS": {
    "count": 3,
    "empty_warned": false,
-   "fails": 0,
-   "fetched": "2027-01-02T06:40+00:00",
+   "fails": 1,
+   "fetched": "2027-01-02T07:10+00:00",
    "jobs": {
     "R0071963": "2026-12-02",
     "R0072082-1": "2026-12-02",
@@ -47253,7 +47253,7 @@
     "R0078125": "2026-12-21",
     "R0078497": "2026-12-04"
    },
-   "last_error": null,
+   "last_error": "TimeoutError: The read operation timed out",
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
