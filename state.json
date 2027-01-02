@@ -27377,7 +27377,7 @@
   "jsonld/careers-appliedsystems.icims.com": {
    "count": 41,
    "empty_warned": false,
-   "fails": 2255,
+   "fails": 2256,
    "jobs": {
     "6419": "2026-12-08",
     "6421": "2026-12-08",
@@ -27434,7 +27434,7 @@
   "jsonld/careers-kinaxis.icims.com": {
    "count": 71,
    "empty_warned": false,
-   "fails": 2254,
+   "fails": 2255,
    "jobs": {
     "32398": "2026-12-08",
     "33053": "2026-12-08",
@@ -30307,7 +30307,7 @@
   "jsonld/careersen-mackenzieinvestments.icims.com": {
    "count": 53,
    "empty_warned": false,
-   "fails": 2254,
+   "fails": 2255,
    "jobs": {
     "5416": "2026-12-08",
     "5417": "2026-12-08",
@@ -39703,8 +39703,8 @@
   "workday/allstate.wd5/allstate_careers": {
    "count": 24,
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2027-01-02T07:30+00:00",
+   "fails": 0,
+   "fetched": "2027-01-02T08:10+00:00",
    "jobs": {
     "R29985": "2026-12-08",
     "R30925": "2026-12-08",
@@ -39746,7 +39746,7 @@
     "R38229": "2026-12-17",
     "R38367": "2026-12-24"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-08",
    "workday_plan": {
@@ -41463,7 +41463,7 @@
    "count": 13,
    "empty_warned": false,
    "fails": 0,
-   "fetched": "2027-01-02T07:40+00:00",
+   "fetched": "2027-01-02T08:10+00:00",
    "jobs": {
     "14126": "2026-12-08",
     "14203-1": "2026-12-08",
@@ -42122,15 +42122,15 @@
   "workday/fis.wd5/SearchJobs": {
    "count": 3,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2027-01-02T07:40+00:00",
+   "fails": 0,
+   "fetched": "2027-01-02T08:10+00:00",
    "jobs": {
     "JR0308003": "2026-12-02",
     "JR0308956": "2026-12-02",
     "JR0309104": "2026-12-02",
     "JR0311515": "2026-12-04"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -42166,13 +42166,13 @@
   "workday/fiserv.wd5/EXT": {
    "count": 1,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2027-01-02T07:40+00:00",
+   "fails": 0,
+   "fetched": "2027-01-02T08:10+00:00",
    "jobs": {
     "R-10404852": "2026-12-02",
     "R-10408259": "2026-12-07"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -44037,8 +44037,8 @@
   "workday/motorolasolutions.wd5/Careers": {
    "count": 18,
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2027-01-02T07:40+00:00",
+   "fails": 0,
+   "fetched": "2027-01-02T08:10+00:00",
    "jobs": {
     "R66145-1": "2027-01-02",
     "R66151": "2027-01-02",
@@ -44059,7 +44059,7 @@
     "R71546": "2027-01-02",
     "R71926-1": "2027-01-02"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2027-01-02",
    "workday_plan": {
@@ -45724,8 +45724,8 @@
   "workday/relx.wd3/LexisNexisLegal": {
    "count": 0,
    "empty_warned": false,
-   "fails": 1,
-   "fetched": "2027-01-02T07:30+00:00",
+   "fails": 2,
+   "fetched": "2027-01-02T08:10+00:00",
    "jobs": {
     "R120020": "2026-12-08"
    },
@@ -46913,8 +46913,8 @@
   "workday/thomsonreuters.wd5/External_Career_Site": {
    "count": 80,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2027-01-02T07:40+00:00",
+   "fails": 0,
+   "fetched": "2027-01-02T08:10+00:00",
    "jobs": {
     "JREQ196458-3": "2026-12-02",
     "JREQ196459-3": "2026-12-30",
@@ -47050,7 +47050,7 @@
     "JREQ206930-4": "2026-12-20",
     "JREQ207059": "2026-12-23"
    },
-   "last_error": "bad JSON (Expecting value: line 1 column 1 (char 0))",
+   "last_error": null,
    "pending": {},
    "seeded": "2026-12-02",
    "workday_plan": {
@@ -47242,8 +47242,8 @@
   "workday/tsys.wd1/TSYS": {
    "count": 3,
    "empty_warned": false,
-   "fails": 2,
-   "fetched": "2027-01-02T07:40+00:00",
+   "fails": 3,
+   "fetched": "2027-01-02T08:10+00:00",
    "jobs": {
     "R0071963": "2026-12-02",
     "R0072082-1": "2026-12-02",
