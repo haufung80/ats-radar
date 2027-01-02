@@ -2,7 +2,7 @@
 
 Get a Telegram alert within minutes of a matching job going live, then apply from your phone.
 
-ATS Radar watches the public job boards of **300 companies**: banks, capital-markets firms, insurers, payment
+ATS Radar watches the public job boards of **308 companies**: banks, capital-markets firms, insurers, payment
 networks, fintech, crypto and big tech. It sends you every new engineering role in the **Greater Toronto Area** or
 **open to Canada**, scored against your skills: every match rings, the best fits marked 🔥, and weaker fits wait for a daily check-in.
 
@@ -314,7 +314,7 @@ own. A bare "Remote" matches but is never 🔥.
   - −2: QA, mobile, support engineer, ML engineer, research, IT, chip hardware (silicon, firmware, FPGA, ASIC, RTL, SoC);
   - −3: frontend, iOS, design, manager;
   - −4: director, head of, product or program manager;
-  - −5: sales or solutions engineer, customer success.
+  - −5: sales or solutions engineer, customer success, content or talent development.
 
   Overlapping phrases count once: "Engineering Program Manager" scores −4, not −7.
 - **Tiers:** 🔥 needs a score ≥ `hot_score` (6), no penalty of −2 or worse, and a certain location. A score below 0
@@ -326,7 +326,7 @@ Identical postings (same company, title and description, e.g. one requisition po
 
 ## Companies watched
 
-**300 boards:** 95 Greenhouse, 80 Workday, 74 Ashby, 23 Lever, 10 JSON-LD careers sites, 8 Eightfold, 6 employers'
+**308 boards:** 98 Greenhouse, 80 Workday, 79 Ashby, 23 Lever, 10 JSON-LD careers sites, 8 Eightfold, 6 employers'
 own careers sites, 3 SuccessFactors and 1 Recruitee. ★ marks a priority company (+2 fit); (W) marks a Workday board,
 (E) an Eightfold one, (S) a SuccessFactors one, (O) an employer's own careers site, (J) a JSON-LD careers site and (R)
 a Recruitee one. `targets.json` is the source of truth; this table is updated with it.
@@ -342,10 +342,10 @@ a Recruitee one. `targets.json` is the source of truth; this table is updated wi
 | **Fintech** (33) | ★ Affirm, ★ Wealthsimple, ★ Nubank, Brex, Mercury, Ramp, Float, Neo Financial, KOHO, Wave, Carta, Upgrade, Chime, SoFi, Monzo, Plaid, Lightspeed, Trulioo, Super.com, Hopper, Zafin, Sardine, Venn, Alpaca, Element Fleet (W), Moreta, Baselane, Emburse, TransUnion (W), Equifax (W), Finastra (W), Intuit (J), Relay |
 | **Crypto** (10) | ★ BitGo, Coinbase, Robinhood, Kraken, Ripple, Consensys, Gemini, Fireblocks, Phantom, Shakepay |
 | **Security and identity** (9) | ★ Okta, 1Password, CrowdStrike (W), Censys, Snyk, Tines, Socure, Sophos, HUMAN Security |
-| **Infrastructure, developer tools and data** (53) | ★ Elastic, ★ MongoDB, ★ Thomson Reuters (W), Cloudflare, Tailscale, GitLab, Databricks, Snowflake, Sentry, Temporal, Linear, Grafana Labs, Fivetran, PagerDuty, Twilio, Datadog, Figma, Notion, Mozilla, Ashby, Klaviyo, Workday (W), NVIDIA (W), Equinix (W), Cockroach Labs, Redpanda, Domino Data Lab, Sanity, Kaseya, SOTI (W), Ciena (W), Marvell (W), Camunda, CircleCI, Kong, turbopuffer, LanceDB, Azul, Litmus IO, HPE (W), Cisco (W), Microsoft (E), Qualcomm (E), Ericsson (E), IBM (O), Intel (W), AMD (O), Huawei Canada (R), ClickHouse, WorkOS, Datafold, Nylas, Motorola Solutions (W) |
+| **Infrastructure, developer tools and data** (56) | ★ Elastic, ★ MongoDB, ★ Thomson Reuters (W), Cloudflare, Tailscale, GitLab, Databricks, Snowflake, Sentry, Temporal, Linear, Grafana Labs, Fivetran, PagerDuty, Twilio, Datadog, Figma, Notion, Mozilla, Ashby, Klaviyo, Workday (W), NVIDIA (W), Equinix (W), Cockroach Labs, Redpanda, Domino Data Lab, Sanity, Kaseya, SOTI (W), Ciena (W), Marvell (W), Camunda, CircleCI, Kong, turbopuffer, LanceDB, Azul, Litmus IO, HPE (W), Cisco (W), Microsoft (E), Qualcomm (E), Ericsson (E), IBM (O), Intel (W), AMD (O), Huawei Canada (R), ClickHouse, WorkOS, Datafold, Nylas, Motorola Solutions (W), LiveKit, Baseten, Mattermost |
 | **AI** (14) | ★ OpenAI, Anthropic, Cohere, Scale AI, Harvey, Ideogram, Waabi, AltaML, AeroVect, Netomi, Cresta, Didero, Firecrawl, Cerebras |
-| **Business software** (54) | ★ Movable Ink, ★ Benevity, ★ Autodesk (E), ★ OpenText (J), Braze, Justworks, Guidepoint, Pigment, Basis, Luxury Presence, Owner.com, Procurify, Canals, Thinkific, Top Hat, Smile Digital Health, Circle.so, Terminal, Stream, The Trade Desk, Apollo.io, Behavox, CoLab Software, Clio (W), Epiq (W), Jonas Software (W), BiblioCommons (W), Omnicom (W), MaintainX, KEV Group, Conga, ClickUp, Agiloft, H2 Analytics, Solink, Staffbase, Gigi, Guidewire (W), Wolters Kluwer (W), Perseus (W), Loopio, Viral Nation, Salesforce (W), LexisNexis (W), Atlassian (O), Kinaxis (J), Applied Systems (J), Fortive (E), Shopify (O), Webflow, Gorgias, Feathery, BuildOps, Intellistack |
-| **Consumer and other tech** (40) | ★ General Motors (W), ★ Amazon (O), Instacart, Dropbox, DoorDash, Pinterest, Reddit, Lyft, Spotify, Airbnb, Faire, Samsara, Geotab, Jobber, StackAdapt, PointClickCare, Hootsuite, Gusto, Achievers, Penn Interactive, Life360, Ritual, Clutch, Wattpad, Warner Music Group, Unity (W), Snap (W), Priceline (W), Canadian Tire (W), TELUS Health (W), OpenTable, Magna (W), TripArc, IXL Learning, Rogers (S), Thermo Fisher (J), Google (O), eBay (J), Bell (J), Thumbtack |
+| **Business software** (57) | ★ Movable Ink, ★ Benevity, ★ Autodesk (E), ★ OpenText (J), Braze, Justworks, Guidepoint, Pigment, Basis, Luxury Presence, Owner.com, Procurify, Canals, Thinkific, Top Hat, Smile Digital Health, Circle.so, Terminal, Stream, The Trade Desk, Apollo.io, Behavox, CoLab Software, Clio (W), Epiq (W), Jonas Software (W), BiblioCommons (W), Omnicom (W), MaintainX, KEV Group, Conga, ClickUp, Agiloft, H2 Analytics, Solink, Staffbase, Gigi, Guidewire (W), Wolters Kluwer (W), Perseus (W), Loopio, Viral Nation, Salesforce (W), LexisNexis (W), Atlassian (O), Kinaxis (J), Applied Systems (J), Fortive (E), Shopify (O), Webflow, Gorgias, Feathery, BuildOps, Intellistack, Axion Ray, SalesJack, Redwood Software |
+| **Consumer and other tech** (42) | ★ General Motors (W), ★ Amazon (O), Instacart, Dropbox, DoorDash, Pinterest, Reddit, Lyft, Spotify, Airbnb, Faire, Samsara, Geotab, Jobber, StackAdapt, PointClickCare, Hootsuite, Gusto, Achievers, Penn Interactive, Life360, Ritual, Clutch, Wattpad, Warner Music Group, Unity (W), Snap (W), Priceline (W), Canadian Tire (W), TELUS Health (W), OpenTable, Magna (W), TripArc, IXL Learning, Rogers (S), Thermo Fisher (J), Google (O), eBay (J), Bell (J), Thumbtack, WorkWhile, Zynga |
 
 Some companies are watched even though they rarely hire in Canada today (trading firms, US-only fintechs), so a
 Canadian role is caught the day one appears. Between polls they cost nothing but a request.
@@ -383,6 +383,7 @@ URL with `f_TPR=r7200&sortBy=DD` shows roles from the last 2 hours, newest first
 | Netflix, ServiceNow | Eightfold, SmartRecruiters | Netflix's `robots.txt` disallows everything; ServiceNow's site answers HTTP 403 (checked 2026-12-08) |
 | Coursera | Its own careers site (`careers.coursera.com`) | Left Greenhouse; its sitemap lists no jobs, and its search page showed none and sometimes answers with a bot challenge (checked 2027-01-02) |
 | Credit Genie | None found | Its Ashby board is gone, its website has no careers page, and nothing answers on Greenhouse or Lever (checked 2027-01-02) |
+| Danaher | Workday (`danaher.wd1/DanaherJobs`) | Readable, but 9 of its 10 recent Concord matches are mechanical, electrical, test or cloud roles; one forward deployed engineer (checked 2027-01-02) |
 | Oracle, Adobe, Expedia, TikTok, Samsung AI Centre | Oracle Cloud HCM, Phenom, Workday, own site, Greenhouse | Readable, but no Toronto tech roles open today (checked 2026-12-08) |
 
 ### Adding a company

@@ -365,5 +365,8 @@
  {"title": "Senior Software Engineer - GPU Profiling Tools", "expect": "match", "penalized": false},
  {"title": "Principal Software Development Engineer", "expect": "match", "penalized": false},
  {"title": "Senior Infrastructure Engineer - Streaming Compute", "expect": "match", "penalized": false},
- {"title": "Engineer - AI-Driven Software & Automation", "expect": "match", "penalized": false}
+ {"title": "Engineer - AI-Driven Software & Automation", "expect": "match", "penalized": false},
+ {"title": "Senior eLearning Content Developer", "expect": "match", "penalized": true},
+ {"title": "Training Program & Content Development Specialist", "expect": "match", "penalized": true},
+ {"title": "Senior Software Engineer, Content Platform", "expect": "match", "penalized": false}
 ]
