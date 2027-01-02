@@ -323,6 +323,10 @@
     {"name": "OpenText", "ats": "jsonld", "slug": "careers.opentext.com", "priority": true},
     {"name": "eBay", "ats": "jsonld", "slug": "jobs.ebayinc.com"},
     {"name": "Bell", "ats": "jsonld", "slug": "jobs.bell.ca"},
-    {"name": "HUMAN Security", "ats": "ashby", "slug": "HUMAN"}
+    {"name": "HUMAN Security", "ats": "ashby", "slug": "HUMAN"},
+    {"name": "Relay", "ats": "ashby", "slug": "relayfi"},
+    {"name": "Intellistack", "ats": "ashby", "slug": "Intellistack"},
+    {"name": "Nylas", "ats": "ashby", "slug": "nylas"},
+    {"name": "Motorola Solutions", "ats": "workday", "slug": "motorolasolutions.wd5/Careers"}
   ]
 }
